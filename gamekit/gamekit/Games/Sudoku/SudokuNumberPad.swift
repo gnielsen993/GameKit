@@ -20,7 +20,14 @@ struct SudokuNumberPad: View {
     var size: PieceSize = .regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.settingsStore) private var settingsStore
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var pulsing: Set<Int> = []
+
+    /// At accessibility text sizes a digit and its remaining count shrink to
+    /// fit their key, never below this share of their size: 0.4 of the
+    /// largest title2 is the default-size digit, which fits every key the pad
+    /// has. At standard sizes the factor is exactly 1 (DESIGN.md §4).
+    private static let accessibilityScaleFloor: CGFloat = 0.4
 
     private var motion: Bool { settingsStore.animationsEnabled && !reduceMotion }
 
@@ -62,6 +69,8 @@ struct SudokuNumberPad: View {
                         ? theme.colors.background.opacity(0.8)
                         : theme.colors.textSecondary)
             }
+            .lineLimit(1)
+            .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? Self.accessibilityScaleFloor : 1)
             .frame(maxWidth: .infinity)
             .padding(.vertical, theme.spacing.s)
             .overlay {
