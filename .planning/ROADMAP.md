@@ -651,15 +651,34 @@ tooling reads. Keep the two in step.
   4. Legible and intact on Classic, Dracula, Voltage and one Soft preset; on the smallest supported iPhone; at accessibility text sizes; and in Video Mode large and small zones.
   5. `DESIGN.md` §3 records the piece's specs (edge depth, travel, timings, haptic pairing) as set on device, replacing the §3.0 forward note.
   6. Gabe approves the feel on a device before Phase 20 starts.
-**Plans:** 7/7 plans executed
+**Plans:** 7/9 plans executed
 Plans:
+**Wave 1**
 - [x] 19.1-01-PLAN.md — Wave 0 spikes (rounded type, live debug read in a ButtonStyle, keyframe wave, SE edge taps, Reduce Motion by simctl), findings only
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [x] 19.1-02-PLAN.md — Tracer: the piece primitive on Sudoku's pad, then erase and Value/Notes in every layout, plus the DEBUG strength switch in Settings
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [x] 19.1-03-PLAN.md — Every move answers back: placement pop, ripple for correct units only, wrong-cell shake, win ripple, all motion-gated
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [x] 19.1-04-PLAN.md — Win record path: GameStats reports a new best, view model split below its ratchet, DEBUG near-win fixture
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [x] 19.1-05-PLAN.md — Win card: Solved, counting time, truthful best badge, piece actions; DEBUG strengths and near-win in Sudoku's menu
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [x] 19.1-06-PLAN.md — Preset, small-phone, Video Mode, large-text and motion-off matrix; Gabe picks the strength on his iPhone (checkpoint)
+
+**Wave 7** *(blocked on Wave 6 completion)*
 - [x] 19.1-07-PLAN.md — Lock the picked strength, delete the switch, record DESIGN.md §3.8, hold release notes for the version-bump commit
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 19.1-08-PLAN.md — Gap closure: no pulse scale on a used-up pad key with motion off; wave and shake triggers no longer carry the motion gate
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 19.1-09-PLAN.md — Gap closure: establish whether Next puzzle can be tapped at the largest text size on iOS 27.2, then fix the card or the assertion; pad digits stay inside their keys
 
 ### Phase 20: Personal Home
 **Goal**: Returning players reach an unfinished game or a pinned mode in one tap, and every game stays one tap away in Library.
