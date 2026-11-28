@@ -4,11 +4,11 @@ milestone: v2.0
 current_phase: "19.1"
 current_phase_name: "Design Language: Pieces (INSERTED)"
 status: executing
-stopped_at: Completed 19.1-07-PLAN.md
-last_updated: "2026-11-28T17:18:33.654Z"
-last_activity: 2026-11-27
+stopped_at: Completed 19.1-08-PLAN.md
+last_updated: "2026-11-28T17:54:21.236Z"
+last_activity: 2026-11-28
 last_activity_desc: Phase 19.1 execution started
-state_head: d97e371186017a0186eff3d4cd9837d668ec1f85
+state_head: 2308435a68cadccd017e181102af83997e28ecf6
 progress:
   total_phases: 7
   completed_phases: 0
@@ -53,8 +53,8 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 
-Phase: 19.1 (Design Language: Pieces (INSERTED)) — READY TO EXECUTE
-Plan: 7 of 7
+Phase: 19.1 (Design Language: Pieces (INSERTED)) — EXECUTING
+Plan: 9 of 9
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -64,7 +64,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-11-27 — Phase 19.1 execution started
+Last activity: 2026-11-28 — Phase 19.1 execution started
 
 ### How to read the zeroed progress block
 
@@ -252,6 +252,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.1 P05 | 150 min | 3 tasks | 15 files |
 | Phase 19.1 P06 | not recorded | 2 tasks | 6 files |
 | Phase 19.1 P07 | 35 min | 2 tasks | 11 files |
+| Phase 19.1 P08 | 28 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -517,6 +518,9 @@ Recent decisions affecting current work:
 - [Phase 19.1]: Phase 19.1 P07: the piece is locked at Medium (2.5 / 4 / 6pt edge, press 0.05s, release 0.2 / 0.55), picked by Gabe on device 2026-11-27; the Subtle/Bold strengths and the debug switch are deleted and DESIGN.md 3.8 is the spec
 - [Phase 19.1]: Phase 19.1 P07: a piece fires no haptic of its own; the board event it causes does. Sudoku's milestone intensity (0.85 vs 8.2's 1.0) and haptic stacking on the winning move are unchanged from 1.6 and not settled
 - [Phase 19.1]: Phase 19.1 P07: LANG-20 left unmarked because its wording still requires the mini-board primitive, which CONTEXT.md moved to Phase 20
+- [Phase 19.1]: Plan 19.1-08: the used-up key's pulse scale is the return value of SudokuPadPulse.scale(pulsing:motion:), 1 with animations off or Reduce Motion on, unit-tested; the view takes its scale from nowhere else
+- [Phase 19.1]: Plan 19.1-08: counter-triggered keyframe animators keep a plain counter as their trigger and gate the keyframe values, never the trigger (DESIGN.md 10.2, code review WR-04)
+- [Phase 19.1]: Plan 19.1-08: its DESIGN.md 10.2 commit (121935c), SUMMARY and state updates are on 2.0 only because the dispatch pinned the checkout to 2.0; carrying them to main per CLAUDE.md 8.18 is open (.planning/WINDOWS.md entry 1)
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -545,8 +549,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-28T06:19:39.467Z
-Stopped at: Completed 19.1-07-PLAN.md
+Last session: 2026-11-28T17:54:20.768Z
+Stopped at: Completed 19.1-08-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
