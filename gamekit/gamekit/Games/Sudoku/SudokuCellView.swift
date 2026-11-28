@@ -39,9 +39,12 @@ struct SudokuCellView: View {
     var waveCount: Int = 0
     /// Bumped on each wrong attempt; the flashing cell shakes.
     var shakeCount: Int = 0
-    /// Animations setting on and Reduce Motion off (MotionGate idiom). When
-    /// false nothing pops, ripples or shakes; a completed unit shows a
-    /// static glow instead and a wrong move still flashes.
+    /// Animations setting on and Reduce Motion off (MotionGate idiom). It
+    /// gates what the keyframes do and never appears in a trigger: a gate
+    /// inside a trigger changes the trigger's value when the setting flips,
+    /// which replays the animation (code review WR-04). When false nothing
+    /// pops, ripples or shakes; a completed unit shows the static glow
+    /// instead and a wrong move still flashes.
     var motion: Bool = true
 
     enum HighlightTier: Equatable {
@@ -54,19 +57,19 @@ struct SudokuCellView: View {
     var body: some View {
         KeyframeAnimator(
             initialValue: SudokuWaveValues(),
-            trigger: motion ? waveCount : 0
+            trigger: waveCount
         ) { values in
             cellBody(values)
         } keyframes: { _ in
-            SudokuCellFeedback.waveKeyframes(step: waveStep)
+            SudokuCellFeedback.waveKeyframes(step: motion ? waveStep : nil)
         }
         .keyframeAnimator(
             initialValue: 0.0,
-            trigger: motion ? shakeCount : 0
+            trigger: shakeCount
         ) { view, dx in
             view.offset(x: dx)
         } keyframes: { _ in
-            SudokuCellFeedback.shakeKeyframes(active: isWrongFlashing)
+            SudokuCellFeedback.shakeKeyframes(active: motion && isWrongFlashing)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText + Text(", row \(row + 1), column \(column + 1)"))
