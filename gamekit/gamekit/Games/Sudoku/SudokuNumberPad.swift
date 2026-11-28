@@ -72,6 +72,10 @@ struct SudokuNumberPad: View {
             .lineLimit(1)
             .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? Self.accessibilityScaleFloor : 1)
             .frame(maxWidth: .infinity)
+            // Scale for width only. A label that can also shrink in height
+            // reports a smaller minimum than it takes, the board claims the
+            // difference and the pad is pushed off a small screen.
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, theme.spacing.s)
             .overlay {
                 if isExhausted {
