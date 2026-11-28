@@ -18,7 +18,11 @@ struct SudokuNumberPad: View {
     let theme: Theme
     /// `.regular` off-path; Video Mode passes `.compact` (DESIGN.md §3.8).
     var size: PieceSize = .regular
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.settingsStore) private var settingsStore
     @State private var pulsing: Set<Int> = []
+
+    private var motion: Bool { settingsStore.animationsEnabled && !reduceMotion }
 
     var body: some View {
         HStack(spacing: theme.spacing.xs) {
@@ -77,7 +81,7 @@ struct SudokuNumberPad: View {
                 }
             }
         }
-        .scaleEffect(pulsing.contains(digit) ? 1.12 : 1.0)
+        .scaleEffect(SudokuPadPulse.scale(pulsing: pulsing.contains(digit), motion: motion))
         .feedbackAnimation(
             .spring(response: 0.25, dampingFraction: 0.5),
             value: pulsing.contains(digit)
@@ -91,5 +95,15 @@ struct SudokuNumberPad: View {
         ))
         .disabled(isExhausted)
         .accessibilityLabel("Place \(digit), \(remaining) remaining")
+    }
+}
+
+/// Scale of a digit's pad key while it pulses: the 350ms after the ninth copy
+/// of that digit is placed. Pure, so the rule is unit-testable.
+nonisolated enum SudokuPadPulse {
+    static let peakScale: CGFloat = 1.12
+
+    static func scale(pulsing: Bool, motion: Bool) -> CGFloat {
+        pulsing ? peakScale : 1
     }
 }
