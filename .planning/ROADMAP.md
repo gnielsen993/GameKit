@@ -651,7 +651,7 @@ tooling reads. Keep the two in step.
   4. Legible and intact on Classic, Dracula, Voltage and one Soft preset; on the smallest supported iPhone; at accessibility text sizes; and in Video Mode large and small zones.
   5. `DESIGN.md` §3 records the piece's specs (edge depth, travel, timings, haptic pairing) as set on device, replacing the §3.0 forward note.
   6. Gabe approves the feel on a device before Phase 20 starts.
-**Plans:** 8/9 plans executed
+**Plans:** 9/9 plans executed
 Plans:
 **Wave 1**
 - [x] 19.1-01-PLAN.md — Wave 0 spikes (rounded type, live debug read in a ButtonStyle, keyframe wave, SE edge taps, Reduce Motion by simctl), findings only
@@ -678,7 +678,7 @@ Plans:
 - [x] 19.1-08-PLAN.md — Gap closure: no pulse scale on a used-up pad key with motion off; wave and shake triggers no longer carry the motion gate
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 19.1-09-PLAN.md — Gap closure: establish whether Next puzzle can be tapped at the largest text size on iOS 27.2, then fix the card or the assertion; pad digits stay inside their keys
+- [x] 19.1-09-PLAN.md — Gap closure: establish whether Next puzzle can be tapped at the largest text size on iOS 27.2, then fix the card or the assertion; pad digits stay inside their keys
 
 ### Phase 20: Personal Home
 **Goal**: Returning players reach an unfinished game or a pinned mode in one tap, and every game stays one tap away in Library.

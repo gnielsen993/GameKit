@@ -3,12 +3,12 @@ gsd_state_version: "1.0"
 milestone: v2.0
 current_phase: "19.1"
 current_phase_name: "Design Language: Pieces (INSERTED)"
-status: executing
-stopped_at: Completed 19.1-08-PLAN.md
-last_updated: "2026-11-28T17:54:21.236Z"
+status: verifying
+stopped_at: Completed 19.1-09-PLAN.md
+last_updated: "2026-11-28T18:40:55.111Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 19.1 execution started
-state_head: 2308435a68cadccd017e181102af83997e28ecf6
+state_head: 8302dff466cb71f7b9fbbfd7ab1bfeb4dbb2cf96
 progress:
   total_phases: 7
   completed_phases: 0
@@ -55,7 +55,7 @@ The previous closure audit below did not catch these regressions.
 
 Phase: 19.1 (Design Language: Pieces (INSERTED)) — EXECUTING
 Plan: 9 of 9
-Status: Ready to execute
+Status: Phase complete — ready for verification
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
 replaced by the phase tracker above on 2026-11-26): hint fixes and Math
@@ -253,6 +253,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.1 P06 | not recorded | 2 tasks | 6 files |
 | Phase 19.1 P07 | 35 min | 2 tasks | 11 files |
 | Phase 19.1 P08 | 28 min | 2 tasks | 4 files |
+| Phase 19.1 P09 | 42 min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -521,6 +522,9 @@ Recent decisions affecting current work:
 - [Phase 19.1]: Plan 19.1-08: the used-up key's pulse scale is the return value of SudokuPadPulse.scale(pulsing:motion:), 1 with animations off or Reduce Motion on, unit-tested; the view takes its scale from nowhere else
 - [Phase 19.1]: Plan 19.1-08: counter-triggered keyframe animators keep a plain counter as their trigger and gate the keyframe values, never the trigger (DESIGN.md 10.2, code review WR-04)
 - [Phase 19.1]: Plan 19.1-08: its DESIGN.md 10.2 commit (121935c), SUMMARY and state updates are on 2.0 only because the dispatch pinned the checkout to 2.0; carrying them to main per CLAUDE.md 8.18 is open (.planning/WINDOWS.md entry 1)
+- [Phase 19.1]: Plan 19.1-09: the win card's primary is tappable at the largest text size on iOS 27.2 (verdict TAPPABLE, commit 08fbb8e); the hittability flag was a false negative, so the card was left alone and testLargestTextSize now proves both card actions by tapping them
+- [Phase 19.1]: Plan 19.1-09: Sudoku pad labels scale to fit their key's width at accessibility text sizes only (floor 0.4) and keep their height via fixedSize(vertical:); letting them shrink in height pushed the pad off the iPhone SE screen
+- [Phase 19.1]: Plan 19.1-09: LANG-20 is not marked complete; the mini-board is Phase 20 and the device proof is still open
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -549,8 +553,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-28T17:54:20.768Z
-Stopped at: Completed 19.1-08-PLAN.md
+Last session: 2026-11-28T18:40:54.650Z
+Stopped at: Completed 19.1-09-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
