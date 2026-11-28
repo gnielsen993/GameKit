@@ -757,6 +757,13 @@ when `accessibilityReduceMotion == true` OR `settingsStore.animationsEnabled == 
 Use a Bool gate on the trigger. Hard-cutting is correct — do not substitute
 a "softer" or "reduced" animation. Skip it entirely.
 
+Counter-triggered keyframe animators are the exception to "gate on the
+trigger". Sudoku's unit wave, win wave and wrong-cell shake keep a plain
+counter as their trigger and put the gate on the keyframe values, so a gated
+run plays a flat track and nothing moves. A gate inside the trigger expression
+(`motion ? count : 0`) changes the trigger's value when the setting flips,
+which replays the animation at the moment the player turned motion off.
+
 | Class | Animation | When | Gate |
 |-------|-----------|------|------|
 | Wrong move | 4-keyframe horizontal shake, 8pt magnitude, 0.1s/frame. **Sudoku:** only the wrong cell shakes (offsets -4, +4, -3, 0 pt over 0.35s), never the board or screen, and the wrong digit is not shown | Immediately on wrong action | `reduceMotion` + `animationsEnabled` |
@@ -768,6 +775,7 @@ a "softer" or "reduced" animation. Skip it entirely.
 | Press feedback | `PressableButtonStyle` (`Core/`) — scale 0.94 (0.97 large surfaces) + slight dim, spring back on release. Sudoku's pad, erase and Value/Notes use the piece (§3.8) instead; other games keep this until Phase 20.1 | Finger down on pads, keyboards, Home tiles | both (dim stays; scale cuts) |
 | Tile slide (Merge) | Position glide keyed by `MergeTile.id`, `.spring(response: 0.24, dampingFraction: 0.9)`; spawn scales in delayed 90ms; merged tile pops 1.15× keyframe | Every swipe | both (hard-cut to instant) |
 | Placement pop | Placed value scales in (`.scale(0.55) + .opacity` transition, spring ~0.25s) — Five Letter typing (1.12× keyframe). **Sudoku:** digits scale in from 0.3 scale and 0.2 opacity on a 0.45s spring (`response 0.45`, `damping 0.6`, slight overshoot); removal cuts | On placement / letter entry | both |
+| Used-up digit pulse (Sudoku) | The pad key of a digit whose ninth copy was just placed scales to 1.12 for 350ms on a spring (`response 0.25`, `damping 0.5`). Motion off: no scale at all, the key sits flat with its strike (§3.8) | On the placement that uses up the digit | both, and the scale itself is gated, not only its animation |
 | Unit wave (Sudoku) | A correctly completed row, column or box ripples out from the placed cell: 45ms per step, 0.7s per cell, peak at 35% with accent fill, background-colored digit and 1.08 scale. A full unit holding a wrong digit does not ripple. Motion off: static 22% accent glow for 1.2s | On the placement that completes the unit | both |
 | Win wave (Sudoku) | All 81 cells ripple by distance from the final placement, same per-cell curve; at most 16 steps, so it finishes inside the 1500ms pre-roll. Motion off: the success wash only | On win, before the banner | both |
 | Win count-up (Sudoku) | The end-card time counts 0 to the final time over 1.1s, cubic ease-out, starting 0.3s after the card appears. Motion off or Reduce Motion: the final time at once. VoiceOver always hears the final time | When the win card appears | both |
