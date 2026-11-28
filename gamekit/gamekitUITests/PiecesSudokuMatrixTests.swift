@@ -9,6 +9,7 @@ final class PiecesSudokuMatrixTests: XCTestCase {
 
     private let nearWin = "--sudoku-near-win"
     private let animationsOff = ["-gamekit.animationsEnabled", "<false/>"]
+    private let xxxl = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
 
     override func setUp() {
         super.setUp()
@@ -62,6 +63,37 @@ final class PiecesSudokuMatrixTests: XCTestCase {
         XCTAssertTrue(window.contains(app.buttons["sudoku.endCard.primary"].frame), "primary inside window \(note)")
     }
 
+    /// Cells still open on the board (the predicate `firstEmptyCell` uses).
+    private func emptyCells(_ app: XCUIApplication) -> XCUIElementQuery {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Empty, row'"))
+    }
+
+    /// Taps the win card's primary action where it is drawn and requires the
+    /// next puzzle to start. The touch is aimed at the centre of the reported
+    /// frame and does not consult the hittability flag. Nothing between the
+    /// solved-board check and the touch can end the run, so no verdict about
+    /// the card is reached before a touch was delivered and its effect seen.
+    private func tapPrimaryExpectingNextPuzzle(_ app: XCUIApplication, _ note: String) {
+        let matches = app.buttons.matching(identifier: "sudoku.endCard.primary")
+        let primary = matches.firstMatch
+        XCTAssertTrue(primary.waitForExistence(timeout: 6), "primary appears \(note)")
+        let frame = primary.frame
+        let window = app.windows.firstMatch.frame
+        let diag = "matches=\(matches.count) hittable=\(primary.isHittable) frame=\(frame) "
+            + "window=\(window) scrollViews=\(app.scrollViews.count)"
+        XCTContext.runActivity(named: "primary diag \(note): \(diag)") { _ in }
+        let report = XCTAttachment(string: diag)
+        report.name = "primary-diag-\(note)"
+        report.lifetime = .keepAlways
+        add(report)
+        XCTAssertEqual(emptyCells(app).count, 0, "the board is solved before the tap \(note)")
+        primary.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(primary.waitForNonExistence(timeout: 3), "the card left after one tap \(note); \(diag)")
+        XCTAssertTrue(firstEmptyCell(app).waitForExistence(timeout: 5), "a new puzzle is on the board \(note); \(diag)")
+        XCTAssertGreaterThan(emptyCells(app).count, 0, "a new puzzle is on the board \(note); \(diag)")
+        XCTAssertTrue(window.contains(frame), "primary on screen \(note); \(diag)")
+    }
+
     // MARK: - Presets
 
     func testPresetMatrix() {
@@ -99,8 +131,20 @@ final class PiecesSudokuMatrixTests: XCTestCase {
 
     // MARK: - Largest text size
 
+    /// Diagnostic for verification gap 2 (plan 19.1-09): can Next puzzle be
+    /// tapped at the largest text size? Taps it and watches the board.
+    func testLargestTextPrimaryTapStartsNextPuzzle() {
+        let app = launchSudoku(args: [nearWin] + xxxl)
+        finishNearWin(app)
+        XCTAssertTrue(app.buttons.matching(identifier: "sudoku.endCard.primary").firstMatch
+            .waitForExistence(timeout: 6), "primary appears XXXL")
+        Thread.sleep(forTimeInterval: 1.8)
+        capturePieces(app, "xxxl-tap-before")
+        tapPrimaryExpectingNextPuzzle(app, "XXXL")
+        capturePieces(app, "xxxl-tap-after")
+    }
+
     func testLargestTextSize() {
-        let xxxl = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         var app = launchSudoku(args: [nearWin] + xxxl)
         assertControlsOnScreen(app, "XXXL")
         capturePieces(app, "xxxl-pad")
