@@ -99,11 +99,13 @@ struct SudokuNumberPad: View {
 }
 
 /// Scale of a digit's pad key while it pulses: the 350ms after the ninth copy
-/// of that digit is placed. Pure, so the rule is unit-testable.
+/// of that digit is placed. With animations off or Reduce Motion on the key
+/// does not pop: it already says it is used up by sitting flat with its
+/// strike (DESIGN.md §0 and §3.8, D-10). Pure, so the rule is unit-testable.
 nonisolated enum SudokuPadPulse {
     static let peakScale: CGFloat = 1.12
 
     static func scale(pulsing: Bool, motion: Bool) -> CGFloat {
-        pulsing ? peakScale : 1
+        pulsing && motion ? peakScale : 1
     }
 }
