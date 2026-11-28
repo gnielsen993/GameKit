@@ -325,6 +325,10 @@ Shared component: `VideoModeBanner` in `Core/`.
 (neutral, large) and View board (quiet text button, 44pt tall). The other ten
 games keep the 1.6 buttons until Phase 20.1. The card stays one centered
 overlay shared by all four layouts, not the sketch's bottom sheet (D-15).
+At text sizes where the card is taller than the screen
+its content scrolls inside the card: Next puzzle stays on screen and one tap
+starts the next puzzle, while Back to the drawer and View board may need a
+scroll.
 
 Sudoku win content, top to bottom: title "Solved"; subtitle the difficulty,
 followed by the hint disclosure when hints were used; the time, large and
@@ -437,7 +441,7 @@ from 1.6 and were not part of this phase.
 | Chip labels | `theme.typography.body` full; `theme.typography.caption` compact |
 | Mode pill labels | `theme.typography.headline` full; `theme.typography.body` compact |
 | Win time (Sudoku end card) | `RoundedType.winTime` (largeTitle, heavy, rounded) with `.monospacedDigit()`, `accentPrimary`; the only timer that is not `monoNumber` |
-| Number pad digits (Sudoku) | title size, bold, rounded (`RoundedType`) |
+| Number pad digits (Sudoku) | title size, bold, rounded (`RoundedType`), one line. At accessibility text sizes the digit and its remaining count scale down to fit the key, to no less than 0.4 (the default-size digit at the largest setting); at standard sizes they never scale. The label scales for width only, so the key keeps its height |
 | Mode pill labels (Sudoku) | rounded (`RoundedType`), headline full, body compact |
 | Screen titles (nav bar) | Default `navigationBarTitleDisplayMode(.inline)` |
 | Empty state copy | `theme.typography.body` or `.callout` |
