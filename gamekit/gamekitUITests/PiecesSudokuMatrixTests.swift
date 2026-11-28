@@ -94,6 +94,27 @@ final class PiecesSudokuMatrixTests: XCTestCase {
         XCTAssertTrue(window.contains(frame), "primary on screen \(note); \(diag)")
     }
 
+    /// Brings the win card's secondary action on screen (the card scrolls
+    /// when it is taller than the screen), taps it where it is drawn and
+    /// requires Home. Each reported frame is recorded as an activity line.
+    private func tapSecondaryExpectingHome(_ app: XCUIApplication, _ note: String) {
+        let secondary = app.buttons.matching(identifier: "sudoku.endCard.secondary").firstMatch
+        XCTAssertTrue(secondary.waitForExistence(timeout: 6), "secondary appears \(note)")
+        Thread.sleep(forTimeInterval: 1.8)
+        let window = app.windows.firstMatch
+        XCTContext.runActivity(named: "secondary frame \(note) before any drag: \(secondary.frame)") { _ in }
+        for drag in 1...3 where !window.frame.contains(secondary.frame) {
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(
+                forDuration: 0.05,
+                thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            )
+            XCTContext.runActivity(named: "secondary frame \(note) after drag \(drag): \(secondary.frame)") { _ in }
+        }
+        XCTAssertTrue(window.frame.contains(secondary.frame), "secondary on screen \(note)")
+        secondary.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 5), "back on Home \(note)")
+    }
+
     // MARK: - Presets
 
     func testPresetMatrix() {
@@ -131,27 +152,24 @@ final class PiecesSudokuMatrixTests: XCTestCase {
 
     // MARK: - Largest text size
 
-    /// Diagnostic for verification gap 2 (plan 19.1-09): can Next puzzle be
-    /// tapped at the largest text size? Taps it and watches the board.
-    func testLargestTextPrimaryTapStartsNextPuzzle() {
-        let app = launchSudoku(args: [nearWin] + xxxl)
-        finishNearWin(app)
-        XCTAssertTrue(app.buttons.matching(identifier: "sudoku.endCard.primary").firstMatch
-            .waitForExistence(timeout: 6), "primary appears XXXL")
-        Thread.sleep(forTimeInterval: 1.8)
-        capturePieces(app, "xxxl-tap-before")
-        tapPrimaryExpectingNextPuzzle(app, "XXXL")
-        capturePieces(app, "xxxl-tap-after")
-    }
-
     func testLargestTextSize() {
         var app = launchSudoku(args: [nearWin] + xxxl)
         assertControlsOnScreen(app, "XXXL")
         capturePieces(app, "xxxl-pad")
         finishNearWin(app)
-        assertWinCardActions(app, "XXXL")
+        // Xcode 27.2 (27B52), iOS 27.2 (24B8117) simulator, 2026-11-28: at this
+        // text size the card is in its scroll branch and the hittability flag
+        // reads false for its buttons, while a touch at the same point works
+        // (plan 19.1-09, diagnosis TAPPABLE). So the shared flag check
+        // (assertWinCardActions) is not used for this card: both actions are
+        // proven by doing them and watching what happens.
+        XCTAssertTrue(app.buttons.matching(identifier: "sudoku.endCard.primary").firstMatch
+            .waitForExistence(timeout: 6), "primary appears XXXL")
         Thread.sleep(forTimeInterval: 1.8)
-        capturePieces(app, "xxxl-win")
+        capturePieces(app, "xxxl-win") // before the tap: the tap dismisses the card
+        tapPrimaryExpectingNextPuzzle(app, "XXXL")
+        finishNearWin(app) // the puzzle after Next puzzle is a near-win as well
+        tapSecondaryExpectingHome(app, "XXXL")
         app.terminate()
 
         // Video Mode at XXXL: the board vanishing here is the v1.6 audit item
