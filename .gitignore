@@ -15,3 +15,6 @@ tools/nonogram/__pycache__/
 
 # R session history (stray, created by a tool in Marketing/)
 .Rhistory
+
+# GSD research-store digests (regenerated per run)
+.planning/research/.cache/
