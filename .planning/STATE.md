@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
 milestone: v2.0
-current_phase: "19.1"
-current_phase_name: "Design Language: Pieces (INSERTED)"
-status: verifying
-stopped_at: Completed 19.1-09-PLAN.md
-last_updated: "2026-11-28T18:40:55.111Z"
-last_activity: 2026-11-28
-last_activity_desc: Phase 19.1 execution started
-state_head: 8302dff466cb71f7b9fbbfd7ab1bfeb4dbb2cf96
+current_phase: "20"
+current_phase_name: Personal Home
+status: discussing
+stopped_at: Phase 19.1 complete, ready to discuss Phase 20
+last_updated: "2026-11-29T20:33:35.197Z"
+last_activity: 2026-11-29
+last_activity_desc: Phase 19.1 complete, transitioned to Phase 20
+state_head: 0714c73315bdf569719001540a12abe60b9ad92e
 progress:
   total_phases: 7
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 9
-  completed_plans: 0
+  completed_plans: 9
 milestone_name: Personal Home
 ---
 
@@ -24,9 +24,11 @@ milestone_name: Personal Home
 See: .planning/PROJECT.md (updated 2026-05-12)
 
 **Core value:** Calm, premium, fully theme-customizable gameplay with zero friction — no ads, no coins, no pushy subscriptions, no required accounts.
-**Current focus:** Phase 19.1 — Design Language: Pieces (INSERTED)
+**Current focus:** Phase 20 — Personal Home
 
 ## Current Position
+
+2026-11-29: Phase 19.1 is complete. All nine plans executed, verification passed after two gap-closure plans (08 and 09), and Gabe passed all eight human verification items in `phases/19.1-design-language-pieces-inserted/19.1-UAT.md`, which covers the roadmap's "approves on device before Phase 20 starts". Carried out of the phase: item 6 (does a restarted or retried Sudoku win count as a personal best) was answered "pass" and read as accepting the built behavior, which is yes; the matching sentence in `DESIGN.md` 3.6 is not written yet, because `DESIGN.md` is inside the verification report's covered set and editing it makes the report read stale. Two warnings from the last verification still need building if wanted: the selected pad key cross-fades for about 0.4s with animations off, and the Video Mode hint lightbulb clips at the largest text size. Next: Phase 20, Personal Home, which has no context yet, so `/gsd-discuss-phase 20`. The frontmatter counters cover the 2.0 phases only (one of seven complete; 19 still owes its observed walkthrough). The entry below is the previous position, kept as written.
 
 2026-11-26: Phase 19 decisions taken by Gabe from sketches 010 to 012. Navigation: [variant D](sketches/010-home-library-navigation/index.html), a compact Home plus a Library tab. Design language: pieces, approved from [sketch 012](sketches/012-pieces-full-loop/index.html) and written as `DESIGN.md` §0. Phase 19.1 is inserted to build the piece and mini-board primitives and prove them in Sudoku on a device before any Home work. Still open from Phase 19: the observed player walkthrough has not been run. Phase 19.1 context is captured in `phases/19.1-design-language-pieces-inserted/19.1-CONTEXT.md`: Sudoku only, three debug strengths for Gabe to pick from, rounded type local to GameDrawer. Phase 20.1 is inserted to convert the other ten games, and nothing in the new look ships until all eleven match. Phase 19.1 is planned: seven plans in `phases/19.1-design-language-pieces-inserted/`, checked and revised once, one human checkpoint (19.1-06 Task 2, Gabe picks a piece strength on his iPhone). Next: `/gsd-execute-phase 19.1`; plan 01 merges main into 2.0 itself. Production baseline is v1.6 build 4.
 
@@ -53,9 +55,9 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 
-Phase: 19.1 (Design Language: Pieces (INSERTED)) — EXECUTING
-Plan: 9 of 9
-Status: Phase complete — ready for verification
+Phase: 20 (Personal Home) — NOT STARTED
+Plan: Not started
+Status: Ready to discuss
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
 replaced by the phase tracker above on 2026-11-26): hint fixes and Math
@@ -64,7 +66,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-11-28 — Phase 19.1 execution started
+Last activity: 2026-11-29 — Phase 19.1 complete, transitioned to Phase 20
 
 ### How to read the zeroed progress block
 
@@ -135,7 +137,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 
 **Velocity:**
 
-- Total plans completed: 45
+- Total plans completed: 54
 - Average duration: —
 - Total execution time: 0 hours
 
@@ -151,6 +153,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | 15 | 5 | - | - |
 | 17 | 6 | - | - |
 | 18 | 4 | - | - |
+| 19.1 | 9 | - | - |
 
 **Recent Trend:**
 
@@ -553,8 +556,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-28T18:40:54.650Z
-Stopped at: Completed 19.1-09-PLAN.md
+Last session: 2026-11-29
+Stopped at: Phase 19.1 complete, ready to discuss Phase 20
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z

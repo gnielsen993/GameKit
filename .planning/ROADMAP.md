@@ -15,7 +15,7 @@ GameKit ships in named, append-only milestones. Phase numbering never resets —
 | **v1.2** | 8 → 13 (incl. 12.1) | Complete (2026-05-14) | Video Mode — optional layout adaptation for PiP video overlays |
 | **v1.5** | 15 → 18 | Shipped 2026-07-10 | Endless Arcade Primitive — real-time loop substrate + Stack + Snake |
 | **v1.6** | none — see note | Shipped (build 4 uploaded 2026-09-10; release confirmed by Gabe 2026-11-21; tag `v1.6`) | Be Kind — assist talkthroughs + repair of the defects that silently punish players |
-| **2.0** | 19 → 23 (incl. 19.1, 20.1) | Open. Navigation and design language approved 2026-11-26; Phase 19.1 next | Personal Home: Pinned, Continue Playing, Library, value-first onboarding, in the pieces design language |
+| **2.0** | 19 → 23 (incl. 19.1, 20.1) | Open. Navigation and design language approved 2026-11-26; Phase 19.1 complete 2026-11-29; Phase 20 next | Personal Home: Pinned, Continue Playing, Library, value-first onboarding, in the pieces design language |
 
 ### 2.0 delivery sequence
 
@@ -622,7 +622,7 @@ the top of this file. The table is the summary; these sections are what the
 tooling reads. Keep the two in step.
 
 - [ ] **Phase 19: Navigation and Game Entry** - Sketches 010 to 012 decide navigation (variant D) and the design language (pieces). Decisions taken 2026-11-26; the observed player walkthrough is still owed
-- [ ] **Phase 19.1: Design Language: Pieces** (INSERTED) - The piece primitive, proven in Sudoku from open to win on a device, with specs recorded in DESIGN.md §3
+- [x] **Phase 19.1: Design Language: Pieces** (INSERTED) - The piece primitive, proven in Sudoku from open to win on a device, with specs recorded in DESIGN.md §3 (completed 2026-11-29)
 - [ ] **Phase 20: Personal Home** - Home and Library tabs in the pieces language; Continue from existing save slots; six ordered pins; Featured and Best While Watching
 - [ ] **Phase 20.1: Pieces in Every Game** (INSERTED) - Convert the ten games other than Sudoku; nothing in the new look ships until all eleven match
 - [ ] **Phase 21: First Visit and Interrupted Play** - Immediate play, optional Video Mode demonstration and first pin; reconcile intro, Settings, stats, sign-in and Be Kind with the new entry paths
@@ -651,7 +651,7 @@ tooling reads. Keep the two in step.
   4. Legible and intact on Classic, Dracula, Voltage and one Soft preset; on the smallest supported iPhone; at accessibility text sizes; and in Video Mode large and small zones.
   5. `DESIGN.md` §3 records the piece's specs (edge depth, travel, timings, haptic pairing) as set on device, replacing the §3.0 forward note.
   6. Gabe approves the feel on a device before Phase 20 starts.
-**Plans:** 9/9 plans executed
+**Plans:** 9/9 plans complete
 Plans:
 **Wave 1**
 - [x] 19.1-01-PLAN.md — Wave 0 spikes (rounded type, live debug read in a ButtonStyle, keyframe wave, SE edge taps, Reduce Motion by simctl), findings only
