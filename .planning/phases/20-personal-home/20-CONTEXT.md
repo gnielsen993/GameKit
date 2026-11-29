@@ -73,6 +73,9 @@ also the check on D-06 below.
 - **D-22:** The piece primitive, its specs and its motion gating are as built in Phase 19.1 (`DESIGN.md` §3.8). `PressableButtonStyle` is not restyled (19.1 D-20). Rounded type stays local to GameDrawer (19.1 D-06, D-07).
 - **D-23:** Every delight layer respects the haptics, SFX and animations settings and Reduce Motion (CLAUDE.md §1).
 
+### Design contract
+- **D-24:** [informational] No separate UI-SPEC is generated (Gabe, 2026-11-29, at plan time; same call as 19.1 D-21). `DESIGN.md` §0 and §3.8, sketches 010 to 012, this file and the research are the design contract. Looks are chosen on device from real SwiftUI candidates, and `DESIGN.md` is amended in the same change that makes it untrue.
+
 ### Claude's Discretion
 - **Home's composition and order** beyond D-19: how the lead resume piece, Pinned, the rest of Continue, Featured and Best While Watching are arranged on a compact Home. Three sources differ (DESIGN §0 rule 1 leads with resume; vision §4.1 lists Pinned first; sketch D merges saves and pins into one "Jump back in" shelf). `DESIGN.md` is the tiebreaker, so resume leads. Bring the arrangement to Gabe as real SwiftUI on device, not as a document.
 - **The look of the faces:** cell treatment, how the game's catalogue color is used, how the two arcade games are represented. Build two or three real SwiftUI treatments for Gabe to choose from on device, as the 19.1 strength switch did. Debug-only switch, removed after the pick.
