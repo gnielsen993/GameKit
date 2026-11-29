@@ -334,7 +334,9 @@ Sudoku win content, top to bottom: title "Solved"; subtitle the difficulty,
 followed by the hint disclosure when hints were used; the time, large and
 counting up (§4, §10.2); the badge "Your best <difficulty> time" only when
 `GameStats` reports a new best (a first unassisted win counts; assisted wins
-never do); Next puzzle; Back to the drawer; View board. No praise, countdown,
+never do; a win on a puzzle that was restarted, or retried after a loss in
+Lives mode, counts like any other, accepted as built in the 19.1 UAT on
+2026-11-29); Next puzzle; Back to the drawer; View board. No praise, countdown,
 streak or purchase copy. Game over and practice-complete keep their existing
 copy with the same piece actions and a static clock row.
 
