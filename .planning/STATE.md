@@ -1,14 +1,14 @@
 ---
 gsd_state_version: "1.0"
 milestone: v2.0
-current_phase: "20"
+current_phase: 20
 current_phase_name: Personal Home
 status: discussing
-stopped_at: Phase 19.1 complete, ready to discuss Phase 20
-last_updated: "2026-11-29T20:33:35.197Z"
+stopped_at: Phase 20 context gathered
+last_updated: "2026-11-29T20:56:01.110Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 19.1 complete, transitioned to Phase 20
-state_head: 0714c73315bdf569719001540a12abe60b9ad92e
+state_head: a4b5dfda076c235324d7ed8394de06114d13eaa2
 progress:
   total_phases: 7
   completed_phases: 1
@@ -27,6 +27,8 @@ See: .planning/PROJECT.md (updated 2026-05-12)
 **Current focus:** Phase 20 — Personal Home
 
 ## Current Position
+
+2026-11-29 (later): Phase 20 context is captured in `phases/20-personal-home/20-CONTEXT.md`, and the roadmap's Phase 20 success criteria are expanded from it. Decided with Gabe: a saved game's mini-board shows real data, cropped where the whole board would be illegible, from one tested mapper per game; unsaved faces play a short scripted loop, one at a time, and a saved face never moves; a Continue piece resumes directly without the in-game prompt (this amends the roadmap row), while pins and Library chips keep it; both mode pins and whole-game pins exist; pinning lives in the mode panel with a long-press menu and an Edit state for reorder; a system tab bar with two tabs; always open on Home. Gabe did not select Home's composition for discussion, so it follows `DESIGN.md` section 0 rule 1 and is brought to him on device. Still owed before execution: the sketch 010 walkthrough against variant D. The phase is large and the planner is asked to say if it should be split. Next: `/gsd-plan-phase 20`. The entry below is the previous position, kept as written.
 
 2026-11-29: Phase 19.1 is complete. All nine plans executed, verification passed after two gap-closure plans (08 and 09), and Gabe passed all eight human verification items in `phases/19.1-design-language-pieces-inserted/19.1-UAT.md`, which covers the roadmap's "approves on device before Phase 20 starts". Carried out of the phase: item 6 (does a restarted or retried Sudoku win count as a personal best) was answered "pass" and read as accepting the built behavior, which is yes; the matching sentence in `DESIGN.md` 3.6 is not written yet, because `DESIGN.md` is inside the verification report's covered set and editing it makes the report read stale. Two warnings from the last verification still need building if wanted: the selected pad key cross-fades for about 0.4s with animations off, and the Video Mode hint lightbulb clips at the largest text size. Next: Phase 20, Personal Home, which has no context yet, so `/gsd-discuss-phase 20`. The frontmatter counters cover the 2.0 phases only (one of seven complete; 19 still owes its observed walkthrough). The entry below is the previous position, kept as written.
 
@@ -55,9 +57,9 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 
-Phase: 20 (Personal Home) — NOT STARTED
+Phase: 20 (Personal Home) — CONTEXT GATHERED
 Plan: Not started
-Status: Ready to discuss
+Status: Ready to plan
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
 replaced by the phase tracker above on 2026-11-26): hint fixes and Math
@@ -556,8 +558,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-29
-Stopped at: Phase 19.1 complete, ready to discuss Phase 20
-Resume file: None
+Last session: 2026-11-29T20:56:00.543Z
+Stopped at: Phase 20 context gathered
+Resume file: .planning/phases/20-personal-home/20-CONTEXT.md
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
