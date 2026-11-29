@@ -186,6 +186,8 @@ everything else fails, this differentiator must not.
 | Video Mode = small PiP control-aware, large PiP board-aware (v1.2) | Small PiP usually blocks controls more than the board; large PiP can claim enough screen to force the board itself to reflow | — Pending |
 | Shared compact control row across games (v1.2) | One pattern keeps Video-Mode UI predictable per game and avoids per-game reinvention | — Pending |
 | Win/loss banner replaces full-screen end overlays (v1.2) | Video-Mode rule "board stays visible" extends to end-of-game; haptics/SFX/confetti gated by existing settings + Reduce Motion | — Pending |
+| Pieces are the 2.0 design language, at medium strength (Phase 19.1) | Gabe found the app lifeless; sketch 012 and `DESIGN.md` §0 answer with weight, landing moves and acknowledged units, all gated by the animation settings and Reduce Motion | Built as shared primitives in `Core/` and proven in Sudoku; Gabe passed it on device 2026-11-29. The other ten games follow in Phase 20.1, and nothing in the new look ships until all eleven match |
+| A restarted or retried Sudoku win can set a personal best (Phase 19.1 UAT, item 6) | Accepted as built on 2026-11-29: Sudoku does not pass `countsTowardRecords`, unlike Minesweeper's replay. Gabe's answer was "pass", not an explicit yes | Stands unless Gabe says otherwise; `DESIGN.md` 3.6 still to be updated |
 
 ## Evolution
 
@@ -205,4 +207,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-05 — Phase 17 complete: Snake playable (SNAKE-01…07 verified 19/19); substrate reuse confirmed with zero arcade-Core changes*
+*Last updated: 2026-11-29 — Phase 19.1 complete: the piece primitive is built, verified and approved on device in Sudoku; next is Phase 20, Personal Home*
