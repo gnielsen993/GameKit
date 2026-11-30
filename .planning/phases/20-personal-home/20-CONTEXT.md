@@ -6,6 +6,14 @@
 <domain>
 ## Phase Boundary
 
+**Split 2026-11-29 (Gabe, at plan time).** The mini-board moved to the
+inserted Phase 19.2, which runs first on the existing drawer grid:
+`.planning/phases/19.2-mini-board-faces/19.2-CONTEXT.md`. D-01 to D-05, the
+first half of D-16, and the discretion items on the look of the faces and
+where the mini-board lives are owned there and are marked below. This phase
+is now HOME-20 only and uses the faces 19.2 builds. The text is otherwise
+kept as discussed.
+
 Returning players reach an unfinished game or a pinned mode in one tap, and
 every game stays one tap away in Library.
 
@@ -43,11 +51,11 @@ also the check on D-06 below.
 ## Implementation Decisions
 
 ### The mini-board
-- **D-01:** A saved game's face shows real data, cropped to stay legible, never invented. Where the whole board fits at tile size, show the whole board (Merge 4x4, Five Letter's guess rows, Word Grid, small Nonograms). Where it does not, show a true crop of the real position (for example one real Sudoku 3x3 box with the player's digits, a 5x5 Minesweeper window on the edge being worked, the real top cards for Klondike and FreeCell). Rejected: the whole board always (unreadable specks for Sudoku and large Minesweeper) and a fixed face plus a progress mark (gives up `DESIGN.md` §0 rule 4).
-- **D-02:** Each game supplies a small pure function from its save state to a face model, with tests in the same commit (CLAUDE.md §5). One shared view draws every face. No new stored data: every save state already holds the full position.
-- **D-03:** A face with no save shows a fixed, authored opening position for that game, and plays a short scripted loop (three to five moves, stored as data, as sketch 011 did). No engine runs on Home or Library. All eleven games get an opening and a script in this phase.
-- **D-04:** A saved face never moves. It is the player's real board, and animating it would show moves they did not make. Self-play applies only to unsaved faces: suggestions, Featured, pins on a mode with no save, and Library tiles.
-- **D-05:** On any one screen at most one face plays at a time, slowly (`DESIGN.md` §0 rule 4). With animations off or Reduce Motion on, faces hold their opening position and nothing else changes.
+- **D-01:** [informational] (moved to 19.2) A saved game's face shows real data, cropped to stay legible, never invented. Where the whole board fits at tile size, show the whole board (Merge 4x4, Five Letter's guess rows, Word Grid, small Nonograms). Where it does not, show a true crop of the real position (for example one real Sudoku 3x3 box with the player's digits, a 5x5 Minesweeper window on the edge being worked, the real top cards for Klondike and FreeCell). Rejected: the whole board always (unreadable specks for Sudoku and large Minesweeper) and a fixed face plus a progress mark (gives up `DESIGN.md` §0 rule 4).
+- **D-02:** [informational] (moved to 19.2) Each game supplies a small pure function from its save state to a face model, with tests in the same commit (CLAUDE.md §5). One shared view draws every face. No new stored data: every save state already holds the full position.
+- **D-03:** [informational] (moved to 19.2) A face with no save shows a fixed, authored opening position for that game, and plays a short scripted loop (three to five moves, stored as data, as sketch 011 did). No engine runs on Home or Library. All eleven games get an opening and a script in this phase.
+- **D-04:** (mapper side moved to 19.2; still binds how Home uses faces) A saved face never moves. It is the player's real board, and animating it would show moves they did not make. Self-play applies only to unsaved faces: suggestions, Featured, pins on a mode with no save, and Library tiles.
+- **D-05:** (playback built in 19.2; still binds Home and Library) On any one screen at most one face plays at a time, slowly (`DESIGN.md` §0 rule 4). With animations off or Reduce Motion on, faces hold their opening position and nothing else changes.
 
 ### Pins and Continue
 - **D-06:** Two kinds of pin, as sketch 010 drew them. A mode pin (for example Sudoku · Free · Medium) launches that exact mode directly. A whole-game pin opens that game's mode panel. Stack and Snake have no modes, so pinning either is a whole-game pin that launches the game. Claude recommended modes only; Gabe chose both. Sketch 010's notes flag the two as confusable, so the walkthrough's pin task is the check, and the two controls must be clearly labelled apart.
@@ -78,12 +86,12 @@ also the check on D-06 below.
 
 ### Claude's Discretion
 - **Home's composition and order** beyond D-19: how the lead resume piece, Pinned, the rest of Continue, Featured and Best While Watching are arranged on a compact Home. Three sources differ (DESIGN §0 rule 1 leads with resume; vision §4.1 lists Pinned first; sketch D merges saves and pins into one "Jump back in" shelf). `DESIGN.md` is the tiebreaker, so resume leads. Bring the arrangement to Gabe as real SwiftUI on device, not as a document.
-- **The look of the faces:** cell treatment, how the game's catalogue color is used, how the two arcade games are represented. Build two or three real SwiftUI treatments for Gabe to choose from on device, as the 19.1 strength switch did. Debug-only switch, removed after the pick.
+- **The look of the faces** (moved to 19.2)**:** cell treatment, how the game's catalogue color is used, how the two arcade games are represented. Build two or three real SwiftUI treatments for Gabe to choose from on device, as the 19.1 strength switch did. Debug-only switch, removed after the pick.
 - **Featured and Best While Watching selection rules.** Sketch D's rule is a starting point: at most three suggested games the player has no save or pin for, video-friendly ones first; Featured shown as "a good place to start" when there are no saves. Selection must be deterministic and must not read as engagement ranking.
 - **The full saved-games list** ("See all"): its form, and its explicit empty state (CLAUDE.md §8.3; the sketch's copy was "No unfinished games. Anything you leave mid-play will wait here.").
 - **Pin storage shape and backup.** Pins persist locally as a small ordered list (vision §4.2). They enter the export as an additive field; an import replaces pins, as it replaces stats today; a backup with no pins field leaves current pins untouched. — **Reversibility:** one-way — a pin's serialized identity (game kind plus mode identifier) enters the versioned backup format, a published contract; use raw values that are already stable serialization keys, and decide whether the envelope version changes before writing any.
 - **What happens at a seventh pin** and how the cap is communicated, without a modal.
-- **Where the mini-board lives:** the shared view and face model in `Core/`, each game's mapper and script in its own `Games/<game>/` folder (CLAUDE.md §3).
+- **Where the mini-board lives** (moved to 19.2)**:** the shared view and face model in `Core/`, each game's mapper and script in its own `Games/<game>/` folder (CLAUDE.md §3).
 - **How "resume without asking" is expressed** in routing (a route payload, an entry parameter, or another shape), provided all nine games behave the same.
 - **A stale or undecodable save:** Home must not offer a Continue piece that cannot actually resume. Math Crossword already rejects a save whose schema version does not match.
 

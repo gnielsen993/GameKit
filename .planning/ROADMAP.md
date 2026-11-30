@@ -15,7 +15,7 @@ GameKit ships in named, append-only milestones. Phase numbering never resets —
 | **v1.2** | 8 → 13 (incl. 12.1) | Complete (2026-05-14) | Video Mode — optional layout adaptation for PiP video overlays |
 | **v1.5** | 15 → 18 | Shipped 2026-07-10 | Endless Arcade Primitive — real-time loop substrate + Stack + Snake |
 | **v1.6** | none — see note | Shipped (build 4 uploaded 2026-09-10; release confirmed by Gabe 2026-11-21; tag `v1.6`) | Be Kind — assist talkthroughs + repair of the defects that silently punish players |
-| **2.0** | 19 → 23 (incl. 19.1, 20.1) | Open. Navigation and design language approved 2026-11-26; Phase 19.1 complete 2026-11-29; Phase 20 next | Personal Home: Pinned, Continue Playing, Library, value-first onboarding, in the pieces design language |
+| **2.0** | 19 → 23 (incl. 19.1, 19.2, 20.1) | Open. Navigation and design language approved 2026-11-26; Phase 19.1 complete 2026-11-29; Phase 20 split 2026-11-29, Phase 19.2 next | Personal Home: Pinned, Continue Playing, Library, value-first onboarding, in the pieces design language |
 
 ### 2.0 delivery sequence
 
@@ -23,7 +23,8 @@ GameKit ships in named, append-only milestones. Phase numbering never resets —
 |---|---|---|
 | 19 · Navigation and game entry | Compare the shipped drawer with [sketch 010](sketches/010-home-library-navigation/index.html), which walks the same tasks through three navigation models: Home and Library tabs, one scrolling Home, and the 1.6 drawer with a personal shelf. It models the real save slots (per game and mode), the newest three saves plus See all, six pins, and the resume prompt each game already shows. | A new player finds FreeCell, a returning player resumes Hard Sudoku, and both can pin Sudoku · Free · Medium and predict what happens next. Record first taps and hesitation from the sketch tap log. Pick a navigation model and obtain approval before changing the root. |
 | 19.1 · Design language: pieces | Inserted 2026-11-26. Gabe found the app lifeless and approved the direction in [sketch 012](sketches/012-pieces-full-loop/index.html), now `DESIGN.md` §0. Build the piece as a shared primitive (press travel, edge, haptic pairing, Reduce Motion behavior) and prove it in one shipped game end to end: Sudoku pad keys, move and unit-complete feedback, and the win sheet. A debug-only switch offers three strengths for Gabe to pick from on device. Record the specs in `DESIGN.md` §3. No Home work in this phase. | On a device, a Sudoku session from open to win reads as the sketch does. Legible on Classic, Dracula, Voltage and one Soft preset; correct with animations off and with Reduce Motion; smallest iPhone and accessibility text pass; no frame cost on the pad. Gabe approves on device before Phase 20 starts. |
-| 20 · Personal Home | Build Home and Library as two tabs (sketch 010 variant D) in the pieces language from 19.1, on a short-lived branch off 2.0. Home leads with one resume action. Build the mini-board component here: a game's own board as the face of its piece. Derive Continue from the existing per-mode save slots (32 across nine games; FreeCell has one), newest three plus a full list, include Math Crossword, exclude arcade runs, leave the in-game Resume or New prompt as the only replacement decision (amended 2026-11-29: a Continue piece resumes without showing it; see `20-CONTEXT.md` D-07), and retain the grid and existing game destinations. Persist six ordered, mode-aware pins and round-trip them through versioned backup. Add Featured and Best While Watching. | Test fresh install, upgrade from 1.6 with saves, replaced/completed boards, pin ordering after relaunch, backup import, and returning from a game. Compare cold start with 1.6. Exercise small phone, iPad, accessibility text, Classic and a Loud/Moody preset. |
+| 19.2 · Mini-board faces | Inserted 2026-11-29, split out of Phase 20 after its research showed two phases of work behind one verification boundary. Build the mini-board: a game's own board as the face of its piece. One face model and one shared view; a tested mapper from save state to face for each of the nine saving games; an authored opening and a scripted loop for all eleven; one face playing at a time behind the motion gate; the save-slot catalog. Proven on the existing drawer grid, with no root change, so it does not wait on the walkthrough. | Every mapper is tested for truth, bounds, malformed input and showing nothing the game hides. Faces are legible on Classic and a Loud or Moody preset, the smallest iPhone and accessibility text, and hold still with animations off and Reduce Motion. Gabe picks the look of the faces on device from two or three SwiftUI treatments. |
+| 20 · Personal Home | Build Home and Library as two tabs (sketch 010 variant D) in the pieces language from 19.1, with the faces from 19.2, on a short-lived branch off 2.0. Home leads with one resume action. Derive Continue from the existing per-mode save slots (32 across nine games; FreeCell has one), newest three plus a full list, include Math Crossword, exclude arcade runs, leave the in-game Resume or New prompt as the only replacement decision (amended 2026-11-29: a Continue piece resumes without showing it; see `20-CONTEXT.md` D-07), and retain the grid and existing game destinations. Persist six ordered, mode-aware pins and round-trip them through versioned backup. Add Featured and Best While Watching. | Test fresh install, upgrade from 1.6 with saves, replaced/completed boards, pin ordering after relaunch, backup import, and returning from a game. Compare cold start with 1.6. Exercise small phone, iPad, accessibility text, Classic and a Loud/Moody preset. |
 | 20.1 · Pieces in every game | Inserted 2026-11-26. Convert the ten games other than Sudoku to the pieces language: pads, keyboards, hidden cells, cards where pressable, primary buttons and end states. | Every game passes the 19.1 criteria. Ship rule: nothing in the pieces language reaches players until all eleven games match. |
 | 21 · First visit and interrupted play | Offer immediate play, an optional Video Mode demonstration and an optional first pin. Reconcile the shipped intro, Settings, stats, sign-in, and Be Kind behavior with new entry paths. | Players can skip setup, start a game, leave, resume, and explain how to play alongside video. Check that equivalent launches from Home and Library preserve hints and assisted records. |
 | 22 · Today on Home, independently deferrable | Five Letter already ships a date-deterministic Daily with a stored result. Surface it as the Today card rather than building a second daily puzzle. Decide whether the result should be recorded for assisted solves, which the shipped code skips. | Today reflects the local date, shows completion after restart and rollover, never disturbs ordinary saves, and shows no penalty for a missed day. Defer if the card misses these criteria. |
@@ -623,6 +624,7 @@ tooling reads. Keep the two in step.
 
 - [ ] **Phase 19: Navigation and Game Entry** - Sketches 010 to 012 decide navigation (variant D) and the design language (pieces). Decisions taken 2026-11-26; the observed player walkthrough is still owed
 - [x] **Phase 19.1: Design Language: Pieces** (INSERTED) - The piece primitive, proven in Sudoku from open to win on a device, with specs recorded in DESIGN.md §3 (completed 2026-11-29)
+- [ ] **Phase 19.2: Mini-Board Faces** (INSERTED) - A game's own board as the face of its piece, for all eleven games: real saved positions and scripted openings, proven on the existing drawer grid
 - [ ] **Phase 20: Personal Home** - Home and Library tabs in the pieces language; Continue from existing save slots; six ordered pins; Featured and Best While Watching
 - [ ] **Phase 20.1: Pieces in Every Game** (INSERTED) - Convert the ten games other than Sudoku; nothing in the new look ships until all eleven match
 - [ ] **Phase 21: First Visit and Interrupted Play** - Immediate play, optional Video Mode demonstration and first pin; reconcile intro, Settings, stats, sign-in and Be Kind with the new entry paths
@@ -680,20 +682,40 @@ Plans:
 **Wave 9** *(blocked on Wave 8 completion)*
 - [x] 19.1-09-PLAN.md — Gap closure: establish whether Next puzzle can be tapped at the largest text size on iOS 27.2, then fix the card or the assertion; pad digits stay inside their keys
 
+### Phase 19.2: Mini-Board Faces (INSERTED)
+
+**Goal**: Every piece that stands for a game can wear that game's own board as its face: the player's real saved position, or an authored opening that plays a short scripted loop.
+**Depends on**: Phase 19.1
+**Requirements**: LANG-20 (mini-board half)
+**Canonical refs**: `.planning/phases/19.2-mini-board-faces/19.2-CONTEXT.md` · `.planning/phases/20-personal-home/20-RESEARCH.md` (Q3, Q7; written before the split) · `DESIGN.md` §0 and §3.8 · `.planning/sketches/011-home-life/` · `.planning/sketches/012-pieces-full-loop/`
+**Split note**: inserted 2026-11-29 out of Phase 20 (Gabe's decision at plan time). Not blocked on the sketch 010 walkthrough, because the root does not change here.
+**Success Criteria** (what must be TRUE):
+  1. One face model and one shared view draw the faces of all eleven games; no game ships its own face view.
+  2. Each of the nine saving games has a pure, tested mapper from its save state to a face. A saved face shows the real position, whole or truthfully cropped, and never moves. A malformed save yields no face and never crashes. No face shows what the game hides (a solution, mines under hidden cells, the answer, face-down cards).
+  3. All eleven games have an authored opening and a short scripted loop stored as data, checked for legality by tests. No engine runs on the drawer.
+  4. At most one face plays at a time per screen; with animations off or Reduce Motion on, faces hold their opening and nothing else changes.
+  5. A save-slot catalog lists all 32 slots newest first using each game's own resumable rule, skips undecodable saves, and never deletes or rewrites one.
+  6. The drawer grid's game tiles are pieces with mini-board faces, legible on Classic and a Loud or Moody preset, on the smallest supported iPhone and at accessibility text sizes. Every game still opens from its tile.
+  7. Gabe picks the look of the faces on device from real SwiftUI candidates; the pick is recorded in `DESIGN.md` and the debug switch is removed.
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 19.2 to break down)
+
 ### Phase 20: Personal Home
 **Goal**: Returning players reach an unfinished game or a pinned mode in one tap, and every game stays one tap away in Library.
-**Depends on**: Phase 19.1
-**Requirements**: HOME-20, LANG-20 (mini-board half)
-**Canonical refs**: `.planning/phases/20-personal-home/20-CONTEXT.md` · `DESIGN.md` §0 and §3.8 · `.planning/v2.0-VISION.md` §4 and §7 · `.planning/sketches/010-home-library-navigation/` · `.planning/sketches/011-home-life/` · `.planning/sketches/012-pieces-full-loop/`
+**Depends on**: Phase 19.2
+**Requirements**: HOME-20
+**Canonical refs**: `.planning/phases/20-personal-home/20-CONTEXT.md` · `.planning/phases/20-personal-home/20-RESEARCH.md` · `DESIGN.md` §0 and §3.8 · `.planning/v2.0-VISION.md` §4 and §7 · `.planning/sketches/010-home-library-navigation/` · `.planning/sketches/011-home-life/` · `.planning/sketches/012-pieces-full-loop/`
 **Before execution**: the sketch 010 walkthrough against variant D, owed from Phase 19, is run and recorded.
-**Success Criteria** (what must be TRUE), expanded 2026-11-29 from the discussion in `20-CONTEXT.md`:
+**Success Criteria** (what must be TRUE), expanded 2026-11-29 from the discussion in `20-CONTEXT.md`; the mini-board moved to Phase 19.2 the same day:
   1. The app opens on Home, with Home and Library as the two tabs of a system tab bar that is hidden while a game is open. Library holds all eleven games in the retained grid, with the mode panel expanding in place.
   2. Home leads with the most recent unfinished game, and tapping a Continue piece opens that saved board directly, with no Resume prompt. Continue shows the newest three saves plus a full list, includes Math Crossword and excludes Stack and Snake. A pin or a Library chip on a mode with a save still shows the existing Resume or New prompt, which stays the only place a save is replaced.
   3. A player can pin a mode or a whole game from the mode panel or a long-press menu, up to six, and reorder or remove pins in an Edit state. A mode pin launches that mode; a whole-game pin opens its mode panel as a sheet. Order and membership survive relaunch and a backup export and import.
-  4. Every piece's face is a mini-board. A saved game shows its real position, whole or truthfully cropped, from a tested per-game mapper, and never moves. An unsaved face shows a fixed opening and plays a short scripted loop, at most one at a time per screen, and holds still with animations off or Reduce Motion.
+  4. Every piece on Home and in Library wears the mini-board face built in Phase 19.2. A Continue piece and a pin on a saved mode show the real position, still; unsaved faces play one at a time per tab and stop while a game is open, the other tab is showing, or Pinned is being edited.
   5. A first-time Home shows Featured and suggestions with no empty Pinned or Continue placeholders; Best While Watching appears; Upcoming is a quiet row at the bottom of Library.
   6. Passes fresh install, upgrade from 1.6 with saves, replaced and completed boards, returning from a game, small phone, iPad, accessibility text, Classic and a Loud or Moody preset. Cold start is compared with 1.6 and not materially worse.
-  7. Gabe picks the look of the faces and the arrangement of Home on device from real SwiftUI candidates.
+  7. Gabe picks the arrangement of Home on device from real SwiftUI candidates.
 **Plans**: TBD
 
 ### Phase 20.1: Pieces in Every Game (INSERTED)
