@@ -67,6 +67,52 @@ nonisolated struct BoardFaceTests {
         #expect(!FaceScript(opening: .empty, steps: [step, step, step]).isWellFormed)
     }
 
+    @Test("replacing ignores an index of -1 and an index equal to the cell count")
+    func replacingIgnoresBoundaryIndexes() throws {
+        let face = try #require(BoardFace(columns: 3, rows: 2, cells: cells(6), isCropped: true))
+        let changed = face.replacing([
+            FaceChange(index: -1, cell: .blank),
+            FaceChange(index: face.cells.count, cell: .blank),
+        ])
+        #expect(changed == face)
+        #expect(changed.isCropped)
+    }
+
+    @Test("frame(after: -3) is the opening; frame(after: count + 7) is the last frame")
+    func framesClampBothEnds() throws {
+        let opening = try #require(BoardFace(columns: 2, rows: 2, cells: Array(repeating: FaceCell(), count: 4)))
+        let script = FaceScript(opening: opening, steps: (0..<4).map { index in
+            [FaceChange(index: index, cell: FaceCell(glyph: "\(index)", tone: .entered))]
+        })
+        #expect(script.frame(after: -3) == script.opening)
+        #expect(script.frame(after: script.steps.count + 7) == script.frame(after: script.steps.count))
+        #expect(script.frame(after: script.steps.count) != script.frame(after: script.steps.count - 1))
+    }
+
+    @Test("ill-formed: two steps, six steps, an empty step, an out-of-range index")
+    func wellFormedBounds() throws {
+        let opening = try #require(BoardFace(columns: 2, rows: 2, cells: cells(4)))
+        let step = [FaceChange(index: 0, cell: .blank)]
+        #expect(!FaceScript(opening: opening, steps: Array(repeating: step, count: 2)).isWellFormed)
+        #expect(!FaceScript(opening: opening, steps: Array(repeating: step, count: 6)).isWellFormed)
+        #expect(!FaceScript(opening: opening, steps: [step, step, [], step]).isWellFormed)
+        #expect(!FaceScript(opening: opening, steps: [step, step, [FaceChange(index: 4, cell: .blank)]]).isWellFormed)
+        #expect(!FaceScript(opening: opening, steps: [step, step, [FaceChange(index: -1, cell: .blank)]]).isWellFormed)
+        #expect(FaceScript(opening: opening, steps: Array(repeating: step, count: 3)).isWellFormed)
+        #expect(FaceScript(opening: opening, steps: Array(repeating: step, count: 5)).isWellFormed)
+    }
+
+    @Test("a 5 by 6 face in a 62 pt square: every cell lies inside the square")
+    func fiveBySixFitsSquare() {
+        let square = CGRect(x: 0, y: 0, width: 62, height: 62)
+        let columns = 5, rows = 6
+        for index in 0..<(columns * rows) {
+            let rect = FaceMetrics.cellRect(index: index, columns: columns, rows: rows, in: square.size)
+            #expect(rect.width > 0)
+            #expect(square.insetBy(dx: -0.0001, dy: -0.0001).contains(rect), "cell \(index): \(rect)")
+        }
+    }
+
     @Test("glyph floor: nil for three characters in an 11 pt cell, at least 6 for one in a 19 pt cell")
     func glyphFloor() throws {
         #expect(FaceMetrics.minimumGlyphPointSize == 8)

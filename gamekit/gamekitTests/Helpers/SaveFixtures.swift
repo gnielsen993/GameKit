@@ -25,6 +25,14 @@ enum SaveFixtures {
         defaults.set(try! JSONEncoder().encode(value), forKey: key)
     }
 
+    /// A slot body holding only `savedAt`, encoded the way every save state
+    /// encodes it. Enough for the catalog's header pass; a stub descriptor
+    /// decides what the full read returns.
+    static func headerOnly(savedAt: Date) -> Data {
+        struct Header: Encodable { let savedAt: Date }
+        return try! JSONEncoder().encode(Header(savedAt: savedAt))
+    }
+
     // MARK: - Sudoku
 
     /// The Wikipedia example puzzle the screenshot seeder uses
