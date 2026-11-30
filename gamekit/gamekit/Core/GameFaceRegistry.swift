@@ -17,8 +17,12 @@ extension GameKind {
         switch self {
         case .sudoku:
             return SudokuFace.script
+        case .stack:
+            return StackFace.script
+        case .snake:
+            return SnakeFace.script
         case .mathCrossword, .minesweeper, .merge, .nonogram, .klondike,
-             .freeCell, .fiveLetter, .wordGrid, .stack, .snake:
+             .freeCell, .fiveLetter, .wordGrid:
             return nil
         }
     }
