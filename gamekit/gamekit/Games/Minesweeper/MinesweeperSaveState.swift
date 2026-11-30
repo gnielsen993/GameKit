@@ -18,3 +18,14 @@ struct MinesweeperSaveState: Codable {
         }
     }
 }
+
+extension MinesweeperSaveState {
+    /// Minesweeper's one resumable rule (D-09), read by the save-slot
+    /// catalog. The game offers and restores any save that decodes
+    /// (`MinesweeperViewModel.checkAndLoadOrRestoreState` and
+    /// `restoreState`) and writes one only while playing
+    /// (`MinesweeperViewModel+Persistence.saveCurrentState`), so there is
+    /// no further condition. Whether the board can be drawn is the
+    /// mapper's question, not this one.
+    var isResumable: Bool { true }
+}

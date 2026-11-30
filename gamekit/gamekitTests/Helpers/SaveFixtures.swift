@@ -33,6 +33,18 @@ enum SaveFixtures {
         return try! JSONEncoder().encode(Header(savedAt: savedAt))
     }
 
+    /// `value` encoded, its JSON object edited by `edit`, and decoded again.
+    /// How a malformed save is built: decoding skips the designated
+    /// initializers' preconditions, so this reaches shapes no initializer
+    /// would allow without trapping.
+    static func reencoded<T: Codable>(_ value: T, _ edit: (inout [String: Any]) -> Void) -> T {
+        let data = try! JSONEncoder().encode(value)
+        var object = try! JSONSerialization.jsonObject(with: data) as! [String: Any]
+        edit(&object)
+        let edited = try! JSONSerialization.data(withJSONObject: object)
+        return try! JSONDecoder().decode(T.self, from: edited)
+    }
+
     // MARK: - Sudoku
 
     /// The Wikipedia example puzzle the screenshot seeder uses
