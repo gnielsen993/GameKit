@@ -98,6 +98,47 @@ final class MiniBoardFaceTests: XCTestCase {
         }
     }
 
+    /// The DEBUG probe GridFaces adds: the playing game's raw value, or none.
+    func playingProbe(_ app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)["gridFaces.playing"]
+    }
+
+    func waitForLabel(_ element: XCUIElement, timeout: TimeInterval, _ accept: (String) -> Bool) -> String? {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if element.exists, accept(element.label) { return element.label }
+            Thread.sleep(forTimeInterval: 0.25)
+        } while Date() < deadline
+        return nil
+    }
+
+    func testOpeningFacesTakeTurns() {
+        let app = launch([])
+        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10))
+        keep(app, "drawer-openings")
+        let probe = playingProbe(app)
+        XCTAssertTrue(probe.waitForExistence(timeout: 5), "the playing probe exists")
+
+        let first = waitForLabel(probe, timeout: 6) { !$0.isEmpty && $0 != "none" }
+        XCTAssertNotNil(first, "a face starts playing within 6 seconds")
+        guard let first else { return }
+        keep(app, "drawer-playing-\(first)")
+
+        let next = waitForLabel(probe, timeout: 12) { $0 != first && $0 != "none" && !$0.isEmpty }
+        XCTAssertNotNil(next, "the turn passes from \(first) to another game within 12 seconds")
+    }
+
+    func testFacesHoldStillWithAnimationsOff() {
+        let app = launch(["-gamekit.animationsEnabled", "<false/>"])
+        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10))
+        let probe = playingProbe(app)
+        XCTAssertTrue(probe.waitForExistence(timeout: 5), "the playing probe exists")
+        for second in 1...4 {
+            Thread.sleep(forTimeInterval: 1)
+            XCTAssertEqual(probe.label, "none", "nothing plays at second \(second)")
+        }
+    }
+
     func testEveryGameTileIsAButtonNamedByItsTitle() {
         let app = launch([])
         XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10))

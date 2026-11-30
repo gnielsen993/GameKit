@@ -10,6 +10,11 @@
 //  with D-01, and it lives in `tileFace(for:)` alone so it changes in one
 //  place.
 //
+//  Unsaved faces take turns playing their script, one at a time (D-04,
+//  D-05): `playback` holds whose turn it is, `facePlaybackLoop` ticks it.
+//  Everything here runs on the main actor and `rescan`, `tick` and `stop`
+//  are synchronous, so a tick can never land between a rescan's writes.
+//
 
 import SwiftUI
 
@@ -17,32 +22,70 @@ import SwiftUI
 @MainActor
 final class GridFaces {
     private(set) var saved: [GameKind: BoardFace] = [:]
+    private(set) var playback = FacePlayback<GameKind>()
+    /// True while the loop is ticking; false once it stops.
+    private(set) var isPlaying = false
 
     var palette: FacePalette { FacePalette.current }
 
-    /// Reread every game's newest saved face. The catalog only reads.
+    /// Reread every game's newest saved face, and drop any game that now has
+    /// a save from the playback rotation in the same call. The catalog only
+    /// reads.
     func rescan(catalog: SaveSlotCatalog = SaveSlotCatalog()) {
         let next = catalog.newestFaceByGame().mapValues(\.face)
         if next != saved { saved = next }
+        let entries = FacePlayback<GameKind>.entries(
+            order: GameDescriptor.all.map(\.kind),
+            saved: Set(saved.keys),
+            stepCounts: Self.stepCounts
+        )
+        if entries != playback.entries { playback.setEntries(entries) }
     }
 
-    /// The saved face when the game has one, else the opening, else nil
-    /// (the game has no face yet and its tile shows the icon).
+    /// One move on the face whose turn it is.
+    func tick() {
+        playback.advance()
+        if !isPlaying { isPlaying = true }
+    }
+
+    /// Every face back on its opening.
+    func stop() {
+        var next = playback
+        next.reset()
+        if next != playback { playback = next }
+        if isPlaying { isPlaying = false }
+    }
+
+    /// The saved face when the game has one, else the opening at the
+    /// playback's frame, else nil (the game has no face yet and its tile
+    /// shows the icon).
     func tileFace(for kind: GameKind) -> TileFace? {
         if let face = saved[kind] {
             return TileFace(face: face, isSaved: true)
         }
         if let script = kind.faceScript {
-            return TileFace(face: script.frame(after: 0), isSaved: false)
+            return TileFace(face: script.frame(after: playback.frameIndex(for: kind)), isSaved: false)
         }
         return nil
     }
+
+    /// The game playing now, for the DEBUG accessibility probe.
+    var playingLabel: String {
+        guard isPlaying, let kind = playback.activeID else { return "none" }
+        return kind.rawValue
+    }
+
+    private static let stepCounts: [GameKind: Int] = Dictionary(
+        uniqueKeysWithValues: GameKind.allCases.compactMap { kind in
+            kind.faceScript.map { (kind, $0.steps.count) }
+        }
+    )
 }
 
 private struct GridFacesRefresh: ViewModifier {
     let faces: GridFaces
     let isAtRoot: Bool
-    /// Accepted now; playback (one face at a time) reads it in Plan 02.
+    /// True only when the grid is on screen; playback runs only then.
     let isVisible: Bool
 
     @Environment(\.scenePhase) private var scenePhase
@@ -56,12 +99,34 @@ private struct GridFacesRefresh: ViewModifier {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { faces.rescan() }
             }
+            .facePlaybackLoop(
+                isVisible: isVisible,
+                onTick: { faces.tick() },
+                onStop: { faces.stop() }
+            )
+            #if DEBUG
+            .overlay(alignment: .topLeading) { playingProbe }
+            #endif
     }
+
+    #if DEBUG
+    /// A one-point, non-interactive element UI tests read to see which game
+    /// is playing (its raw value) or `none`.
+    private var playingProbe: some View {
+        Color.clear
+            .frame(width: 1, height: 1)
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityIdentifier("gridFaces.playing")
+            .accessibilityLabel(Text(verbatim: faces.playingLabel))
+    }
+    #endif
 }
 
 extension View {
-    /// Keeps the drawer's faces current: on first appearance, on returning to
-    /// the root, and when the app becomes active.
+    /// Keeps the drawer's faces current (on first appearance, on returning
+    /// to the root, and when the app becomes active) and runs their
+    /// one-at-a-time playback while the grid is visible.
     func gridFaces(_ faces: GridFaces, isAtRoot: Bool, isVisible: Bool) -> some View {
         modifier(GridFacesRefresh(faces: faces, isAtRoot: isAtRoot, isVisible: isVisible))
     }
