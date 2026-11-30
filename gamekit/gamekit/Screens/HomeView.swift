@@ -4,7 +4,7 @@
 //
 //  The Drawer — entry point to all playable games.
 //
-//  Closed state: 3-column icon grid. Tap a tile to expand.
+//  Closed state: 3-column grid of game tiles (HomeGameTile). Tap to expand.
 //  Open state: selected tile at 96pt; all others shrink to 44pt in
 //  a horizontal ScrollView strip; HomeDetailPanel (or upcoming panel)
 //  appears below.
@@ -33,9 +33,14 @@ struct HomeView: View {
     @State private var showingSettings: Bool = false
     @State private var showingVideoMode: Bool = false
     @State private var statsRequest: StatsRequest? = nil
+    @State private var faces = GridFaces()
 
     private var theme: Theme { themeManager.theme(using: colorScheme) }
     private var isExpanded: Bool { expandedKind != nil || expandedUpcoming }
+    /// The grid's faces are on screen: at the root, nothing expanded, no sheet.
+    private var facesVisible: Bool {
+        path.isEmpty && !isExpanded && !showingSettings && !showingVideoMode && statsRequest == nil
+    }
 
     /// Expansion spring, hard-cut to instant under Reduce Motion or when
     /// animations are disabled in Settings (DESIGN.md §10.2).
@@ -87,6 +92,7 @@ struct HomeView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            .gridFaces(faces, isAtRoot: path.isEmpty, isVisible: facesVisible)
             .background(theme.colors.background.ignoresSafeArea())
             .navigationTitle(String(localized: "The Drawer"))
             .toolbar {
@@ -165,9 +171,15 @@ struct HomeView: View {
 
     // MARK: - Tile builders
 
-    @ViewBuilder
     private func gameTile(_ descriptor: GameDescriptor, tileSize: CGFloat, showLabel: Bool) -> some View {
-        Button {
+        HomeGameTile(
+            descriptor: descriptor,
+            tileFace: faces.tileFace(for: descriptor.kind),
+            tileSize: tileSize,
+            showLabel: showLabel,
+            theme: theme,
+            palette: faces.palette
+        ) {
             // Modeless games (endless arcade — Stack / Snake, captioned "Tap to play")
             // have no mode/difficulty picker, so a tap navigates straight to the game
             // instead of expanding an empty HomeDetailPanel (ARCADE-09).
@@ -180,36 +192,7 @@ struct HomeView: View {
                 expandedUpcoming = false
                 expandedKind = expandedKind == descriptor.kind ? nil : descriptor.kind
             }
-        } label: {
-            VStack(spacing: 8) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: tileSize * 0.26, style: .continuous)
-                        .fill(descriptor.kind.accentColor(theme: theme))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: tileSize * 0.26, style: .continuous)
-                                .fill(SurfaceDepth.raisedSheen)
-                        )
-                        .shadow(
-                            color: descriptor.kind.accentColor(theme: theme).opacity(
-                                expandedKind == descriptor.kind ? 0.55 : 0.38
-                            ),
-                            radius: expandedKind == descriptor.kind ? 18 : 10,
-                            x: 0, y: expandedKind == descriptor.kind ? 10 : 6
-                        )
-                    GameIconView(kind: descriptor.kind, size: tileSize * 0.54)
-                }
-                .frame(width: tileSize, height: tileSize)
-
-                if showLabel {
-                    Text(String(localized: "\(descriptor.titleKey)"))
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(theme.colors.textPrimary)
-                        .lineLimit(1)
-                }
-            }
         }
-        .buttonStyle(.pressableSubtle)
-        .accessibilityLabel(Text(descriptor.titleKey))
     }
 
     // MARK: - Upcoming tile (closed grid)

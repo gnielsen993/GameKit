@@ -30,4 +30,15 @@ extension GameKind {
         case .snake:       return Color(red: 0.176, green: 0.741, blue: 0.490) // calm green
         }
     }
+
+    /// The ink that sits on the game's brand color: a mini-board face's
+    /// glyphs and cell fills (sketch 012, white on the game's color). It is
+    /// theme-independent because the brand color it sits on is.
+    var inkOnAccent: Color {
+        switch self {
+        case .mathCrossword, .minesweeper, .merge, .nonogram, .sudoku, .klondike,
+             .freeCell, .fiveLetter, .wordGrid, .stack, .snake:
+            return Color.white
+        }
+    }
 }

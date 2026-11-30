@@ -1,0 +1,32 @@
+//
+//  GameFaceRegistry.swift
+//  gamekit
+//
+//  Where each game's mini-board face is registered (Phase 19.2): its
+//  authored opening script, and its save slots for the catalog. Each game
+//  task adds its line to both. The script lookup stays optional until every
+//  game has one, then becomes exhaustive.
+//
+
+import Foundation
+
+extension GameKind {
+    /// The game's authored opening and the moves that play it forward, or
+    /// nil while the game has no face yet (its tile shows the icon).
+    var faceScript: FaceScript? {
+        switch self {
+        case .sudoku:
+            return SudokuFace.script
+        case .mathCrossword, .minesweeper, .merge, .nonogram, .klondike,
+             .freeCell, .fiveLetter, .wordGrid, .stack, .snake:
+            return nil
+        }
+    }
+}
+
+extension SaveSlotCatalog {
+    /// Every registered save slot across the games.
+    static var allDescriptors: [SaveSlotDescriptor] {
+        SudokuFace.slots
+    }
+}

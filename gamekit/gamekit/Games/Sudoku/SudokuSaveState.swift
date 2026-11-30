@@ -45,3 +45,14 @@ struct SudokuSaveState: Codable {
         }
     }
 }
+
+extension SudokuSaveState {
+    /// Sudoku's one resumable rule (D-09): true when the save's givens and
+    /// solution still build a board. This is the condition under which
+    /// `restoreState` restores and does not discard
+    /// (`SudokuViewModel+SaveState.swift:20`); the drawer's save-slot catalog
+    /// reads this same rule, so the two can never disagree.
+    var isResumable: Bool {
+        SudokuBoard(givens: givens, solution: solution) != nil
+    }
+}
