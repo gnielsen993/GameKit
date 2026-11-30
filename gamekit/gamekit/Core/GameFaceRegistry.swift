@@ -23,7 +23,9 @@ extension GameKind {
             return SnakeFace.script
         case .minesweeper:
             return MinesweeperFace.script
-        case .mathCrossword, .merge, .nonogram, .klondike,
+        case .merge:
+            return MergeFace.script
+        case .mathCrossword, .nonogram, .klondike,
              .freeCell, .fiveLetter, .wordGrid:
             return nil
         }
@@ -35,5 +37,6 @@ extension SaveSlotCatalog {
     static var allDescriptors: [SaveSlotDescriptor] {
         SudokuFace.slots
             + MinesweeperFace.slots
+            + MergeFace.slots
     }
 }

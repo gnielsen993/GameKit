@@ -17,3 +17,11 @@ struct MergeSaveState: Codable {
         }
     }
 }
+
+extension MergeSaveState {
+    /// Merge's one resumable rule (D-09), read by the save-slot catalog: the
+    /// saved mode is one the game knows. It is the condition under which
+    /// `MergeViewModel.restoreState` restores the save rather than
+    /// discarding it.
+    var isResumable: Bool { MergeMode(rawValue: mode) != nil }
+}
