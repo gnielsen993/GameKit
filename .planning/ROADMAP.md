@@ -697,11 +697,11 @@ Plans:
   5. A save-slot catalog lists all 32 slots newest first using each game's own resumable rule, skips undecodable saves, and never deletes or rewrites one.
   6. The drawer grid's game tiles are pieces with mini-board faces, legible on Classic and a Loud or Moody preset, on the smallest supported iPhone and at accessibility text sizes. Every game still opens from its tile.
   7. Gabe picks the look of the faces on device from real SwiftUI candidates; the pick is recorded in `DESIGN.md` and the debug switch is removed.
-**Plans:** 9 plans
+**Plans:** 1/9 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 19.2-01-PLAN.md — Tracer: Sudoku's saved position and authored opening on its real drawer tile, through the face model, catalog, shared view and piece
+- [x] 19.2-01-PLAN.md — Tracer: Sudoku's saved position and authored opening on its real drawer tile, through the face model, catalog, shared view and piece
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 19.2-02-PLAN.md — Catalog and face model to full contract, Stack and Snake authored faces, one-at-a-time playback behind the motion gate

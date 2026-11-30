@@ -3,12 +3,12 @@ gsd_state_version: "1.0"
 milestone: v2.0
 current_phase: "19.2"
 current_phase_name: Mini-Board Faces (INSERTED)
-status: ready_to_plan
-stopped_at: Phase 20 researched and split; Phase 19.2 inserted with context
-last_updated: "2026-11-30T19:15:19.104Z"
+status: executing
+stopped_at: Completed 19.2-01-PLAN.md
+last_updated: "2026-11-30T22:26:38.580Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 20 researched and split; Phase 19.2 (Mini-Board Faces) inserted
-state_head: 3addc1cd681c691c018de85a6bd346cda7a8d69d
+state_head: bbd4865c7fb6b9d7ed863d6c5a8eda8b9e2da9b5
 progress:
   total_phases: 8
   completed_phases: 1
@@ -27,6 +27,8 @@ See: .planning/PROJECT.md (updated 2026-05-12)
 **Current focus:** Phase 19.2 — Mini-Board Faces
 
 ## Current Position
+
+2026-11-30: Phase 19.2 plan 01 is done (`phases/19.2-mini-board-faces/19.2-01-SUMMARY.md`). Sudoku's drawer tile is a piece wearing one real 3x3 box of the newest resumable save, or the authored opening, through the face model, a read-only save-slot catalog and one shared Canvas; the 44 pt strip tile drops glyphs under 8 pt and shows tones only. DesignKit baseline is `fdfb278` (accepted by Gabe). Not pushed by the executor. Gabe has not yet looked at the tile on device. Next: plan 02 (playback and `resumable(limit:)`). The entry below is the previous position, kept as written.
 
 2026-11-29 (plan time): Phase 20 was researched (`phases/20-personal-home/20-RESEARCH.md`) and then split by Gabe. The mini-board half of LANG-20 is now Phase 19.2, Mini-Board Faces, which runs first on the existing drawer grid with no root change and does not wait on the walkthrough; its context is `phases/19.2-mini-board-faces/19.2-CONTEXT.md`, derived from the Phase 20 discussion, and its research is an index into the Phase 20 file. Phase 20 is HOME-20 only and depends on 19.2. Gabe also decided no UI-SPEC is generated for either (20 D-24, 19.2 D-12). No plans exist for either phase yet. Found by research and not yet acted on: Best While Watching has no source of truth, because all eleven games apply Video Mode, so the vision's "eight adopt, two exempt" and `PRODUCT.md` line 29 are stale; five view models sit exactly at their size-ratchet caps; cold start was never measured for 1.6; CLAUDE.md §0.5 says 45 UI tests and `iPhone 17` by name, but there are 68 entering through the grid and `iPhone 17` now resolves under three runtimes. Needs exploring with Gabe before Phase 20 is planned, one at a time: which games are Best While Watching; that the backup stays at schema version 3 and the pin identity format (one-way); whether yesterday's unfinished Five Letter Daily belongs in Continue; drag reorder below iOS 27; the Home tab title. Still owed before Phase 20 executes: the sketch 010 walkthrough against variant D. Next: `/gsd-plan-phase 19.2`. The entry below is the previous position, kept as written.
 
@@ -59,9 +61,9 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 
-Phase: 19.2 (Mini-Board Faces (INSERTED)) — READY TO EXECUTE
-Plan: Not started
-Status: ready_to_plan
+Phase: 19.2 (Mini-Board Faces (INSERTED)) — EXECUTING
+Plan: 2 of 9
+Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
 replaced by the phase tracker above on 2026-11-26): hint fixes and Math
@@ -261,6 +263,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.1 P07 | 35 min | 2 tasks | 11 files |
 | Phase 19.1 P08 | 28 min | 2 tasks | 4 files |
 | Phase 19.1 P09 | 42 min | 3 tasks | 3 files |
+| Phase 19.2 P01 | 27min | 2 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -533,6 +536,8 @@ Recent decisions affecting current work:
 - [Phase 19.1]: Plan 19.1-09: the win card's primary is tappable at the largest text size on iOS 27.2 (verdict TAPPABLE, commit 08fbb8e); the hittability flag was a false negative, so the card was left alone and testLargestTextSize now proves both card actions by tapping them
 - [Phase 19.1]: Plan 19.1-09: Sudoku pad labels scale to fit their key's width at accessibility text sizes only (floor 0.4) and keep their height via fixedSize(vertical:); letting them shrink in height pushed the pad off the iPhone SE screen
 - [Phase 19.1]: Plan 19.1-09: LANG-20 is not marked complete; the mini-board is Phase 20 and the device proof is still open
+- [Phase 19.2]: 19.2-01: face glyph floor is 8 pt; a face keeps its tones at every size and drops smaller glyphs, so the 44 pt strip tile shows the board shape with no text
+- [Phase 19.2]: 19.2-01: drawer tile titles wrap one line per word (max two), scale to 0.5, type capped at accessibility1
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -561,8 +566,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-29T20:56:00.543Z
-Stopped at: Phase 20 context gathered
-Resume file: .planning/phases/20-personal-home/20-CONTEXT.md
+Last session: 2026-11-30T22:26:22.014Z
+Stopped at: Completed 19.2-01-PLAN.md
+Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
