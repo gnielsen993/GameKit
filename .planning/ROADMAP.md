@@ -697,10 +697,35 @@ Plans:
   5. A save-slot catalog lists all 32 slots newest first using each game's own resumable rule, skips undecodable saves, and never deletes or rewrites one.
   6. The drawer grid's game tiles are pieces with mini-board faces, legible on Classic and a Loud or Moody preset, on the smallest supported iPhone and at accessibility text sizes. Every game still opens from its tile.
   7. Gabe picks the look of the faces on device from real SwiftUI candidates; the pick is recorded in `DESIGN.md` and the debug switch is removed.
-**Plans:** 0 plans
+**Plans:** 9 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 19.2 to break down)
+**Wave 1**
+- [ ] 19.2-01-PLAN.md — Tracer: Sudoku's saved position and authored opening on its real drawer tile, through the face model, catalog, shared view and piece
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 19.2-02-PLAN.md — Catalog and face model to full contract, Stack and Snake authored faces, one-at-a-time playback behind the motion gate
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 19.2-03-PLAN.md — Minesweeper, Merge and Nonogram faces
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 19.2-04-PLAN.md — Klondike, FreeCell and Five Letter faces
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 19.2-05-PLAN.md — Word Grid and Math Crossword faces
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 19.2-06-PLAN.md — Every tile wears a face; three real looks behind a DEBUG switch, absent from Release
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 19.2-07-PLAN.md — DEBUG gallery of real saved faces; every look against presets, small phone, largest text, motion off, Reduce Motion
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 19.2-08-PLAN.md — Gabe picks the look on his iPhone (human checkpoint)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 19.2-09-PLAN.md — Lock the pick, delete the switch, record the face in DESIGN.md
 
 ### Phase 20: Personal Home
 **Goal**: Returning players reach an unfinished game or a pinned mode in one tap, and every game stays one tap away in Library.
