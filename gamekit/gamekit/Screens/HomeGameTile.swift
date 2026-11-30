@@ -44,16 +44,30 @@ struct HomeGameTile: View {
             .accessibilityValue(tileFace?.isSaved == true ? Text("In progress") : Text(verbatim: ""))
 
             if showLabel {
-                Text(String(localized: "\(descriptor.titleKey)"))
+                Text(title)
                     .font(RoundedType.font(.caption, weight: .semibold))
                     .foregroundStyle(theme.colors.textPrimary)
-                    .lineLimit(2)
+                    .lineLimit(titleLineLimit)
                     .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.5)
+                    // The tile is a fixed size, so its title scales with
+                    // Dynamic Type up to the first accessibility size and then
+                    // shrinks to fit (DESIGN.md §9; SudokuModePill precedent).
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityHidden(true)
                     .onTapGesture(perform: action)
             }
         }
+        // Tiles in one grid row share a top edge when titles wrap differently.
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    private var title: String { String(localized: "\(descriptor.titleKey)") }
+
+    /// One line per word, at most two: a word is never broken across lines
+    /// at large text sizes; it shrinks instead (seen at AX XXXL, 19.2-01).
+    private var titleLineLimit: Int {
+        min(2, max(1, title.split(separator: " ").count))
     }
 
     @ViewBuilder

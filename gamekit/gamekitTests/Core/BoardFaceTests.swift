@@ -69,11 +69,34 @@ nonisolated struct BoardFaceTests {
 
     @Test("glyph floor: nil for three characters in an 11 pt cell, at least 6 for one in a 19 pt cell")
     func glyphFloor() throws {
-        #expect(FaceMetrics.minimumGlyphPointSize == 6)
+        #expect(FaceMetrics.minimumGlyphPointSize == 8)
         #expect(FaceMetrics.glyphPointSize(cellSide: 11, glyphLength: 3) == nil)
         let size = try #require(FaceMetrics.glyphPointSize(cellSide: 19, glyphLength: 1))
         #expect(size >= 6)
         #expect(FaceMetrics.glyphPointSize(cellSide: 40, glyphLength: 0) == nil)
+    }
+
+    @Test("a 3x3 face keeps digits on 78 and 96 pt tiles and drops them on a 44 pt tile")
+    func smallTileDropsGlyphs() throws {
+        // HomeGameTile insets the face by a tenth of the tile on each side.
+        func digitSize(onTile tile: CGFloat) -> CGFloat? {
+            let face = tile * 0.8
+            let side = FaceMetrics.cellSide(columns: 3, rows: 3, in: CGSize(width: face, height: face))
+            return FaceMetrics.glyphPointSize(cellSide: side, glyphLength: 1)
+        }
+        #expect(digitSize(onTile: 44) == nil)
+        let grid = try #require(digitSize(onTile: 78))
+        let selected = try #require(digitSize(onTile: 96))
+        #expect(grid >= FaceMetrics.minimumGlyphPointSize)
+        #expect(selected > grid)
+    }
+
+    @Test("glyph factors by length: 0.56, 0.44, 0.34, then 0.27")
+    func glyphFactors() {
+        #expect(abs((FaceMetrics.glyphPointSize(cellSide: 100, glyphLength: 1) ?? 0) - 56) < 0.001)
+        #expect(abs((FaceMetrics.glyphPointSize(cellSide: 100, glyphLength: 2) ?? 0) - 44) < 0.001)
+        #expect(abs((FaceMetrics.glyphPointSize(cellSide: 100, glyphLength: 3) ?? 0) - 34) < 0.001)
+        #expect(abs((FaceMetrics.glyphPointSize(cellSide: 100, glyphLength: 6) ?? 0) - 27) < 0.001)
     }
 
     @Test("cells fit the frame, are square, and the grid is centered")

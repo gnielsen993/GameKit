@@ -132,8 +132,15 @@ nonisolated struct TileFace: Equatable, Sendable {
 /// Layout of a face inside whatever square the tile gives it. Geometry is
 /// proportional to the cell, as `GameIconView` scales to its canvas.
 nonisolated enum FaceMetrics {
-    /// Glyphs that would be drawn smaller than this are dropped.
-    static let minimumGlyphPointSize: CGFloat = 6
+    /// The small-size rule: a face keeps its tones at every tile size and
+    /// drops any glyph that would be drawn below this floor, so a small tile
+    /// (the 44 pt drawer strip) shows the board's shape with no smeared text;
+    /// there is no separate small-size face and no icon fallback once a game
+    /// has a face. Raised from 6 to 8 on 2026-11-30 after the iPhone 17
+    /// screenshots: a 3x3 face on a 44 pt tile has 11 pt cells and drew
+    /// 6.2 pt digits that could not be read. 78 and 96 pt tiles draw 11 pt
+    /// and 13.6 pt digits and keep them.
+    static let minimumGlyphPointSize: CGFloat = 8
 
     /// Gap between cells as a fraction of the cell side.
     static let gapFraction: CGFloat = 0.08
