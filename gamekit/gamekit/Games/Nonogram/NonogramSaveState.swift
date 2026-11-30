@@ -31,3 +31,27 @@ struct NonogramSaveState: Codable {
         }
     }
 }
+
+extension NonogramSaveState {
+    /// Nonogram's one resumable rule (D-09), read by the view model (which
+    /// removes a slot it declines) and by the save-slot catalog (which never
+    /// does). The difficulty and game mode are known, the size is the
+    /// difficulty's size, there is a cell for every square, the player has
+    /// lives left or chose to keep solving or practise after running out,
+    /// every locked index is on the board, and the saved puzzle is a valid
+    /// grid for the size. The size is checked against the difficulty before
+    /// it is squared, so the product cannot overflow.
+    var isResumable: Bool {
+        guard let d = NonogramDifficulty(rawValue: difficulty),
+              NonogramGameMode(rawValue: gameMode) != nil,
+              size == d.size,
+              cells.count == size * size,
+              (livesRemaining > 0 || continuationState == "gameOver" || continuationState == "practice"),
+              lockedCellIndices.allSatisfy({ $0 >= 0 && $0 < cells.count }) else {
+            return false
+        }
+
+        let puzzle = NonogramPuzzle(id: puzzleId, title: puzzleTitle, grid: puzzleGrid)
+        return puzzle.isValid(for: size)
+    }
+}

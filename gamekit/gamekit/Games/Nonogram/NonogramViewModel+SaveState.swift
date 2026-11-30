@@ -6,7 +6,7 @@ extension NonogramViewModel {
         let key = NonogramSaveState.key(difficulty: difficulty, gameMode: gameMode)
         if let data = userDefaults.data(forKey: key),
            let saved = try? JSONDecoder().decode(NonogramSaveState.self, from: data) {
-            if isRestorable(saved) {
+            if saved.isResumable {
                 pendingSaveState = saved
             } else {
                 userDefaults.removeObject(forKey: key)
@@ -16,7 +16,7 @@ extension NonogramViewModel {
     }
 
     func restoreState(_ saved: NonogramSaveState) {
-        guard isRestorable(saved),
+        guard saved.isResumable,
               let d = NonogramDifficulty(rawValue: saved.difficulty),
               let m = NonogramGameMode(rawValue: saved.gameMode) else {
             discardSaveAndLoadNew()
@@ -87,19 +87,5 @@ extension NonogramViewModel {
             forKey: NonogramSaveState.key(difficulty: difficulty, gameMode: gameMode)
         )
         pendingSaveState = nil
-    }
-
-    private func isRestorable(_ saved: NonogramSaveState) -> Bool {
-        guard let d = NonogramDifficulty(rawValue: saved.difficulty),
-              NonogramGameMode(rawValue: saved.gameMode) != nil,
-              saved.size == d.size,
-              saved.cells.count == saved.size * saved.size,
-              (saved.livesRemaining > 0 || saved.continuationState == "gameOver" || saved.continuationState == "practice"),
-              saved.lockedCellIndices.allSatisfy({ $0 >= 0 && $0 < saved.cells.count }) else {
-            return false
-        }
-
-        let puzzle = NonogramPuzzle(id: saved.puzzleId, title: saved.puzzleTitle, grid: saved.puzzleGrid)
-        return puzzle.isValid(for: saved.size)
     }
 }
