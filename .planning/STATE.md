@@ -1,16 +1,16 @@
 ---
 gsd_state_version: "1.0"
 milestone: v2.0
-current_phase: 20
-current_phase_name: Personal Home
-status: discussing
-stopped_at: Phase 20 context gathered
-last_updated: "2026-11-29T20:56:01.110Z"
+current_phase: 19.2
+current_phase_name: Mini-Board Faces
+status: ready_to_plan
+stopped_at: Phase 20 researched and split; Phase 19.2 inserted with context
+last_updated: "2026-11-30T04:58:36.587Z"
 last_activity: 2026-11-29
-last_activity_desc: Phase 19.1 complete, transitioned to Phase 20
-state_head: 13e96f08b3d7367169b2206235e2d6b9e5b9dbab
+last_activity_desc: Phase 20 researched and split; Phase 19.2 (Mini-Board Faces) inserted
+state_head: e407d0465b16e3897f4457565eb1c0872bc321a3
 progress:
-  total_phases: 7
+  total_phases: 8
   completed_phases: 1
   total_plans: 9
   completed_plans: 9
@@ -24,9 +24,11 @@ milestone_name: Personal Home
 See: .planning/PROJECT.md (updated 2026-05-12)
 
 **Core value:** Calm, premium, fully theme-customizable gameplay with zero friction — no ads, no coins, no pushy subscriptions, no required accounts.
-**Current focus:** Phase 20 — Personal Home
+**Current focus:** Phase 19.2 — Mini-Board Faces
 
 ## Current Position
+
+2026-11-29 (plan time): Phase 20 was researched (`phases/20-personal-home/20-RESEARCH.md`) and then split by Gabe. The mini-board half of LANG-20 is now Phase 19.2, Mini-Board Faces, which runs first on the existing drawer grid with no root change and does not wait on the walkthrough; its context is `phases/19.2-mini-board-faces/19.2-CONTEXT.md`, derived from the Phase 20 discussion, and its research is an index into the Phase 20 file. Phase 20 is HOME-20 only and depends on 19.2. Gabe also decided no UI-SPEC is generated for either (20 D-24, 19.2 D-12). No plans exist for either phase yet. Found by research and not yet acted on: Best While Watching has no source of truth, because all eleven games apply Video Mode, so the vision's "eight adopt, two exempt" and `PRODUCT.md` line 29 are stale; five view models sit exactly at their size-ratchet caps; cold start was never measured for 1.6; CLAUDE.md §0.5 says 45 UI tests and `iPhone 17` by name, but there are 68 entering through the grid and `iPhone 17` now resolves under three runtimes. Needs exploring with Gabe before Phase 20 is planned, one at a time: which games are Best While Watching; that the backup stays at schema version 3 and the pin identity format (one-way); whether yesterday's unfinished Five Letter Daily belongs in Continue; drag reorder below iOS 27; the Home tab title. Still owed before Phase 20 executes: the sketch 010 walkthrough against variant D. Next: `/gsd-plan-phase 19.2`. The entry below is the previous position, kept as written.
 
 2026-11-29 (later): Phase 20 context is captured in `phases/20-personal-home/20-CONTEXT.md`, and the roadmap's Phase 20 success criteria are expanded from it. Decided with Gabe: a saved game's mini-board shows real data, cropped where the whole board would be illegible, from one tested mapper per game; unsaved faces play a short scripted loop, one at a time, and a saved face never moves; a Continue piece resumes directly without the in-game prompt (this amends the roadmap row), while pins and Library chips keep it; both mode pins and whole-game pins exist; pinning lives in the mode panel with a long-press menu and an Edit state for reorder; a system tab bar with two tabs; always open on Home. Gabe did not select Home's composition for discussion, so it follows `DESIGN.md` section 0 rule 1 and is brought to him on device. Still owed before execution: the sketch 010 walkthrough against variant D. The phase is large and the planner is asked to say if it should be split. Next: `/gsd-plan-phase 20`. The entry below is the previous position, kept as written.
 
@@ -59,7 +61,7 @@ The previous closure audit below did not catch these regressions.
 
 Phase: 20 (Personal Home) — CONTEXT GATHERED
 Plan: Not started
-Status: Ready to plan
+Status: ready_to_plan
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
 replaced by the phase tracker above on 2026-11-26): hint fixes and Math
@@ -266,6 +268,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 
 - Phase 6.1 inserted after Phase 6 (2026-04-27): pre-release polish — Home cards 2-per-row grid + Mines flag-mode toggle + Hard-board horizontal-scroll fix; pre-deploy gate before P7 wave 2 (URGENT)
 - **Milestone v1.2 (Video Mode) opened (2026-05-12):** Phases 8–13 appended to ROADMAP.md continuing the v1.0 phase band (no renumbering). Phase 8 is a mandatory design phase (no app code) producing the screenshot-annotated layout doc + Hard-Mines ADR consumed by Phases 9–13. v1.2 occupies phases 8 (design) → 9 (foundation: VideoModeStore + Settings + compact row) → 10 (small/large/off layout primitives) → 11 (Minesweeper adoption) → 12 (Merge + Nonogram adoption) → 13 (win/loss banner + a11y gating). 14/14 VIDEO-* requirements mapped.
+- Phase 19.2 inserted after Phase 19: Mini-Board Faces: split out of Phase 20 at plan time (LANG-20 mini-board half); runs before 20 on the existing drawer grid
 
 ### Decisions
 
