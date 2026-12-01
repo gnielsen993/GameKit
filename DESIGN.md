@@ -61,11 +61,22 @@ Settings still govern all of it: with animations off or Reduce Motion on,
 pieces keep their shape and edge, moves still register visibly, and only the
 travel, pops and sequences are removed (§10.4).
 
+**How to read "less" (added 2026-11-27).** It limits how many things are on
+screen and forbids interruption. It does not ask for a quiet or empty app.
+Gabe's direction for 2.0 is life and excitement without overstimulation, and
+the same day this section was approved he said the app had "no life" and that
+"less is more" cannot mean nothing at all. So rules 2, 3 and 5 are where the
+life comes from, and they should be felt strongly: a piece has real weight, a
+move visibly and audibly lands, a finished unit is acknowledged in sequence,
+an ending is an event. Turn those up before reaching for anything on the
+"not loud" list below. How far to go is set on device through the 2.0 work;
+New York Times Games is the leading reference and still open.
+
 **Status.** The principles are binding for new 2.0 work. The piece's specs
 (edge depth, press travel, timings, edge colors, haptic pairing) were set on
-device in Phase 19.1 and are recorded in §3.8. The mini-board component is
-specified with Home in Phase 20. Nothing in this language ships until Phase
-20.1 converts the other ten games (D-02). Do not invent piece styling ad hoc
+device in Phase 19.1 and are recorded in §3.8. The mini-board face was built
+in Phase 19.2 and is recorded in §3.9. Nothing in this language ships until
+Phase 20.1 converts the other ten games (D-02). Do not invent piece styling ad hoc
 in a game view, and do not retrofit shipped screens outside a planned phase.
 
 ---
@@ -149,8 +160,10 @@ uses `accentPrimary`; a peer cell uses a separate, lower-opacity overlay.
 > §3.8 is the spec for everything pressable in a converted game: the piece
 > from §0 rule 2 replaces the pressable treatments below (ambient shadow,
 > raised sheen). The table describes what ships in 1.6. Sudoku's pad keys,
-> erase, Value/Notes and end-card buttons are pieces since Phase 19.1; the
-> table still describes the other ten games until Phase 20.1 converts them.
+> erase, Value/Notes and end-card buttons are pieces since Phase 19.1, and
+> the drawer's game tiles are pieces with mini-board faces (§3.9) since
+> Phase 19.2; the table still describes the other ten games until Phase 20.1
+> converts them.
 
 Interactive surfaces carry a consistent, physical depth treatment from
 `Core/SurfaceDepth.swift` — light always comes from the top, on every preset:
@@ -380,8 +393,8 @@ Sizes:
 | Size | Edge depth | Travel | Used for |
 |------|-----------|--------|----------|
 | compact | 2.5pt | 1.5pt | Video Mode controls and pad |
-| regular | 4pt | 3pt | Off-path pad keys, erase, Value/Notes |
-| large | 6pt | 5pt | Primary and secondary call-to-action buttons (`PieceCTAButton`) |
+| regular | 4pt | 3pt | Off-path pad keys, erase, Value/Notes; the drawer's 44 pt strip tiles (§3.9) |
+| large | 6pt | 5pt | Primary and secondary call-to-action buttons (`PieceCTAButton`); the drawer's 78 pt grid tiles and 96 pt selected tile (§3.9) |
 
 Travel is depth minus one, so a pressed face still leaves 1pt of edge.
 
@@ -427,6 +440,131 @@ runs at intensity 0.85 where §8.2 lists 1.0, and the winning move still stacks
 its haptics (placement, unit, digit used up and win can fire together), which
 §8.2's "never two haptics for the same event" forbids. Both are unchanged
 from 1.6 and were not part of this phase.
+
+### 3.9 Mini-board face
+
+The mini-board face is §0 rule 4 made concrete: the face of a game's piece is
+that game's own board. A drawer tile is a piece (§3.8) wearing a small grid of
+the game's cells. A game left unfinished shows its real position; any other
+game shows an authored opening that plays a few moves.
+
+One model and one view, both in `Core/`: `BoardFace` (a grid of cells, each a
+glyph and a tone) and `FaceScript` (an opening and its moves) in
+`BoardFace.swift`, drawn by `MiniBoardView`. A game supplies a pure mapper, an
+opening and a script in its own `<Game>Face.swift`; no game ships its own face
+view. A mapper says what a cell means (its tone) and never picks a color. The
+one place colors are decided is `FacePalette.style(for:ink:)`.
+
+Set on device by Gabe, 2026-12-01, look Color: white cells and digits on the
+game's color, over a piece filled with that color. He compared Color, Paper
+and Ink on Classic, Dracula and Voltage (simulator drawers; the on-device
+check follows the phase) and asked for three changes at the 78 pt drawer
+size, all built: one suit per card, a 3x3 Merge window and a 4x4 Minesweeper
+window (below). Paper, Ink and the debug switch that chose between the three
+are deleted; every build reads the one palette.
+
+Tones, as the Color look draws them. `onTint` is the ink on the game's color
+(`GameKind.inkOnAccent`, white in every theme), `tint` the game's color
+(`GameKind.accentColor(theme:)`). Both are per-game brand constants, so a face
+reads the same on every preset; only the red suit follows the theme.
+
+| Tone | Means | Fill | Stroke | Glyph |
+|------|-------|------|--------|-------|
+| `none` | No cell | none | none | n/a |
+| `plain` | An ordinary empty cell | `onTint` 22% | none | `onTint` |
+| `given` | Content fixed by the puzzle | `onTint` 22% | none | `onTint` |
+| `entered` | The player's own entry | `onTint` 40% | none | `onTint` |
+| `raised` | A hidden cap | `onTint` | none | `tint` |
+| `flagged` | A hidden cap with the player's flag | `onTint` | none | `tint` |
+| `open` | A revealed empty cell or an empty slot | none | none | `onTint` |
+| `numbered` | A revealed cell showing its count | none | none | `onTint` |
+| `crossed` | A cell the player ruled out | `onTint` 22% | none | `onTint` |
+| `strong` | Full emphasis | `onTint` | none | `tint` |
+| `soft` | Half emphasis | `onTint` 50% | none | `onTint` |
+| `muted` | De-emphasised; an empty foundation | `onTint` 12% | none | `onTint` 70% |
+| `cardRed` | A face-up heart or diamond | `onTint` | none | `colors.danger` |
+| `cardBlack` | A face-up spade or club | `onTint` | none | `GameKind.faceCardBlack` |
+| `cardBack` | A face-down card | `onTint` 50% | none | `onTint` |
+
+`GameKind.faceCardBlack` is a near-black defined beside `inkOnAccent`: the
+card under it is white in every theme, so its ink is theme-independent too.
+
+What each face shows:
+
+| Game | Saved game | Rule that picks it | 78 pt and smaller |
+|------|-----------|--------------------|-------------------|
+| Sudoku | One 3x3 box | The box holding the most player entries; a tie to the lowest box number | Same |
+| Minesweeper | A 5x5 window | The most frontier cells (hidden or flagged next to a revealed cell), then the most revealed | The best 4x4 inside that 5x5, same rule |
+| Merge | The whole 4x4 board | n/a | The 3x3 with the most tiles, then the larger total; also at 96 pt |
+| Nonogram | The whole 5x5, or a 5x5 window of a larger board | The most filled plus marked cells, then the most filled | Same |
+| Klondike | The four foundations over the top card of the four leftmost non-empty columns (4 by 2) | Fixed | Same, one suit per card |
+| FreeCell | As Klondike; free cells are not drawn | Fixed | Same, one suit per card |
+| Five Letter | The whole board (5 by 6) | n/a | Same, shape only |
+| Word Grid | The whole 4x4 letter board | n/a | Same |
+| Math Crossword | A window of at most 5x5 | The most placed cells, then the most equation cells | Same, shape only |
+| Stack | No save; authored 5x5 only | n/a | Same |
+| Snake | No save; authored 6x6 only | n/a | Same |
+
+The shared window rule: score every window that fits on the board, take the
+highest, break a tie by the second measure and then by the first window in
+row-major order. The origin is clamped so the window never leaves the board.
+An opening carries its own small window, chosen by the same rule (Minesweeper
+columns 2 to 5 of rows 1 to 4; Merge rows 2 to 4, columns 1 to 3, at 78 and
+96 pt).
+
+What a saved face may never show: Sudoku's solution; a Minesweeper mine under
+a hidden cell; Nonogram's solved picture; the rank or suit of a face-down
+card, the stock or the waste in Klondike; Five Letter's answer; a Word Grid word the player has not
+found; a Math Crossword blank's answer. Each mapper reads only what the player
+can already see on the board, and a malformed save gives no face (the tile
+falls back to the opening) and never traps.
+
+**The small-size rule.** A glyph is drawn only at 8pt or larger
+(`FaceMetrics.minimumGlyphPointSize`); one under the floor is dropped and its
+cell keeps its tone, so a small tile still shows the board's shape. There is
+no separate small-size face and no icon fallback. Glyph size is a fraction of
+the cell side by length (one character 0.56, two 0.44, three 0.34, four or
+more 0.27). Tiles of 78 pt and smaller (`FaceMetrics.compactTileSide`) draw a
+face's compact window when it has one, so Minesweeper counts and Merge values
+up to two digits clear the floor; Merge values of 128 and up are still
+dropped there. A window can raise that limit for its own face
+(`FaceWindow.maxTileSide`). Merge raises it to 96 pt
+(`MergeFace.compactTileSide`), because the whole 4x4 on the 96 pt selected
+tile would draw 16, 32 and 64 at 7.97 pt and drop them as the tile grew; its
+window there draws two digits at 10.7 pt and three at 8.3 pt, and drops only
+four-digit values. Minesweeper's whole 5x5 keeps its counts at 96 pt, so it
+keeps the 78 pt limit. A face-up card whose rank and suit together fall under the
+floor draws its suit alone at 0.76 of the cell, red or black. At 78 pt Five
+Letter and Math Crossword drop their letters and numbers and read by shape
+and tone. The 44 pt strip shows tones only: every glyph falls under the
+floor there.
+
+The tile (`HomeGameTile`, `Screens/`):
+
+| Tile | Where | Piece | Radius |
+|------|-------|-------|--------|
+| 78 pt | The drawer grid, with the title below | large, filled with the game's color | `radii.card` |
+| 96 pt | The selected game in the open strip, with its title | large, filled | `radii.card` |
+| 44 pt | The other games in the open strip, no title | regular, filled | `radii.chip` |
+
+The face is inset by a tenth of the tile on each side. The title is
+`RoundedType` caption, semibold, `textPrimary`, at most two lines, one word
+per line, scaling up to the first accessibility size and shrinking after.
+
+**Self-play.** An unsaved face shows its authored opening; its three to five
+scripted moves are stored as data, and no game engine runs on the drawer. One
+face plays at a time, one move per 900 ms (`FacePlaybackTiming.tick`); after
+its last move it rests one tick and the turn passes to the next game in
+drawer order, which starts from its opening. A saved face never plays. The
+loop stops whenever the grid is not on screen: a game open, the drawer
+expanded, a sheet up, or the app in the background. No haptic and no sound.
+
+**Motion off or Reduce Motion:** the loop never starts and every face holds
+its opening. Saved faces are unaffected.
+
+**Accessibility:** the face is hidden from VoiceOver. The tile is one button
+labelled with the game's title, and a tile showing a saved position has the
+value "In progress". A saved face carries no timestamp, badge or dot.
 
 ---
 
@@ -722,6 +860,7 @@ informational view that contains multiple sub-elements should use
 | Mode pill segments | `.isButton` + `.isSelected` on the active segment |
 | Number pad digits | `"Place N, M remaining"` |
 | Board cells | Game-specific, includes cell state (empty / given / placed / flagged) |
+| Drawer game tile | One button labelled with the game's title; value `"In progress"` when its face is a saved position, empty otherwise; the mini-board face is `.accessibilityHidden(true)` (§3.9) |
 
 Dynamic Type: all text views must respond to Dynamic Type scaling unless
 the view is inside a fixed-height chip that would break layout. In those
@@ -773,6 +912,7 @@ which replays the animation at the moment the player turned motion off.
 | Win wave (Sudoku) | All 81 cells ripple by distance from the final placement, same per-cell curve; at most 16 steps, so it finishes inside the 1500ms pre-roll. Motion off: the success wash only | On win, before the banner | both |
 | Win count-up (Sudoku) | The end-card time counts 0 to the final time over 1.1s, cubic ease-out, starting 0.3s after the card appears. Motion off or Reduce Motion: the final time at once. VoiceOver always hears the final time | When the win card appears | both |
 | Guess reveal (Five Letter) | Mark colors sweep the row left→right, `theme.motion.normal` easeInOut, 60ms/column stagger | On guess submit | both |
+| Face self-play (drawer) | One unsaved mini-board face at a time plays its three to five scripted moves, one per 900 ms, rests one tick, and the turn passes (§3.9). A saved face never plays | While the drawer grid is on screen and the app is active | both: the loop does not start and every face holds its opening |
 
 The shared gate idiom is `feedbackAnimation(_:value:)` (`Core/MotionGate.swift`)
 — it reads both gates from the environment so props-only leaf views stay
