@@ -4,11 +4,11 @@ milestone: v2.0
 current_phase: "19.2"
 current_phase_name: Mini-Board Faces (INSERTED)
 status: executing
-stopped_at: Completed 19.2-02-PLAN.md
-last_updated: "2026-11-30T22:47:42.625Z"
+stopped_at: Completed 19.2-03-PLAN.md
+last_updated: "2026-12-01T00:01:31.785Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 20 researched and split; Phase 19.2 (Mini-Board Faces) inserted
-state_head: 6f95cc0b6affe4c167a262e85a2d23a57e68f619
+state_head: 2810d6d58eb90950b48899c00e4e58e9124a7ef9
 progress:
   total_phases: 8
   completed_phases: 1
@@ -62,7 +62,7 @@ The previous closure audit below did not catch these regressions.
 
 
 Phase: 19.2 (Mini-Board Faces (INSERTED)) — EXECUTING
-Plan: 3 of 9
+Plan: 4 of 9
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -265,6 +265,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.1 P09 | 42 min | 3 tasks | 3 files |
 | Phase 19.2 P01 | 27min | 2 tasks | 16 files |
 | Phase 19.2 P02 | 22min | 3 tasks | 13 files |
+| Phase 19.2 P03 | 71min | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -542,6 +543,9 @@ Recent decisions affecting current work:
 - [Phase 19.2]: reset() returns faces to their openings but keeps the turn, so resuming does not always restart on the first game
 - [Phase 19.2]: GridFaces.isPlaying drives the DEBUG gridFaces.playing probe so it reads none whenever the loop is not running
 - [Phase 19.2]: Face frame changes are a plain cut: Canvas does not interpolate under .animation
+- [Phase 19.2]: 19.2-03: Minesweeper window = frontier cells, then revealed, then row-major; Nonogram window = filled+marked, then filled, then row-major; origins clamped to 0...(n-5)
+- [Phase 19.2]: 19.2-03: Nonogram's resumable rule moved onto NonogramSaveState.isResumable; the view model calls it and keeps its own slot removal
+- [Phase 19.2]: 19.2-03: mappers multiply dimensions with multipliedReportingOverflow so decoded Int.max cannot trap
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -570,8 +574,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-30T22:47:42.188Z
-Stopped at: Completed 19.2-02-PLAN.md
+Last session: 2026-12-01T00:01:31.350Z
+Stopped at: Completed 19.2-03-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z

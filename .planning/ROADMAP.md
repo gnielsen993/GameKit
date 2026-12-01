@@ -697,7 +697,7 @@ Plans:
   5. A save-slot catalog lists all 32 slots newest first using each game's own resumable rule, skips undecodable saves, and never deletes or rewrites one.
   6. The drawer grid's game tiles are pieces with mini-board faces, legible on Classic and a Loud or Moody preset, on the smallest supported iPhone and at accessibility text sizes. Every game still opens from its tile.
   7. Gabe picks the look of the faces on device from real SwiftUI candidates; the pick is recorded in `DESIGN.md` and the debug switch is removed.
-**Plans:** 2/9 plans executed
+**Plans:** 3/9 plans executed
 
 Plans:
 **Wave 1**
@@ -707,7 +707,7 @@ Plans:
 - [x] 19.2-02-PLAN.md — Catalog and face model to full contract, Stack and Snake authored faces, one-at-a-time playback behind the motion gate
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 19.2-03-PLAN.md — Minesweeper, Merge and Nonogram faces
+- [x] 19.2-03-PLAN.md — Minesweeper, Merge and Nonogram faces
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 19.2-04-PLAN.md — Klondike, FreeCell and Five Letter faces
