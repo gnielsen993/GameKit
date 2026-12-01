@@ -149,7 +149,8 @@ struct MergeFaceTests {
 
 extension SaveFixtures {
 
-    /// The screenshot seeder's mid-game board (`ScreenshotSeeder.swift`).
+    /// A mid-game board after the screenshot seeder's, with a 4 and a 2 in
+    /// the last row so the fixture holds both soft and strong tiles.
     static var mergeCells: [MergeTile?] {
         var cells: [MergeTile?] = Array(repeating: nil, count: 16)
         cells[0] = MergeTile(value: 256)
