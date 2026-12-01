@@ -537,6 +537,13 @@ this repo committed straight to `main` through 1.6 and that habit is over.
   behavior, and a document that exists only on a branch is invisible to any
   session that starts elsewhere. Commit those on `main`, then merge `main`
   into the release line so both stay current.
+- **Exception: files GSD writes while running.** Execute, verify and
+  phase-complete must run on the release line, because the verification
+  digest reads the code there. Let them commit `STATE.md`, `ROADMAP.md`
+  and phase records on the line. At the end of each phase run
+  `scripts/sync-planning-to-main.sh` to copy `.planning/` to `main` in
+  one commit and merge it back. Do not cherry-pick those commits one by one:
+  executor commits mix plan checkboxes with code and conflict (19.1 and 19.2).
 - **Work happens on the release line**, named for the version in flight
   (currently `2.0`), branched from `main`. Normal verified work commits
   straight to it. Risky or large work (schema migration, root-navigation
