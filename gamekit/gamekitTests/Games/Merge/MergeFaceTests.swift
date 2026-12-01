@@ -63,6 +63,30 @@ struct MergeFaceTests {
         }
     }
 
+    @Test("a value above 2^17 gives no face and never traps, even two 2^62 tiles in one window")
+    func hugeValuesGiveNilWithoutTrapping() throws {
+        var top: [MergeTile?] = Array(repeating: nil, count: 16)
+        top[0] = MergeTile(value: MergeFace.maximumValue)
+        #expect(MergeFace.face(from: SaveFixtures.merge(cells: top)) != nil, "2^17 is a real tile")
+        top[0] = MergeTile(value: MergeFace.maximumValue << 1)
+        #expect(MergeFace.face(from: SaveFixtures.merge(cells: top)) == nil, "2^18")
+
+        // Before the bound, this save trapped on overflow summing a 3x3
+        // window during the launch rescan.
+        var huge: [MergeTile?] = Array(repeating: nil, count: 16)
+        huge[5] = MergeTile(value: 1 << 62)
+        huge[6] = MergeTile(value: 1 << 62)
+        #expect(MergeFace.face(from: SaveFixtures.merge(cells: huge)) == nil)
+        // The scorer itself is total for any values.
+        let values = huge.map { $0?.value ?? 0 }
+        #expect(MergeFace.compactOrigin(values: values) == (0, 0))
+        // The catalog path the drawer reads goes through the same mapper.
+        let reading = MergeFace.slots[0].read(
+            try JSONEncoder().encode(SaveFixtures.merge(cells: huge))
+        )
+        if case .face = reading { Issue.record("a 2^62 save read as a face") }
+    }
+
     @Test("isResumable is true for win and infinite and false for an unknown mode")
     func resumableRule() {
         #expect(SaveFixtures.merge(cells: SaveFixtures.mergeCells, mode: "win").isResumable)

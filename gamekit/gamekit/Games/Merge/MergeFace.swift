@@ -11,8 +11,9 @@
 //  values (128 and up) are still dropped there (Gabe, 2026-12-01).
 //
 //  A malformed save (other than sixteen cells, or a value that is not a
-//  power of two of at least 2) yields no face and never traps (D-07).
-//  Merge hides nothing from the player, so there is nothing to withhold.
+//  power of two from 2 to `maximumValue`) yields no face and never traps
+//  (D-07). Merge hides nothing from the player, so there is nothing to
+//  withhold.
 //
 
 import Foundation
@@ -22,14 +23,20 @@ enum MergeFace {
     /// The small tile's window.
     static let compactSide = 3
 
+    /// The largest tile a 4x4 board can make, 2^17. A save holding anything
+    /// larger is corrupt; rejecting it also bounds the window sums in
+    /// `compactOrigin`, which a pair of 2^62 tiles would overflow.
+    static let maximumValue = 1 << 17
+
     /// The whole saved board, or nil when it does not hold exactly sixteen
-    /// cells or a tile's value is not a power of two of at least 2.
+    /// cells or a tile's value is not a power of two from 2 to
+    /// `maximumValue`.
     static func face(from save: MergeSaveState) -> BoardFace? {
         let cells = save.board.cells
         guard cells.count == 16 else { return nil }
         for tile in cells {
             guard let value = tile?.value else { continue }
-            guard value >= 2, value & (value - 1) == 0 else { return nil }
+            guard value >= 2, value <= maximumValue, value & (value - 1) == 0 else { return nil }
         }
         let values = cells.map { $0?.value ?? 0 }
         return board(values)
@@ -49,7 +56,8 @@ enum MergeFace {
     /// most tiles, a tie to the one whose tiles add up to more, a further
     /// tie to the first in row-major order. The origin stays in `0...1` both
     /// ways, so the window never leaves the board. Anything but sixteen
-    /// values gives (0, 0).
+    /// values gives (0, 0). The totals add with wrapping, so even values no
+    /// save can hold never trap here.
     static func compactOrigin(values: [Int]) -> (row: Int, col: Int) {
         guard values.count == 16 else { return (0, 0) }
         var best = (row: 0, col: 0)
@@ -60,7 +68,7 @@ enum MergeFace {
                 for row in top..<(top + compactSide) {
                     for col in left..<(left + compactSide) where values[row * 4 + col] > 0 {
                         score.tiles += 1
-                        score.total += values[row * 4 + col]
+                        score.total &+= values[row * 4 + col]
                     }
                 }
                 if score.tiles > bestScore.tiles
