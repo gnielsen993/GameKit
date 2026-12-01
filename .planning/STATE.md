@@ -1,18 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v2.0
-current_phase: "19.2"
-current_phase_name: Mini-Board Faces (INSERTED
-status: verifying
-stopped_at: Completed 19.2-09-PLAN.md
-last_updated: "2026-12-01T18:42:08.427Z"
+current_phase: "20"
+current_phase_name: Personal Home
+status: ready_to_plan
+stopped_at: Phase 19.2 complete, ready to plan Phase 20
+last_updated: "2026-12-01T21:01:43.806Z"
 last_activity: 2026-12-01
-state_head: 6ea2df31a9b678c3bd913d0cfa79e65b06b00286
+last_activity_desc: Phase 19.2 complete (UAT 5/5 on device), transitioned to Phase 20
+state_head: c8351d99553da6ea64f2d05464851b958eb824c7
 progress:
   total_phases: 27
   completed_phases: 11
   total_plans: 89
   completed_plans: 81
+  percent: 41
 milestone_name: Personal Home
 ---
 
@@ -20,10 +22,10 @@ milestone_name: Personal Home
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-05-12)
+See: .planning/PROJECT.md (updated 2026-12-01)
 
 **Core value:** Calm, premium, fully theme-customizable gameplay with zero friction — no ads, no coins, no pushy subscriptions, no required accounts.
-**Current focus:** Phase 19.2 — Mini-Board Faces
+**Current focus:** Phase 20 — Personal Home
 
 ## Current Position
 
@@ -59,9 +61,9 @@ a portrait window after rotation). Evidence:
 `Docs/audits/v1.6-layout-2026-09-09/README.md`.
 The previous closure audit below did not catch these regressions.
 
-Phase: 19.2 (Mini-Board Faces (INSERTED)) — EXECUTING
-Plan: 9 of 9
-Status: Phase complete — ready for verification
+Phase: 20 — Personal Home
+Plan: Not started (context and research done)
+Status: Ready to plan
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
 replaced by the phase tracker above on 2026-11-26): hint fixes and Math
@@ -70,7 +72,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-01
+Last activity: 2026-12-01 — Phase 19.2 complete, transitioned to Phase 20
 
 ### How to read the zeroed progress block
 
@@ -144,7 +146,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 
 **Velocity:**
 
-- Total plans completed: 54
+- Total plans completed: 63
 - Average duration: —
 - Total execution time: 0 hours
 
@@ -161,6 +163,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | 17 | 6 | - | - |
 | 18 | 4 | - | - |
 | 19.1 | 9 | - | - |
+| 19.2 | 9 | - | - |
 
 **Recent Trend:**
 
@@ -597,7 +600,7 @@ Items acknowledged and carried forward from previous milestone close:
 ## Session Continuity
 
 Last session: 2026-12-01T18:42:07.830Z
-Stopped at: Completed 19.2-09-PLAN.md
+Stopped at: Phase 19.2 complete, ready to plan Phase 20
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
