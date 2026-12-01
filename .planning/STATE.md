@@ -1,17 +1,19 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v2.0
-milestone_name: Personal Home
+current_phase: "19.2"
+current_phase_name: Mini-Board Faces (INSERTED
 status: executing
-stopped_at: Completed 19.2-05-PLAN.md
-last_updated: "2026-12-01T04:12:39.593Z"
+stopped_at: Completed 19.2-06-PLAN.md
+last_updated: "2026-12-01T05:04:33.944Z"
 last_activity: 2026-12-01
+state_head: 92181a9537677ecb89c9367d4f38cf19be6fdc79
 progress:
   total_phases: 27
   completed_phases: 11
   total_plans: 89
   completed_plans: 81
-  percent: 41
+milestone_name: Personal Home
 ---
 
 # Project State
@@ -58,7 +60,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 19.2 (Mini-Board Faces (INSERTED)) — EXECUTING
-Plan: 6 of 9
+Plan: 7 of 9
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -68,7 +70,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-01
+Last activity: 2026-11-30
 
 ### How to read the zeroed progress block
 
@@ -267,6 +269,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.2 P03 | 71min | 3 tasks | 12 files |
 | Phase 19.2 P04 | 17min | 3 tasks | 11 files |
 | Phase 19.2 P05 | 19min | 2 tasks | 9 files |
+| Phase 19.2 P06 | 45min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -551,6 +554,9 @@ Recent decisions affecting current work:
 - [Phase 19.2]: Five Letter's unknown-mode save is no longer offered and is left in its slot; isResumable (a guess and a known mode) is the one rule
 - [Phase 19.2]: Math Crossword's tile reads the solution only at given positions; its opening is the game's own 5x5 block of six equations
 - [Phase 19.2]: Word Grid's unknown-mode or not-4x4 save is no longer offered and is left in its slot
+- [Phase 19.2]: 19.2-06: Paper and Ink give given a fill a step above plain so Math Crossword givens read without digits at 78 pt
+- [Phase 19.2]: 19.2-06: Paper and Ink fill cards with textPrimary 0.10 plus a border, not the theme background, which reads as holes on dark presets
+- [Phase 19.2]: 19.2-06: the drawer rereads the DEBUG look on rescan and when the grid is visible again, so closing Settings repaints it
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -579,8 +585,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-01T04:12:39.582Z
-Stopped at: Completed 19.2-05-PLAN.md
+Last session: 2026-12-01T05:04:33.427Z
+Stopped at: Completed 19.2-06-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
