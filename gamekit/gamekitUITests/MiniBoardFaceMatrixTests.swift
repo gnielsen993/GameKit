@@ -175,6 +175,40 @@ final class MiniBoardFaceMatrixTests: XCTestCase {
         keep(app, "matrix-reduce-motion")
     }
 
+    /// Review WR-01: Reset all stats clears every save from inside the
+    /// Settings sheet. Closing the sheet must reread the saves, so no tile
+    /// still reads "In progress" from a save that no longer exists.
+    func testResetStatsClearsSavedFaces() {
+        let app = launch(["--screenshots"])
+        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10))
+        assertInProgress(app, "before reset")
+
+        openSettings(app)
+        let reset = app.buttons["Reset stats"]
+        scroll(app, to: reset)
+        XCTAssertTrue(reset.isHittable, "Reset stats is reachable in Settings")
+        reset.tap()
+        let confirm = app.buttons["Reset all stats"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+
+        // Drag the sheet down by its top edge. A swipe on the bar scrolls
+        // the form instead, and the drawer's buttons stay in the hierarchy
+        // under the sheet, so wait for the Settings bar itself to go.
+        let settingsBar = app.navigationBars["Settings"]
+        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09))
+        top.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)))
+        let closed = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: settingsBar)
+        wait(for: [closed], timeout: 5)
+
+        for title in Self.seededTitles {
+            let tile = app.buttons[title]
+            let cleared = expectation(for: NSPredicate(format: "value != %@", "In progress"), evaluatedWith: tile)
+            wait(for: [cleared], timeout: 5)
+        }
+        keep(app, "matrix-after-reset")
+    }
+
     // MARK: - Settings and the gallery
 
     /// Profile, Settings, Face gallery: every opening and at least nine

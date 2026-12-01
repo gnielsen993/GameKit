@@ -98,6 +98,11 @@ private struct GridFacesRefresh: ViewModifier {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { faces.rescan() }
             }
+            // A sheet can clear saves (Reset all stats, account deletion)
+            // without leaving the root, so closing any sheet rereads them.
+            .onChange(of: isVisible) { _, visible in
+                if visible { faces.rescan() }
+            }
             .facePlaybackLoop(
                 isVisible: isVisible,
                 onTick: { faces.tick() },
@@ -124,7 +129,8 @@ private struct GridFacesRefresh: ViewModifier {
 
 extension View {
     /// Keeps the drawer's faces current (on first appearance, on returning
-    /// to the root, and when the app becomes active) and runs their
+    /// to the root, when the grid is visible again after a sheet or an
+    /// expanded tile, and when the app becomes active) and runs their
     /// one-at-a-time playback while the grid is visible.
     func gridFaces(_ faces: GridFaces, isAtRoot: Bool, isVisible: Bool) -> some View {
         modifier(GridFacesRefresh(faces: faces, isAtRoot: isAtRoot, isVisible: isVisible))
