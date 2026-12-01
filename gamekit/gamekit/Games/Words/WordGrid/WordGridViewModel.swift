@@ -287,7 +287,7 @@ final class WordGridViewModel {
         let key = WordGridSaveState.key(mode: mode)
         guard let data = userDefaults.data(forKey: key),
               let saved = try? JSONDecoder().decode(WordGridSaveState.self, from: data),
-              (!saved.foundWords.isEmpty || !(saved.revealedWords ?? []).isEmpty) else { return }
+              saved.isResumable else { return }
         pendingSaveState = saved
     }
 

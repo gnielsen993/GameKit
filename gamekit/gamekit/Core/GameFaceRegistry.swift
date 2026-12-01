@@ -33,7 +33,9 @@ extension GameKind {
             return FreeCellFace.script
         case .fiveLetter:
             return FiveLetterFace.script
-        case .mathCrossword, .wordGrid:
+        case .wordGrid:
+            return WordGridFace.script
+        case .mathCrossword:
             return nil
         }
     }
@@ -49,5 +51,6 @@ extension SaveSlotCatalog {
             + SolitaireFace.slots
             + FreeCellFace.slots
             + FiveLetterFace.slots
+            + WordGridFace.slots
     }
 }
