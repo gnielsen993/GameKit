@@ -25,3 +25,20 @@ Out-of-scope findings logged during execution. Not fixed here.
   `theme.gameNumber`, `flagged` its own glyph color) and Gabe's on-device
   look are meant to settle. Not changed here: `FacePalette`, `FaceMetrics`
   and `MiniBoardView` are outside 19.2-03's files.
+- **Card ranks and Five Letter letters vanish at 78 pt; empty foundations
+  disappear (found in 19.2-04, `face-matrix-classic-closed` and
+  `-dracula-closed`).** A 4x2 card face at 78 pt has cells of about 15.5 pt.
+  Every card glyph is at least two characters (rank plus suit, "10" plus
+  suit is three), so it would be drawn at about 6.8 pt or less and the 8 pt
+  floor drops it: the seeded Solitaire and FreeCell saves read as four blank
+  white cards in a row, with no rank, no suit and no red/black difference.
+  The foundation row is all `open` (seeded deals have no foundations), and
+  `open` has no fill in `FacePalette.current`, so the top row is invisible
+  and the face looks like a strip. Five Letter's 5x6 opening keeps its mark
+  tones (CRANE reads muted, soft, muted, muted, strong) but drops every
+  letter (cells about 10 pt). The mappers emit the right tones and glyphs
+  (tested); the fix is the shared view and palette (glyph floor or a
+  card-specific glyph rule, a fill or stroke for `open`), for 19.2-06's
+  look candidates and Gabe's on-device look. Not changed here:
+  `FacePalette`, `FaceMetrics` and `MiniBoardView` are outside 19.2-04's
+  files.
