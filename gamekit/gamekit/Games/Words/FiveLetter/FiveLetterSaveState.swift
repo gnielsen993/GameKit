@@ -28,6 +28,18 @@ struct FiveLetterSaveState: Codable {
     }
 }
 
+extension FiveLetterSaveState {
+    /// Five Letter's one resumable rule (D-09), used by the game when it
+    /// offers a save and by the save-slot catalog: at least one guess and a
+    /// known mode. It is narrower than the write rule on purpose: a save
+    /// with no guesses and an assist is written
+    /// (`FiveLetterViewModel.saveCurrentState`) and never offered
+    /// (`FiveLetterViewModel.loadPendingSave`).
+    var isResumable: Bool {
+        !guesses.isEmpty && FiveLetterMode(rawValue: mode) != nil
+    }
+}
+
 struct FiveLetterDailyResult: Codable {
     let answer: String
     let guesses: [FiveLetterGuess]

@@ -260,7 +260,7 @@ final class FiveLetterViewModel {
         let key = FiveLetterSaveState.key(mode: mode)
         guard let data = userDefaults.data(forKey: key),
               let saved = try? JSONDecoder().decode(FiveLetterSaveState.self, from: data),
-              !saved.guesses.isEmpty else { return }
+              saved.isResumable else { return }
         pendingSaveState = saved
     }
 
