@@ -24,3 +24,13 @@ struct MathCrosswordSaveState: Codable {
         }
     }
 }
+
+extension MathCrosswordSaveState {
+    /// Math Crossword's one resumable rule (D-09), read by the view model
+    /// when it offers or restores a save and by the save-slot catalog: the
+    /// save was written by this schema version. A save from another version
+    /// is kept and reported by the game, never removed.
+    var isResumable: Bool {
+        schemaVersion == MathCrosswordSaveState.schemaVersion
+    }
+}

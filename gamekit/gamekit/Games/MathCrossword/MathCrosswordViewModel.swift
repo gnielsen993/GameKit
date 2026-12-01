@@ -252,7 +252,7 @@ final class MathCrosswordViewModel {
     }
 
     func restoreState(_ save: MathCrosswordSaveState) {
-        guard save.schemaVersion == MathCrosswordSaveState.schemaVersion else {
+        guard save.isResumable else {
             pendingSaveState = nil
             hasUnreadableSave = true
             state = .failed("This saved puzzle belongs to a newer version. It has been kept unchanged.")
@@ -324,7 +324,7 @@ final class MathCrosswordViewModel {
         let key = MathCrosswordSaveState.key(difficulty: difficulty)
         if let data = userDefaults.data(forKey: key),
            let saved = try? JSONDecoder().decode(MathCrosswordSaveState.self, from: data) {
-            if saved.schemaVersion == MathCrosswordSaveState.schemaVersion {
+            if saved.isResumable {
                 pendingSaveState = saved
             } else {
                 hasUnreadableSave = true
