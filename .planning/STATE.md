@@ -4,10 +4,10 @@ milestone: v2.0
 current_phase: "19.2"
 current_phase_name: Mini-Board Faces (INSERTED
 status: executing
-stopped_at: Completed 19.2-07-PLAN.md
-last_updated: "2026-12-01T06:21:45.708Z"
+stopped_at: Completed 19.2-08-PLAN.md
+last_updated: "2026-12-01T16:30:21.763Z"
 last_activity: 2026-12-01
-state_head: 96e02c486b3704681756cfcaa6b254d95a211771
+state_head: b8dd646a05b0e345d958f49ea50d83256672d957
 progress:
   total_phases: 27
   completed_phases: 11
@@ -60,7 +60,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 19.2 (Mini-Board Faces (INSERTED)) — EXECUTING
-Plan: 8 of 9
+Plan: 9 of 9
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -70,7 +70,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-11-30
+Last activity: 2026-12-01
 
 ### How to read the zeroed progress block
 
@@ -271,6 +271,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.2 P05 | 19min | 2 tasks | 9 files |
 | Phase 19.2 P06 | 45min | 2 tasks | 10 files |
 | Phase 19.2 P07 | 67min | 2 tasks | 9 files |
+| Phase 19.2 P08 | 59min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -561,6 +562,8 @@ Recent decisions affecting current work:
 - [Phase 19.2]: 19.2-07: gallery fixtures seed idempotently by a version marker in their own suite gamekit.debug.faceGallery (card and Merge tiles encode random UUIDs)
 - [Phase 19.2]: 19.2-07: Paper and Ink give plain, given, crossed and entered cells the theme border stroke so lattices read on dark presets
 - [Phase 19.2]: 19.2-07: glyph floor gap at 78 pt left for Gabe's device decision in plan 08; the gallery shows it at 44, 78, 96 and 160 pt
+- [Phase 19.2]: Color ships as the face look (Gabe, from simulator screenshots); device check deferred until after plan 09
+- [Phase 19.2]: Plan 09 at 78 pt: suit-only red/black cards for Solitaire and FreeCell, Merge cropped 4x4 or smaller, Minesweeper 4x4; Five Letter and Math Crossword stay shape-only; all five calls kept
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -589,8 +592,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-01T06:21:45.189Z
-Stopped at: Completed 19.2-07-PLAN.md
+Last session: 2026-12-01T16:30:21.263Z
+Stopped at: Completed 19.2-08-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
