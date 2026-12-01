@@ -1,20 +1,17 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v2.0
-current_phase: "19.2"
-current_phase_name: Mini-Board Faces (INSERTED)
-status: executing
-stopped_at: Completed 19.2-04-PLAN.md
-last_updated: "2026-12-01T00:20:57.899Z"
-last_activity: 2026-11-29
-last_activity_desc: Phase 20 researched and split; Phase 19.2 (Mini-Board Faces) inserted
-state_head: 4e920001eaf85dfa6fa2064f8ef9d073e930272d
-progress:
-  total_phases: 8
-  completed_phases: 1
-  total_plans: 9
-  completed_plans: 9
 milestone_name: Personal Home
+status: executing
+stopped_at: Completed 19.2-05-PLAN.md
+last_updated: "2026-12-01T04:12:39.593Z"
+last_activity: 2026-12-01
+progress:
+  total_phases: 27
+  completed_phases: 11
+  total_plans: 89
+  completed_plans: 81
+  percent: 41
 ---
 
 # Project State
@@ -60,9 +57,8 @@ a portrait window after rotation). Evidence:
 `Docs/audits/v1.6-layout-2026-09-09/README.md`.
 The previous closure audit below did not catch these regressions.
 
-
 Phase: 19.2 (Mini-Board Faces (INSERTED)) — EXECUTING
-Plan: 5 of 9
+Plan: 6 of 9
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -72,7 +68,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-11-29 — Phase 19.1 complete, transitioned to Phase 20
+Last activity: 2026-12-01
 
 ### How to read the zeroed progress block
 
@@ -116,10 +112,13 @@ The device and preset checks were never recorded as run in this repo.
 
 - Visual pass on Classic + a Loud/Moody preset (CLAUDE §8.12). Seven commits
   carry color, banner, or highlight work verified only by construction.
+
 - On-device check that the Nonogram hint does not cost frames on a 20×20 —
   placement enumeration was already that game's dominant swipe-lag source.
+
 - On-device interaction pass for the shared coach card and visible lightbulb
   across the six assisted games, including Dynamic Type and VoiceOver labels.
+
 - Release wrap-up per CLAUDE §8.15, and bump `CURRENT_PROJECT_VERSION`
   (still 2, already consumed by the 1.5.1 TestFlight upload).
 
@@ -267,6 +266,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.2 P02 | 22min | 3 tasks | 13 files |
 | Phase 19.2 P03 | 71min | 3 tasks | 12 files |
 | Phase 19.2 P04 | 17min | 3 tasks | 11 files |
+| Phase 19.2 P05 | 19min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -549,6 +549,8 @@ Recent decisions affecting current work:
 - [Phase 19.2]: 19.2-03: mappers multiply dimensions with multipliedReportingOverflow so decoded Int.max cannot trap
 - [Phase 19.2]: Card faces: four foundations in suit order over the four leftmost non-empty column tops; a face-down top is a back, the stock, waste and free cells are never drawn
 - [Phase 19.2]: Five Letter's unknown-mode save is no longer offered and is left in its slot; isResumable (a guess and a known mode) is the one rule
+- [Phase 19.2]: Math Crossword's tile reads the solution only at given positions; its opening is the game's own 5x5 block of six equations
+- [Phase 19.2]: Word Grid's unknown-mode or not-4x4 save is no longer offered and is left in its slot
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -577,8 +579,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-01T00:20:57.456Z
-Stopped at: Completed 19.2-04-PLAN.md
+Last session: 2026-12-01T04:12:39.582Z
+Stopped at: Completed 19.2-05-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z

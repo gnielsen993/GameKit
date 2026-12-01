@@ -42,3 +42,16 @@ Out-of-scope findings logged during execution. Not fixed here.
   look candidates and Gabe's on-device look. Not changed here:
   `FacePalette`, `FaceMetrics` and `MiniBoardView` are outside 19.2-04's
   files.
+- **Math Crossword's digits vanish at 78 pt and its givens look like its
+  blanks (found in 19.2-05).** The face is a 5x5 window (cells about
+  11.7 pt), so every number, operator and "=" glyph falls under the 8 pt
+  floor, as Minesweeper's counts do. In `FacePalette.current` `given` and
+  `plain` share one fill (`onTint` at 0.22), so with the digits gone a
+  given number and an unfilled blank are the same cell; only `entered`
+  (0.40) and `muted` operators (0.12) stand apart. The tile reads as the
+  game's lattice with three cells brightening in turn, not as sums. Word
+  Grid's 4x4 letters are single glyphs on about 14.7 pt cells and should
+  clear the floor as Merge's single digits do. The mappers emit the right
+  tones and glyphs (tested); a distinct `given` fill and the glyph floor
+  are for 19.2-06's look candidates. Not changed here: `FacePalette`,
+  `FaceMetrics` and `MiniBoardView` are outside 19.2-05's files.
