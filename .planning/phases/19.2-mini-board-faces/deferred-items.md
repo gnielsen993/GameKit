@@ -55,3 +55,17 @@ Out-of-scope findings logged during execution. Not fixed here.
   tones and glyphs (tested); a distinct `given` fill and the glyph floor
   are for 19.2-06's look candidates. Not changed here: `FacePalette`,
   `FaceMetrics` and `MiniBoardView` are outside 19.2-05's files.
+- **Every Debug launch in the simulator blocks on a CloudKit schema deploy
+  (found in 19.2-08).** `AppStartupController.deployDebugCloudSchemaIfNeeded()`
+  runs `CloudKitSchemaInitializer.deployDevelopmentSchema()`
+  (`initializeCloudKitSchema()`) synchronously on the main thread before the
+  drawer appears. Its "done" flag
+  (`gamekit.debug.didDeployCloudKitSchemaOnce.v1`) is set only on success, and
+  a simulator with no iCloud account never succeeds, so the deploy runs on
+  every launch, including every UI-test launch and `--returning-launch` with
+  `-gamekit.cloudSyncEnabled NO`. Normally it fails fast. Under heavy host
+  load one launch waited 544 s in `dispatch_group_wait` (XCTest spindump,
+  19.2-08 pre-review). This is the likely cause of "`xcrun simctl launch`
+  sticks on the splash" (19.2-06). Pre-existing Phase 06 DEBUG tooling, absent
+  from Release. Possible fix: skip it when cloud sync is off or no iCloud
+  account is signed in, or gate it behind a launch argument.
