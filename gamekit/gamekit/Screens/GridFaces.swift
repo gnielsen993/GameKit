@@ -26,10 +26,6 @@ final class GridFaces {
     /// True while the loop is ticking; false once it stops.
     private(set) var isPlaying = false
 
-    /// The look every tile's face and piece are drawn in: the one locked
-    /// palette, in every build (DESIGN.md §3.9).
-    var palette: FacePalette { .current }
-
     /// Reread every game's newest saved face, and drop any game that now has
     /// a save from the playback rotation in the same call. The catalog only
     /// reads.

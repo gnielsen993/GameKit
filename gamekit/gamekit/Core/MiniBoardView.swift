@@ -18,11 +18,10 @@ struct MiniBoardView: View {
     let theme: Theme
     let tint: Color
     let onTint: Color
-    var palette: FacePalette = .current
 
     var body: some View {
         let ink = FaceInk(theme: theme, tint: tint, onTint: onTint)
-        let styles = face.cells.map { palette.style(for: $0, ink: ink) }
+        let styles = face.cells.map { FacePalette.style(for: $0, ink: ink) }
         let cells = face.cells
         let columns = face.columns
         let rows = face.rows
@@ -47,9 +46,6 @@ private func drawFaceCell(_ ctx: inout GraphicsContext, cell: FaceCell, style: F
     if let fill = style.fill {
         ctx.fill(path, with: .color(fill))
     }
-    if let stroke = style.stroke {
-        ctx.stroke(path, with: .color(stroke), lineWidth: max(0.5, rect.width * 0.06))
-    }
     drawFaceGlyph(&ctx, cell: cell, color: style.glyph, rect: rect)
 }
 
@@ -70,7 +66,7 @@ private func drawFaceGlyph(_ ctx: inout GraphicsContext, cell: FaceCell, color: 
         ForEach([CGFloat(44), 78, 96], id: \.self) { side in
             HomeGameTile(
                 descriptor: sudoku, tileFace: opening, tileSize: side,
-                showLabel: false, theme: theme, palette: .current, action: {}
+                showLabel: false, theme: theme, action: {}
             )
         }
     }

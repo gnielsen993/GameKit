@@ -4,7 +4,8 @@
 //
 //  The single place a mini-board face's colors are decided (Phase 19.2).
 //  A mapper says what a cell means (`FaceTone`); the palette says how that
-//  looks on a given game's piece. There is one palette, `current`.
+//  looks on a given game's piece, which is always filled with the game's
+//  color. There is one palette, so it is a plain function.
 //
 
 import SwiftUI
@@ -20,18 +21,10 @@ struct FaceInk {
 
 struct FaceCellStyle {
     var fill: Color?
-    var stroke: Color?
     var glyph: Color
 }
 
-struct FacePalette {
-    /// True when the piece under the face is filled with the game's color.
-    let filledPiece: Bool
-    let styling: (FaceCell, FaceInk) -> FaceCellStyle
-
-    func style(for cell: FaceCell, ink: FaceInk) -> FaceCellStyle {
-        styling(cell, ink)
-    }
+enum FacePalette {
 
     /// Color: white cells and digits on the game's color (sketch 012). Gabe
     /// picked it on 2026-12-01 in Phase 19.2, plan 08, from simulator
@@ -39,29 +32,29 @@ struct FacePalette {
     /// 78 pt changes live in the small-size rule (`FaceMetrics`) and the
     /// mappers; here they are only the black suit ink on a card. Recorded in
     /// DESIGN.md §3.9. This is the only face palette; every build reads it.
-    static let current = FacePalette(filledPiece: true) { cell, ink in
+    static func style(for cell: FaceCell, ink: FaceInk) -> FaceCellStyle {
         let on = ink.onTint
         switch cell.tone {
         case .none:
-            return FaceCellStyle(fill: nil, stroke: nil, glyph: on)
+            return FaceCellStyle(fill: nil, glyph: on)
         case .plain, .given, .crossed:
-            return FaceCellStyle(fill: on.opacity(0.22), stroke: nil, glyph: on)
+            return FaceCellStyle(fill: on.opacity(0.22), glyph: on)
         case .entered:
-            return FaceCellStyle(fill: on.opacity(0.40), stroke: nil, glyph: on)
+            return FaceCellStyle(fill: on.opacity(0.40), glyph: on)
         case .raised, .flagged, .strong:
-            return FaceCellStyle(fill: on, stroke: nil, glyph: ink.tint)
+            return FaceCellStyle(fill: on, glyph: ink.tint)
         case .soft:
-            return FaceCellStyle(fill: on.opacity(0.50), stroke: nil, glyph: on)
+            return FaceCellStyle(fill: on.opacity(0.50), glyph: on)
         case .muted:
-            return FaceCellStyle(fill: on.opacity(0.12), stroke: nil, glyph: on.opacity(0.70))
+            return FaceCellStyle(fill: on.opacity(0.12), glyph: on.opacity(0.70))
         case .open, .numbered:
-            return FaceCellStyle(fill: nil, stroke: nil, glyph: on)
+            return FaceCellStyle(fill: nil, glyph: on)
         case .cardRed:
-            return FaceCellStyle(fill: on, stroke: nil, glyph: ink.theme.colors.danger)
+            return FaceCellStyle(fill: on, glyph: ink.theme.colors.danger)
         case .cardBlack:
-            return FaceCellStyle(fill: on, stroke: nil, glyph: GameKind.faceCardBlack)
+            return FaceCellStyle(fill: on, glyph: GameKind.faceCardBlack)
         case .cardBack:
-            return FaceCellStyle(fill: on.opacity(0.50), stroke: nil, glyph: on)
+            return FaceCellStyle(fill: on.opacity(0.50), glyph: on)
         }
     }
 }

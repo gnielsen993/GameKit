@@ -19,7 +19,6 @@ struct HomeGameTile: View {
     let tileSize: CGFloat
     let showLabel: Bool
     let theme: Theme
-    let palette: FacePalette
     let action: () -> Void
 
     /// Tiles this size and up are large pieces with card corners.
@@ -36,7 +35,7 @@ struct HomeGameTile: View {
             }
             .buttonStyle(.piece(
                 theme: theme,
-                role: palette.filledPiece ? .filled(tint) : .neutral,
+                role: .filled(tint),
                 shape: .rounded(isLarge ? theme.radii.card : theme.radii.chip),
                 size: isLarge ? .large : .regular
             ))
@@ -75,8 +74,7 @@ struct HomeGameTile: View {
             face: tileFace.face.drawn(onTile: tileSize),
             theme: theme,
             tint: tint,
-            onTint: descriptor.kind.inkOnAccent,
-            palette: palette
+            onTint: descriptor.kind.inkOnAccent
         )
         .padding(tileSize / 10)
     }

@@ -453,7 +453,7 @@ glyph and a tone) and `FaceScript` (an opening and its moves) in
 `BoardFace.swift`, drawn by `MiniBoardView`. A game supplies a pure mapper, an
 opening and a script in its own `<Game>Face.swift`; no game ships its own face
 view. A mapper says what a cell means (its tone) and never picks a color. The
-one place colors are decided is `FacePalette.current`.
+one place colors are decided is `FacePalette.style(for:ink:)`.
 
 Set on device by Gabe, 2026-12-01, look Color: white cells and digits on the
 game's color, over a piece filled with that color. He compared Color, Paper

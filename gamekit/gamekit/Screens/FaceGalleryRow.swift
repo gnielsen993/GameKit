@@ -88,7 +88,6 @@ struct FaceGalleryRow: View {
                     tileSize: size,
                     showLabel: false,
                     theme: theme,
-                    palette: .current,
                     action: {}
                 )
                 .fixedSize()

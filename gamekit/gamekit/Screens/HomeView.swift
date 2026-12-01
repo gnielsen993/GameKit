@@ -177,8 +177,7 @@ struct HomeView: View {
             tileFace: faces.tileFace(for: descriptor.kind),
             tileSize: tileSize,
             showLabel: showLabel,
-            theme: theme,
-            palette: faces.palette
+            theme: theme
         ) {
             // Modeless games (endless arcade — Stack / Snake, captioned "Tap to play")
             // have no mode/difficulty picker, so a tap navigates straight to the game

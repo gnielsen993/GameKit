@@ -212,8 +212,8 @@ struct FaceSmallSizeTests {
         #expect(face.cells[0] == CardFaceCell.emptyFoundation)
         let theme = Theme.resolve(preset: .classicMuted, scheme: .light)
         let ink = FaceInk(theme: theme, tint: GameKind.freeCell.accentColor(theme: theme), onTint: GameKind.freeCell.inkOnAccent)
-        #expect(FacePalette.current.style(for: CardFaceCell.emptyFoundation, ink: ink).fill != nil)
-        #expect(FacePalette.current.style(for: FaceCell(glyph: "", tone: .open), ink: ink).fill == nil)
+        #expect(FacePalette.style(for: CardFaceCell.emptyFoundation, ink: ink).fill != nil)
+        #expect(FacePalette.style(for: FaceCell(glyph: "", tone: .open), ink: ink).fill == nil)
         #expect(SolitaireFace.script.opening.cells[1] == CardFaceCell.emptyFoundation)
         #expect(FreeCellFace.script.opening.cells[0] == CardFaceCell.emptyFoundation)
     }
