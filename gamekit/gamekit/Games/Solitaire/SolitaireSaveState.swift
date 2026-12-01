@@ -29,3 +29,11 @@ struct SolitaireSaveState: Codable {
         }
     }
 }
+
+extension SolitaireSaveState {
+    /// Klondike's one resumable rule (D-09), read by the save-slot catalog.
+    /// The game offers and restores any save that decodes
+    /// (`SolitaireViewModel.swift:454-475`) and writes one only while
+    /// playing, so there is no further condition.
+    var isResumable: Bool { true }
+}
