@@ -20,3 +20,10 @@ struct FreeCellSaveState: Codable {
         userDefaults.removeObject(forKey: currentKey)
     }
 }
+
+extension FreeCellSaveState {
+    /// FreeCell's one resumable rule (D-09), read by the save-slot catalog.
+    /// The game offers and restores any save that decodes
+    /// (`FreeCellViewModel.swift:696-721`), so there is no further condition.
+    var isResumable: Bool { true }
+}

@@ -29,8 +29,9 @@ extension GameKind {
             return NonogramFace.script
         case .klondike:
             return SolitaireFace.script
-        case .mathCrossword,
-             .freeCell, .fiveLetter, .wordGrid:
+        case .freeCell:
+            return FreeCellFace.script
+        case .mathCrossword, .fiveLetter, .wordGrid:
             return nil
         }
     }
@@ -44,5 +45,6 @@ extension SaveSlotCatalog {
             + MergeFace.slots
             + NonogramFace.slots
             + SolitaireFace.slots
+            + FreeCellFace.slots
     }
 }
