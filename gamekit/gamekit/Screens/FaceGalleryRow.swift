@@ -48,6 +48,11 @@ struct FaceGalleryRow: View {
                 Text(verbatim: entry.caption)
                     .font(theme.typography.caption)
                     .foregroundStyle(theme.colors.textSecondary)
+                if let window = entry.tileFace.face.compactWindow {
+                    Text(verbatim: "78 pt and smaller: \(window.side) by \(window.side) at row \(window.row + 1), column \(window.column + 1) of the face")
+                        .font(theme.typography.caption)
+                        .foregroundStyle(theme.colors.textSecondary)
+                }
                 // Every size whole, at its true size: one line when the four
                 // fit, otherwise the three drawer sizes over the 160 pt tile.
                 ViewThatFits(in: .horizontal) {

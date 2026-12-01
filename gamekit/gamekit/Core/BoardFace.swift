@@ -59,6 +59,14 @@ nonisolated struct FaceChange: Equatable, Sendable {
     let cell: FaceCell
 }
 
+/// A square window onto a face, in the face's own rows and columns: the
+/// part a small tile draws (DESIGN.md §3.9, the small-size rule).
+nonisolated struct FaceWindow: Equatable, Sendable {
+    let row: Int
+    let column: Int
+    let side: Int
+}
+
 nonisolated struct BoardFace: Equatable, Sendable {
     let columns: Int
     let rows: Int
@@ -66,36 +74,64 @@ nonisolated struct BoardFace: Equatable, Sendable {
     let cells: [FaceCell]
     /// True when the face is a window onto a larger board (D-01).
     let isCropped: Bool
+    /// The window a tile of `FaceMetrics.compactTileSide` or smaller draws
+    /// instead of the whole face, so its glyphs clear the floor; nil when
+    /// the face is drawn whole at every size.
+    let compactWindow: FaceWindow?
 
-    /// Nil unless both dimensions are at least one and the cell count is
-    /// exactly `columns * rows`. A mapper fed a malformed save gets nil here
-    /// rather than a trap (D-07).
-    init?(columns: Int, rows: Int, cells: [FaceCell], isCropped: Bool = false) {
+    /// Nil unless both dimensions are at least one, the cell count is
+    /// exactly `columns * rows`, and a compact window lies inside the face.
+    /// A mapper fed a malformed save gets nil here rather than a trap (D-07).
+    init?(columns: Int, rows: Int, cells: [FaceCell], isCropped: Bool = false, compactWindow: FaceWindow? = nil) {
         guard columns >= 1, rows >= 1, cells.count == columns * rows else { return nil }
-        self.columns = columns
-        self.rows = rows
-        self.cells = cells
-        self.isCropped = isCropped
+        if let window = compactWindow {
+            guard window.side >= 1, window.row >= 0, window.column >= 0,
+                  window.row + window.side <= rows, window.column + window.side <= columns else { return nil }
+        }
+        self.init(unchecked: columns, rows: rows, cells: cells, isCropped: isCropped, compactWindow: compactWindow)
     }
 
-    private init(unchecked columns: Int, rows: Int, cells: [FaceCell], isCropped: Bool) {
+    private init(unchecked columns: Int, rows: Int, cells: [FaceCell], isCropped: Bool, compactWindow: FaceWindow?) {
         self.columns = columns
         self.rows = rows
         self.cells = cells
         self.isCropped = isCropped
+        self.compactWindow = compactWindow
     }
 
     /// One blank cell: the fallback when an authored opening fails to build.
-    static let empty = BoardFace(unchecked: 1, rows: 1, cells: [.blank], isCropped: false)
+    static let empty = BoardFace(unchecked: 1, rows: 1, cells: [.blank], isCropped: false, compactWindow: nil)
 
     /// A copy with each change applied in order. A change whose index is out
-    /// of range is ignored.
+    /// of range is ignored. The compact window is kept.
     func replacing(_ changes: [FaceChange]) -> BoardFace {
         var next = cells
         for change in changes where next.indices.contains(change.index) {
             next[change.index] = change.cell
         }
-        return BoardFace(unchecked: columns, rows: rows, cells: next, isCropped: isCropped)
+        return BoardFace(unchecked: columns, rows: rows, cells: next, isCropped: isCropped, compactWindow: compactWindow)
+    }
+
+    /// The compact window's cells as a face of their own (cropped, with no
+    /// window), or nil when the face has no compact window.
+    var compactFace: BoardFace? {
+        guard let window = compactWindow else { return nil }
+        var windowCells: [FaceCell] = []
+        windowCells.reserveCapacity(window.side * window.side)
+        for row in window.row..<(window.row + window.side) {
+            for column in window.column..<(window.column + window.side) {
+                windowCells.append(cells[row * columns + column])
+            }
+        }
+        return BoardFace(unchecked: window.side, rows: window.side, cells: windowCells, isCropped: true, compactWindow: nil)
+    }
+
+    /// What a tile `tileSide` points wide draws: the compact window when the
+    /// tile is no larger than `FaceMetrics.compactTileSide` and the face has
+    /// one, else the whole face.
+    func drawn(onTile tileSide: CGFloat) -> BoardFace {
+        guard tileSide <= FaceMetrics.compactTileSide, let compact = compactFace else { return self }
+        return compact
     }
 }
 
@@ -142,6 +178,17 @@ nonisolated enum FaceMetrics {
     /// and 13.6 pt digits and keep them.
     static let minimumGlyphPointSize: CGFloat = 8
 
+    /// Tiles this wide or narrower (the 78 pt drawer grid and the 44 pt
+    /// strip) draw a face's compact window when it has one (Gabe,
+    /// 2026-12-01): Minesweeper's 4 by 4 and Merge's 3 by 3, so counts and
+    /// two-digit values clear the floor. Larger tiles draw the whole face.
+    static let compactTileSide: CGFloat = 78
+
+    /// A playing card's suit drawn alone, as a fraction of the cell side,
+    /// when the card's rank and suit together would fall under the floor
+    /// (Gabe, 2026-12-01): one large red or black suit per card.
+    static let loneSuitFactor: CGFloat = 0.76
+
     /// Gap between cells as a fraction of the cell side.
     static let gapFraction: CGFloat = 0.08
 
@@ -175,6 +222,19 @@ nonisolated enum FaceMetrics {
         )
     }
 
+    /// What a cell of `cellSide` draws: its whole glyph when that clears the
+    /// floor; for a face-up card whose rank and suit do not, the suit alone
+    /// (the glyph's last character) at `loneSuitFactor`; otherwise nothing.
+    static func drawnGlyph(for cell: FaceCell, cellSide: CGFloat) -> FaceGlyph? {
+        if let size = glyphPointSize(cellSide: cellSide, glyphLength: cell.glyph.count) {
+            return FaceGlyph(text: cell.glyph, pointSize: size)
+        }
+        guard cell.tone == .cardRed || cell.tone == .cardBlack,
+              cell.glyph.count > 1, let suit = cell.glyph.last else { return nil }
+        let size = cellSide * loneSuitFactor
+        return size < minimumGlyphPointSize ? nil : FaceGlyph(text: String(suit), pointSize: size)
+    }
+
     /// Point size for a glyph of `glyphLength` characters in a cell of
     /// `cellSide`, or nil when it would be under `minimumGlyphPointSize`
     /// (or there is no glyph).
@@ -190,4 +250,10 @@ nonisolated enum FaceMetrics {
         let size = cellSide * factor
         return size < minimumGlyphPointSize ? nil : size
     }
+}
+
+/// The text a cell draws and its point size.
+nonisolated struct FaceGlyph: Equatable, Sendable {
+    let text: String
+    let pointSize: CGFloat
 }

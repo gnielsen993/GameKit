@@ -23,14 +23,14 @@ struct SolitaireFaceTests {
         #expect(face.isCropped)
     }
 
-    @Test("row 0 is each foundation's top as a card of its suit, or open when empty")
+    @Test("row 0 is each foundation's top as a card of its suit, or the empty slot when empty")
     func rowZeroIsTheFoundations() throws {
         let save = SaveFixtures.solitaireValid()
         let face = try #require(SolitaireFace.face(from: save))
         #expect(face.cells[0] == FaceCell(glyph: "2\u{2660}\u{FE0E}", tone: .cardBlack))
         #expect(face.cells[1] == FaceCell(glyph: "A\u{2665}\u{FE0E}", tone: .cardRed))
-        #expect(face.cells[2] == FaceCell(glyph: "", tone: .open))
-        #expect(face.cells[3] == FaceCell(glyph: "", tone: .open))
+        #expect(face.cells[2] == CardFaceCell.emptyFoundation)
+        #expect(face.cells[3] == CardFaceCell.emptyFoundation)
     }
 
     @Test("row 1 is the top of the four leftmost non-empty columns; with three the fourth is blank")
@@ -125,7 +125,7 @@ struct SolitaireFaceTests {
                 let card = try #require(Self.card(from: after.cells[index]), "step \(played)")
                 #expect(card.suit.foundationIndex == index, "step \(played)")
                 var previousTop: CardRank?
-                if before.cells[index].tone != .open {
+                if before.cells[index].tone != CardFaceCell.emptyFoundation.tone {
                     previousTop = try #require(Self.card(from: before.cells[index])).rank
                 }
                 #expect(SolitaireRules.canPlaceOnFoundation(card, topRank: previousTop), "step \(played)")

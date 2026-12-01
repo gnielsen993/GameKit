@@ -35,10 +35,10 @@ struct FacePalette {
 
     /// Color: white cells and digits on the game's color (sketch 012). Gabe
     /// picked it on 2026-12-01 in Phase 19.2, plan 08, from simulator
-    /// drawers on Classic, Dracula and Voltage, over Paper and Ink; his
-    /// three 78 pt fixes are in the card, Merge and Minesweeper mappers, not
-    /// here. Recorded in DESIGN.md §3.9. This is the only face palette;
-    /// every build reads it.
+    /// drawers on Classic, Dracula and Voltage, over Paper and Ink. His
+    /// 78 pt changes live in the small-size rule (`FaceMetrics`) and the
+    /// mappers; here they are only the black suit ink on a card. Recorded in
+    /// DESIGN.md §3.9. This is the only face palette; every build reads it.
     static let current = FacePalette(filledPiece: true) { cell, ink in
         let on = ink.onTint
         switch cell.tone {
@@ -59,7 +59,7 @@ struct FacePalette {
         case .cardRed:
             return FaceCellStyle(fill: on, stroke: nil, glyph: ink.theme.colors.danger)
         case .cardBlack:
-            return FaceCellStyle(fill: on, stroke: nil, glyph: ink.tint)
+            return FaceCellStyle(fill: on, stroke: nil, glyph: GameKind.faceCardBlack)
         case .cardBack:
             return FaceCellStyle(fill: on.opacity(0.50), stroke: nil, glyph: on)
         }

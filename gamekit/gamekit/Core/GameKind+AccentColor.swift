@@ -41,4 +41,10 @@ extension GameKind {
             return Color.white
         }
     }
+
+    /// The black suits' ink on a mini-board face's card. The card is
+    /// `inkOnAccent` (white) in every theme, so the ink on it is
+    /// theme-independent too; red suits use the theme's danger color. Gabe
+    /// asked for one large suit per card "in red or black" (2026-12-01).
+    static let faceCardBlack = Color(red: 0.129, green: 0.129, blue: 0.129) // #212121
 }

@@ -6,6 +6,9 @@
 //  4x4 board (D-01): every tile with its true value. A game with no save
 //  shows an authored opening of five low tiles and three swipes, each the
 //  board the game would leave plus one new tile, building to a 16 (D-03).
+//  A small tile (`FaceMetrics.compactTileSide`) draws a 3x3 window of
+//  either, so two-digit values clear the glyph floor; three- and four-digit
+//  values (128 and up) are still dropped there (Gabe, 2026-12-01).
 //
 //  A malformed save (other than sixteen cells, or a value that is not a
 //  power of two of at least 2) yields no face and never traps (D-07).
@@ -16,6 +19,9 @@ import Foundation
 
 enum MergeFace {
 
+    /// The small tile's window.
+    static let compactSide = 3
+
     /// The whole saved board, or nil when it does not hold exactly sixteen
     /// cells or a tile's value is not a power of two of at least 2.
     static func face(from save: MergeSaveState) -> BoardFace? {
@@ -25,8 +31,46 @@ enum MergeFace {
             guard let value = tile?.value else { continue }
             guard value >= 2, value & (value - 1) == 0 else { return nil }
         }
-        let faceCells = cells.map { faceCell(value: $0?.value ?? 0) }
-        return BoardFace(columns: 4, rows: 4, cells: faceCells, isCropped: false)
+        let values = cells.map { $0?.value ?? 0 }
+        return board(values)
+    }
+
+    /// The face of a 4x4 board of values (0 for empty), with its 3x3
+    /// compact window.
+    private static func board(_ values: [Int]) -> BoardFace? {
+        let origin = compactOrigin(values: values)
+        return BoardFace(
+            columns: 4, rows: 4, cells: values.map(faceCell(value:)), isCropped: false,
+            compactWindow: FaceWindow(row: origin.row, column: origin.col, side: compactSide)
+        )
+    }
+
+    /// The origin of the 3x3 window a small tile draws: the window with the
+    /// most tiles, a tie to the one whose tiles add up to more, a further
+    /// tie to the first in row-major order. The origin stays in `0...1` both
+    /// ways, so the window never leaves the board. Anything but sixteen
+    /// values gives (0, 0).
+    static func compactOrigin(values: [Int]) -> (row: Int, col: Int) {
+        guard values.count == 16 else { return (0, 0) }
+        var best = (row: 0, col: 0)
+        var bestScore = (tiles: -1, total: -1)
+        for top in 0...(4 - compactSide) {
+            for left in 0...(4 - compactSide) {
+                var score = (tiles: 0, total: 0)
+                for row in top..<(top + compactSide) {
+                    for col in left..<(left + compactSide) where values[row * 4 + col] > 0 {
+                        score.tiles += 1
+                        score.total += values[row * 4 + col]
+                    }
+                }
+                if score.tiles > bestScore.tiles
+                    || (score.tiles == bestScore.tiles && score.total > bestScore.total) {
+                    best = (top, left)
+                    bestScore = score
+                }
+            }
+        }
+        return best
     }
 
     /// An empty cell is an open slot; 2 and 4 are soft, 8 and up strong.
@@ -67,14 +111,12 @@ enum MergeFace {
     ]
 
     /// `boards` as a script: the first board is the opening, and each step
-    /// changes exactly the cells that differ from the board before it.
+    /// changes exactly the cells that differ from the board before it. The
+    /// compact window is the opening's, by the same rule as a save: rows 2
+    /// to 4, columns 1 to 3, where the 16 is made.
     static let script: FaceScript = {
         let frames = boards
-        var openingCells: [FaceCell] = []
-        for value in frames[0] {
-            openingCells.append(faceCell(value: value))
-        }
-        let opening = BoardFace(columns: 4, rows: 4, cells: openingCells) ?? .empty
+        let opening = board(frames[0]) ?? .empty
         var steps: [[FaceChange]] = []
         for frame in 1..<frames.count {
             var changes: [FaceChange] = []

@@ -19,8 +19,15 @@ import Foundation
 
 /// Card cells for the two card games' faces. A face-up card is the rank's
 /// display string followed by its suit glyph, red or black by suit; a
-/// face-down card is a back with no glyph.
+/// face-down card is a back with no glyph. Where rank and suit are too small
+/// to draw (the drawer's 78 and 96 pt tiles) the shared view draws the suit
+/// alone (`FaceMetrics.drawnGlyph`).
 enum CardFaceCell {
+
+    /// An empty foundation: a faint slot (`muted`), so the foundation row
+    /// stays visible on a filled piece, where `open` draws nothing (Gabe,
+    /// 2026-12-01).
+    static let emptyFoundation = FaceCell(glyph: "", tone: .muted)
 
     /// The suit as type, not emoji: the Unicode suit character followed by
     /// the text-presentation selector U+FE0E.
@@ -45,10 +52,10 @@ enum CardFaceCell {
         return faceUp(card.rank, card.suit)
     }
 
-    /// A foundation: its top rank as a card of its suit, or an open slot
-    /// with no glyph when it is empty.
+    /// A foundation: its top rank as a card of its suit, or the empty slot
+    /// when it is empty.
     static func foundationCell(top: CardRank?, suit: CardSuit) -> FaceCell {
-        guard let top else { return FaceCell(glyph: "", tone: .open) }
+        guard let top else { return emptyFoundation }
         return faceUp(top, suit)
     }
 
@@ -87,7 +94,7 @@ enum SolitaireFace {
     /// and each column shows the card that was under it.
     static let script: FaceScript = {
         typealias Card = CardFaceCell
-        let open = FaceCell(glyph: "", tone: .open)
+        let open = Card.emptyFoundation
         let cells = [Card.faceUp(.ace, .spades), open, open, open,
                      Card.faceUp(.two, .spades), Card.faceUp(.ace, .hearts),
                      Card.faceUp(.five, .clubs), Card.faceUp(.two, .hearts)]

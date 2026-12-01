@@ -180,7 +180,17 @@ final class MiniBoardFaceMatrixTests: XCTestCase {
     /// Profile, Settings, Face gallery: every opening and at least nine
     /// fixture saves have a row. Pages are kept as the test scrolls.
     func testGalleryShowsEveryGame() {
-        let app = launch(Self.presets[0].1)
+        walkGallery(Self.presets[0].1, prefix: "")
+    }
+
+    /// The same walk on Dracula dark, for the 78 pt faces on a dark preset
+    /// (plan 09: suits, Merge values, Minesweeper counts, foundations).
+    func testGalleryOnDracula() {
+        walkGallery(Self.presets[1].1, prefix: "dracula-")
+    }
+
+    private func walkGallery(_ presetArgs: [String], prefix: String) {
+        let app = launch(presetArgs)
         XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10))
         openSettings(app)
         let link = app.buttons["Face gallery"]
@@ -188,9 +198,9 @@ final class MiniBoardFaceMatrixTests: XCTestCase {
         XCTAssertTrue(link.isHittable, "the Face gallery link is reachable in Settings")
         link.tap()
         XCTAssertTrue(app.navigationBars["Face gallery"].waitForExistence(timeout: 5))
-        keep(app, "matrix-gallery-1")
+        keep(app, "\(prefix)matrix-gallery-1")
         if app.descendants(matching: .any)["faceGallery.saves.empty"].exists {
-            keep(app, "matrix-gallery-empty-saves")
+            keep(app, "\(prefix)matrix-gallery-empty-saves")
         }
 
         var fixtures = Set<String>()
@@ -211,14 +221,14 @@ final class MiniBoardFaceMatrixTests: XCTestCase {
             }
             // The page where each section's first row is on screen.
             if !keptFixtures && onScreen.contains(where: { $0.hasPrefix("faceGallery.fixtures.") }) {
-                keep(app, "matrix-gallery-2")
+                keep(app, "\(prefix)matrix-gallery-2")
                 keptFixtures = true
             }
             if !keptOpenings && onScreen.contains(where: { $0.hasPrefix("faceGallery.openings.") }) {
-                keep(app, "matrix-gallery-3")
+                keep(app, "\(prefix)matrix-gallery-3")
                 keptOpenings = true
             }
-            keep(app, String(format: "gallery-page-%02d", page))
+            keep(app, prefix + String(format: "gallery-page-%02d", page))
             app.swipeUp()
             page += 1
         }

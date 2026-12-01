@@ -22,10 +22,10 @@ struct FreeCellFaceTests {
         let face = try #require(FreeCellFace.face(from: save))
         #expect(face.columns == 4 && face.rows == 2)
         #expect(face.isCropped)
-        #expect(face.cells[0] == FaceCell(glyph: "", tone: .open))
+        #expect(face.cells[0] == CardFaceCell.emptyFoundation)
         #expect(face.cells[1] == CardFaceCell.faceUp(.ace, .hearts))
-        #expect(face.cells[2] == FaceCell(glyph: "", tone: .open))
-        #expect(face.cells[3] == FaceCell(glyph: "", tone: .open))
+        #expect(face.cells[2] == CardFaceCell.emptyFoundation)
+        #expect(face.cells[3] == CardFaceCell.emptyFoundation)
         for column in 0..<4 {
             let top = try #require(save.board.columns[column].last)
             #expect(face.cells[4 + column] == CardFaceCell.cell(for: top))
@@ -97,7 +97,7 @@ struct FreeCellFaceTests {
             let before = script.frame(after: played - 1)
             let after = script.frame(after: played)
             let foundations: [CardRank?] = try (0..<4).map { index in
-                guard before.cells[index].tone != .open else { return nil }
+                guard before.cells[index].tone != CardFaceCell.emptyFoundation.tone else { return nil }
                 return try #require(SolitaireFaceTests.card(from: before.cells[index])).rank
             }
             let arrived = (0..<4).filter { before.cells[$0] != after.cells[$0] }

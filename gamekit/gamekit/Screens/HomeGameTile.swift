@@ -72,7 +72,7 @@ struct HomeGameTile: View {
 
     private var face: some View {
         MiniBoardView(
-            face: tileFace.face,
+            face: tileFace.face.drawn(onTile: tileSize),
             theme: theme,
             tint: tint,
             onTint: descriptor.kind.inkOnAccent,

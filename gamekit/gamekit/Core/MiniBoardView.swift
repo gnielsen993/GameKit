@@ -50,15 +50,13 @@ private func drawFaceCell(_ ctx: inout GraphicsContext, cell: FaceCell, style: F
     if let stroke = style.stroke {
         ctx.stroke(path, with: .color(stroke), lineWidth: max(0.5, rect.width * 0.06))
     }
-    drawFaceGlyph(&ctx, glyph: cell.glyph, color: style.glyph, rect: rect)
+    drawFaceGlyph(&ctx, cell: cell, color: style.glyph, rect: rect)
 }
 
-private func drawFaceGlyph(_ ctx: inout GraphicsContext, glyph: String, color: Color, rect: CGRect) {
-    guard let pointSize = FaceMetrics.glyphPointSize(cellSide: rect.width, glyphLength: glyph.count) else {
-        return
-    }
-    let text = Text(glyph)
-        .font(.system(size: pointSize, weight: .bold, design: .rounded))
+private func drawFaceGlyph(_ ctx: inout GraphicsContext, cell: FaceCell, color: Color, rect: CGRect) {
+    guard let glyph = FaceMetrics.drawnGlyph(for: cell, cellSide: rect.width) else { return }
+    let text = Text(glyph.text)
+        .font(.system(size: glyph.pointSize, weight: .bold, design: .rounded))
         .foregroundStyle(color)
     ctx.draw(text, at: CGPoint(x: rect.midX, y: rect.midY))
 }

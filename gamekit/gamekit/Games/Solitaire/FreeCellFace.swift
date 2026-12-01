@@ -34,7 +34,7 @@ enum FreeCellFace {
     /// hearts go up, and each column shows the card that was under it.
     static let script: FaceScript = {
         typealias Card = CardFaceCell
-        let open = FaceCell(glyph: "", tone: .open)
+        let open = Card.emptyFoundation
         let cells = [open, Card.faceUp(.ace, .hearts), open, Card.faceUp(.ace, .clubs),
                      Card.faceUp(.ace, .diamonds), Card.faceUp(.two, .clubs),
                      Card.faceUp(.two, .hearts), Card.faceUp(.six, .spades)]
