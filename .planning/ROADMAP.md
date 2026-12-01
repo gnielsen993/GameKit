@@ -697,7 +697,7 @@ Plans:
   5. A save-slot catalog lists all 32 slots newest first using each game's own resumable rule, skips undecodable saves, and never deletes or rewrites one.
   6. The drawer grid's game tiles are pieces with mini-board faces, legible on Classic and a Loud or Moody preset, on the smallest supported iPhone and at accessibility text sizes. Every game still opens from its tile.
   7. Gabe picks the look of the faces on device from real SwiftUI candidates; the pick is recorded in `DESIGN.md` and the debug switch is removed.
-**Plans:** 8/9 plans executed
+**Plans:** 9/9 plans executed
 
 Plans:
 **Wave 1**
@@ -725,7 +725,7 @@ Plans:
 - [x] 19.2-08-PLAN.md — Gabe picks the look on his iPhone (human checkpoint)
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 19.2-09-PLAN.md — Lock the pick, delete the switch, record the face in DESIGN.md
+- [x] 19.2-09-PLAN.md — Lock the pick, delete the switch, record the face in DESIGN.md
 
 ### Phase 20: Personal Home
 **Goal**: Returning players reach an unfinished game or a pinned mode in one tap, and every game stays one tap away in Library.
