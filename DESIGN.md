@@ -495,7 +495,7 @@ What each face shows:
 |------|-----------|--------------------|-------------------|
 | Sudoku | One 3x3 box | The box holding the most player entries; a tie to the lowest box number | Same |
 | Minesweeper | A 5x5 window | The most frontier cells (hidden or flagged next to a revealed cell), then the most revealed | The best 4x4 inside that 5x5, same rule |
-| Merge | The whole 4x4 board | n/a | The 3x3 with the most tiles, then the larger total |
+| Merge | The whole 4x4 board | n/a | The 3x3 with the most tiles, then the larger total; also at 96 pt |
 | Nonogram | The whole 5x5, or a 5x5 window of a larger board | The most filled plus marked cells, then the most filled | Same |
 | Klondike | The four foundations over the top card of the four leftmost non-empty columns (4 by 2) | Fixed | Same, one suit per card |
 | FreeCell | As Klondike; free cells are not drawn | Fixed | Same, one suit per card |
@@ -509,7 +509,8 @@ The shared window rule: score every window that fits on the board, take the
 highest, break a tie by the second measure and then by the first window in
 row-major order. The origin is clamped so the window never leaves the board.
 An opening carries its own small window, chosen by the same rule (Minesweeper
-columns 2 to 5 of rows 1 to 4; Merge rows 2 to 4, columns 1 to 3).
+columns 2 to 5 of rows 1 to 4; Merge rows 2 to 4, columns 1 to 3, at 78 and
+96 pt).
 
 What a saved face may never show: Sudoku's solution; a Minesweeper mine under
 a hidden cell; Nonogram's solved picture; the rank or suit of a face-down
@@ -526,7 +527,13 @@ the cell side by length (one character 0.56, two 0.44, three 0.34, four or
 more 0.27). Tiles of 78 pt and smaller (`FaceMetrics.compactTileSide`) draw a
 face's compact window when it has one, so Minesweeper counts and Merge values
 up to two digits clear the floor; Merge values of 128 and up are still
-dropped there. A face-up card whose rank and suit together fall under the
+dropped there. A window can raise that limit for its own face
+(`FaceWindow.maxTileSide`). Merge raises it to 96 pt
+(`MergeFace.compactTileSide`), because the whole 4x4 on the 96 pt selected
+tile would draw 16, 32 and 64 at 7.97 pt and drop them as the tile grew; its
+window there draws two digits at 10.7 pt and three at 8.3 pt, and drops only
+four-digit values. Minesweeper's whole 5x5 keeps its counts at 96 pt, so it
+keeps the 78 pt limit. A face-up card whose rank and suit together fall under the
 floor draws its suit alone at 0.76 of the cell, red or black. At 78 pt Five
 Letter and Math Crossword drop their letters and numbers and read by shape
 and tone. The 44 pt strip shows tones only: every glyph falls under the

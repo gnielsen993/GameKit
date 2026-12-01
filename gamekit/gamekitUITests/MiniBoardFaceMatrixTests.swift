@@ -148,6 +148,18 @@ final class MiniBoardFaceMatrixTests: XCTestCase {
         }
     }
 
+    /// Review WR-02: Merge selected, its seeded save on the 96 pt tile. The
+    /// kept screenshot is for a human to confirm 16, 32 and 64 still read.
+    func testMergeSelectedTile() {
+        let app = launch(["--screenshots"] + Self.presets[0].1)
+        let merge = app.buttons["Merge"]
+        XCTAssertTrue(merge.waitForExistence(timeout: 10))
+        merge.tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertGreaterThanOrEqual(merge.frame.width, 95, "Merge sits on the 96 pt selected tile")
+        keep(app, "matrix-merge-96")
+    }
+
     func testLargestText() {
         let app = launch(["--screenshots"] + Self.presets[0].1 + xxxl)
         XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10))

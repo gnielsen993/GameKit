@@ -4,7 +4,8 @@
 //
 //  The small-size rule at the drawer's 78 pt tile (Phase 19.2, plan 09,
 //  Gabe 2026-12-01): a face's compact window on tiles of 78 pt and smaller
-//  (Minesweeper 4x4, Merge 3x3), one large suit per card when rank and suit
+//  (Minesweeper 4x4, Merge 3x3, and Merge's also at 96 pt after review
+//  WR-02), one large suit per card when rank and suit
 //  do not fit, and empty foundations drawn as a faint slot. Sizes are the
 //  ones the drawer uses: HomeGameTile insets the face by a tenth of the tile
 //  on each side.
@@ -56,6 +57,13 @@ struct FaceSmallSizeTests {
         #expect(face.drawn(onTile: 160) == face)
         let plain = try #require(BoardFace(columns: 4, rows: 4, cells: cells))
         #expect(plain.drawn(onTile: 78) == plain)
+        // A window that raises its own limit is drawn up to that size.
+        let raised = try #require(BoardFace(
+            columns: 4, rows: 4, cells: cells,
+            compactWindow: FaceWindow(row: 1, column: 0, side: 3, maxTileSide: 96)
+        ))
+        #expect(raised.drawn(onTile: 96).columns == 3)
+        #expect(raised.drawn(onTile: 97) == raised)
     }
 
     @Test("replacing keeps the compact window, so a script's frames all have it")
@@ -140,24 +148,44 @@ struct FaceSmallSizeTests {
         #expect(MergeFace.compactOrigin(values: [2, 4]) == (0, 0))
     }
 
-    @Test("Merge: at 78 pt two-digit values clear the floor and 128 and 2048 are dropped; 96 pt draws the whole board")
+    @Test("Merge: at 78 pt two-digit values clear the floor and 128 and 2048 are dropped; 160 pt draws the whole board")
     func mergeAt78() throws {
         let face = try #require(MergeFace.face(from: SaveFixtures.mergeValid()))
         #expect(face.compactWindow?.side == 3)
         #expect(face.drawn(onTile: 78).columns == 3)
-        #expect(face.drawn(onTile: 96).columns == 4)
+        #expect(face.drawn(onTile: 160).columns == 4)
         let sixtyFour = try #require(glyph("64", tone: .strong, in: face, onTile: 78))
         #expect(sixtyFour.pointSize >= FaceMetrics.minimumGlyphPointSize)
         #expect(glyph("128", tone: .strong, in: face, onTile: 78) == nil)
         #expect(glyph("2048", tone: .strong, in: face, onTile: 78) == nil)
     }
 
+    @Test("Merge: the 96 pt selected tile keeps the 3 by 3, so 16, 32 and 64 clear the floor at every drawer size that draws digits")
+    func mergeAt96() throws {
+        let face = try #require(MergeFace.face(from: SaveFixtures.mergeValid()))
+        #expect(face.drawn(onTile: 96).columns == 3)
+        for value in ["16", "32", "64"] {
+            for tile in [CGFloat(78), 96] {
+                let drawn = try #require(glyph(value, tone: .strong, in: face, onTile: tile), "\(value) at \(tile)")
+                #expect(drawn.pointSize >= FaceMetrics.minimumGlyphPointSize)
+            }
+        }
+        // Three digits fit the 96 pt window; four still do not.
+        #expect(glyph("128", tone: .strong, in: face, onTile: 96) != nil)
+        #expect(glyph("2048", tone: .strong, in: face, onTile: 96) == nil)
+        // The whole 4 by 4 at 96 pt is what dropped them.
+        let whole = try #require(BoardFace(columns: 4, rows: 4, cells: face.cells))
+        #expect(glyph("64", tone: .strong, in: whole, onTile: 96) == nil)
+    }
+
     @Test("Merge: the opening's 3 by 3 is where the 16 is made")
     func mergeOpeningAt78() {
         let script = MergeFace.script
-        #expect(script.opening.compactWindow == FaceWindow(row: 1, column: 0, side: 3))
-        let last = script.frame(after: script.steps.count).drawn(onTile: 78)
-        #expect(last.cells.contains(FaceCell(glyph: "16", tone: .strong)))
+        #expect(script.opening.compactWindow == FaceWindow(row: 1, column: 0, side: 3, maxTileSide: 96))
+        for tile in [CGFloat(78), 96] {
+            let last = script.frame(after: script.steps.count).drawn(onTile: tile)
+            #expect(last.cells.contains(FaceCell(glyph: "16", tone: .strong)))
+        }
     }
 
     // MARK: - Cards

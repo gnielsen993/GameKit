@@ -6,9 +6,10 @@
 //  4x4 board (D-01): every tile with its true value. A game with no save
 //  shows an authored opening of five low tiles and three swipes, each the
 //  board the game would leave plus one new tile, building to a 16 (D-03).
-//  A small tile (`FaceMetrics.compactTileSide`) draws a 3x3 window of
-//  either, so two-digit values clear the glyph floor; three- and four-digit
-//  values (128 and up) are still dropped there (Gabe, 2026-12-01).
+//  Every drawer tile up to the 96 pt selected one (`compactTileSide`) draws
+//  a 3x3 window of either, so two-digit values clear the glyph floor (Gabe,
+//  2026-12-01; 96 pt added after review WR-02). At 78 pt three- and
+//  four-digit values (128 and up) are still dropped; at 96 pt only four.
 //
 //  A malformed save (other than sixteen cells, or a value that is not a
 //  power of two from 2 to `maximumValue`) yields no face and never traps
@@ -22,6 +23,12 @@ enum MergeFace {
 
     /// The small tile's window.
     static let compactSide = 3
+
+    /// Merge draws its 3x3 window on the 96 pt selected tile too. The whole
+    /// 4x4 there has 18.1 pt cells, so 16, 32 and 64 would draw at 7.97 pt,
+    /// under the floor, and vanish as the tile grows from 78 to 96 pt. The
+    /// window draws them at 10.7 pt and three-digit values at 8.3 pt.
+    static let compactTileSide: CGFloat = 96
 
     /// The largest tile a 4x4 board can make, 2^17. A save holding anything
     /// larger is corrupt; rejecting it also bounds the window sums in
@@ -48,7 +55,9 @@ enum MergeFace {
         let origin = compactOrigin(values: values)
         return BoardFace(
             columns: 4, rows: 4, cells: values.map(faceCell(value:)), isCropped: false,
-            compactWindow: FaceWindow(row: origin.row, column: origin.col, side: compactSide)
+            compactWindow: FaceWindow(
+                row: origin.row, column: origin.col, side: compactSide, maxTileSide: compactTileSide
+            )
         )
     }
 

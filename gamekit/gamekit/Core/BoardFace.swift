@@ -65,6 +65,11 @@ nonisolated struct FaceWindow: Equatable, Sendable {
     let row: Int
     let column: Int
     let side: Int
+    /// The largest tile that draws this window instead of the whole face.
+    /// Most faces switch at `FaceMetrics.compactTileSide`; a face whose
+    /// whole board would still drop glyphs on a larger tile raises it
+    /// (Merge, `MergeFace.compactTileSide`).
+    var maxTileSide: CGFloat = FaceMetrics.compactTileSide
 }
 
 nonisolated struct BoardFace: Equatable, Sendable {
@@ -74,7 +79,7 @@ nonisolated struct BoardFace: Equatable, Sendable {
     let cells: [FaceCell]
     /// True when the face is a window onto a larger board (D-01).
     let isCropped: Bool
-    /// The window a tile of `FaceMetrics.compactTileSide` or smaller draws
+    /// The window a tile of the window's `maxTileSide` or smaller draws
     /// instead of the whole face, so its glyphs clear the floor; nil when
     /// the face is drawn whole at every size.
     let compactWindow: FaceWindow?
@@ -127,10 +132,11 @@ nonisolated struct BoardFace: Equatable, Sendable {
     }
 
     /// What a tile `tileSide` points wide draws: the compact window when the
-    /// tile is no larger than `FaceMetrics.compactTileSide` and the face has
-    /// one, else the whole face.
+    /// face has one and the tile is no larger than the window's
+    /// `maxTileSide`, else the whole face.
     func drawn(onTile tileSide: CGFloat) -> BoardFace {
-        guard tileSide <= FaceMetrics.compactTileSide, let compact = compactFace else { return self }
+        guard let window = compactWindow, tileSide <= window.maxTileSide,
+              let compact = compactFace else { return self }
         return compact
     }
 }
@@ -181,7 +187,8 @@ nonisolated enum FaceMetrics {
     /// Tiles this wide or narrower (the 78 pt drawer grid and the 44 pt
     /// strip) draw a face's compact window when it has one (Gabe,
     /// 2026-12-01): Minesweeper's 4 by 4 and Merge's 3 by 3, so counts and
-    /// two-digit values clear the floor. Larger tiles draw the whole face.
+    /// two-digit values clear the floor. Larger tiles draw the whole face,
+    /// unless the window raises its own `maxTileSide` (Merge: 96).
     static let compactTileSide: CGFloat = 78
 
     /// A playing card's suit drawn alone, as a fraction of the cell side,
