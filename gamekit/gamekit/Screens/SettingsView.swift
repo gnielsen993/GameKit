@@ -80,6 +80,9 @@ struct SettingsView: View {
                     SettingsSyncSection(theme: theme)
                     dataSection
                     SettingsAboutSection(theme: theme)
+                    #if DEBUG
+                    SettingsFaceLookSection(theme: theme)
+                    #endif
                 }
                 .padding(theme.spacing.l)
             }
