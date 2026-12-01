@@ -81,7 +81,6 @@ struct SettingsView: View {
                     dataSection
                     SettingsAboutSection(theme: theme)
                     #if DEBUG
-                    SettingsFaceLookSection(theme: theme)
                     SettingsFaceGallerySection(theme: theme)
                     #endif
                 }

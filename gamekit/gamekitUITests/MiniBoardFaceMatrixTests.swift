@@ -1,16 +1,15 @@
 import XCTest
 
-/// Phase 19.2 plan 07: every face look in front of every condition the
-/// roadmap names. Three looks on Classic light, Dracula dark and Voltage
+/// Phase 19.2 plan 07: the face look Gabe picked (Color) in front of every
+/// condition the roadmap names. Classic light, Dracula dark and Voltage
 /// light; the open strip; the largest text size; animations off and the
 /// system Reduce Motion switch; and the DEBUG face gallery. Screenshots are
-/// kept (`matrix-*`) for human review. Debug builds only: the look switch,
-/// the gallery and the playing probe do not exist in Release.
+/// kept (`matrix-*`) for human review. Debug builds only: the gallery and
+/// the playing probe do not exist in Release.
 @MainActor
 final class MiniBoardFaceMatrixTests: XCTestCase {
 
     static let gameTitles = MiniBoardFaceTests.gameTitles
-    static let looks = ["color", "paper", "ink"]
     static let presets: [(String, [String])] = [
         ("classic", ["-designkit.theme.preset", "classicMuted", "-designkit.theme.mode", "light"]),
         ("dracula", ["-designkit.theme.preset", "dracula", "-designkit.theme.mode", "dark"]),
@@ -108,18 +107,16 @@ final class MiniBoardFaceMatrixTests: XCTestCase {
 
     // MARK: - Drawer
 
-    /// Nine launches: three looks on three presets, with the seeded saves.
+    /// Three launches: the locked look on three presets, with the seeded
+    /// saves.
     func testLooksOnPresets() {
         for (preset, presetArgs) in Self.presets {
-            for look in Self.looks {
-                let note = "\(look) \(preset)"
-                let app = launch(["--screenshots"] + presetArgs + ["-gamekit.debug.faceLook", look])
-                XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10), note)
-                assertInProgress(app, note)
-                keep(app, "matrix-\(look)-\(preset)")
-                assertEveryTileOnScreen(app, note)
-                app.terminate()
-            }
+            let app = launch(["--screenshots"] + presetArgs)
+            XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10), preset)
+            assertInProgress(app, preset)
+            keep(app, "matrix-\(preset)")
+            assertEveryTileOnScreen(app, preset)
+            app.terminate()
         }
     }
 
@@ -179,18 +176,6 @@ final class MiniBoardFaceMatrixTests: XCTestCase {
     }
 
     // MARK: - Settings and the gallery
-
-    /// Plan 09 deletes this test with the switch.
-    func testDebugSettingsOffersThreeLooks() {
-        let app = launch([])
-        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10))
-        openSettings(app)
-        let ink = app.buttons["Ink"]
-        scroll(app, to: ink)
-        for title in ["Color", "Paper", "Ink"] {
-            XCTAssertTrue(app.buttons[title].exists, "the \(title) look is offered")
-        }
-    }
 
     /// Profile, Settings, Face gallery: every opening and at least nine
     /// fixture saves have a row. Pages are kept as the test scrolls.

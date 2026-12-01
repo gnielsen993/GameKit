@@ -7,7 +7,8 @@
 //  is where saved faces are judged: the player's own saves read from their
 //  real slots, a fixture save for each of the nine saving games (worst cases
 //  included), and all eleven openings. Every face is drawn at 44, 78, 96
-//  and 160 pt in each look, with the mapper's crop stated in words.
+//  and 160 pt in the one face palette, with the mapper's crop stated in
+//  words. Kept, DEBUG-only, for Phase 20's review of Home.
 //
 //  Safety (D-09): the player's slots are read only, through the catalog,
 //  which cannot write. The fixtures are written to their own suite and read

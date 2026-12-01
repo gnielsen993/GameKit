@@ -5,7 +5,7 @@
 //
 //  DEBUG-only link from Settings to the face gallery (Phase 19.2, plan 07).
 //  Compiled out of Release, so Settings stays its four shipping sections.
-//  Removed with the look switch once the device review is done.
+//  Kept for Phase 20's review of Home.
 //
 
 import SwiftUI

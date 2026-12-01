@@ -26,16 +26,14 @@ final class GridFaces {
     /// True while the loop is ticking; false once it stops.
     private(set) var isPlaying = false
 
-    /// The look every tile's face and piece are drawn in. Release draws the
-    /// one fixed look; a Debug build rereads the DEBUG look switch on every
-    /// rescan and whenever the grid is visible again (`refreshLook()`).
-    private(set) var palette: FacePalette = .current
+    /// The look every tile's face and piece are drawn in: the one locked
+    /// palette, in every build (DESIGN.md §3.9).
+    var palette: FacePalette { .current }
 
     /// Reread every game's newest saved face, and drop any game that now has
     /// a save from the playback rotation in the same call. The catalog only
     /// reads.
     func rescan(catalog: SaveSlotCatalog = SaveSlotCatalog()) {
-        refreshLook()
         let next = catalog.newestFaceByGame().mapValues(\.face)
         if next != saved { saved = next }
         let entries = FacePlayback<GameKind>.entries(
@@ -44,13 +42,6 @@ final class GridFaces {
             stepCounts: Self.stepCounts
         )
         if entries != playback.entries { playback.setEntries(entries) }
-    }
-
-    /// Colors only: playback and the motion gate never read the look (D-11).
-    func refreshLook() {
-        #if DEBUG
-        palette = FacePalette.resolved(lookRaw: UserDefaults.standard.string(forKey: FaceLook.defaultsKey))
-        #endif
     }
 
     /// One move on the face whose turn it is.
@@ -106,9 +97,6 @@ private struct GridFacesRefresh: ViewModifier {
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { faces.rescan() }
-            }
-            .onChange(of: isVisible) { _, visible in
-                if visible { faces.refreshLook() }
             }
             .facePlaybackLoop(
                 isVisible: isVisible,

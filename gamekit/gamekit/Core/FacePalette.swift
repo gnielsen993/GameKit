@@ -4,9 +4,7 @@
 //
 //  The single place a mini-board face's colors are decided (Phase 19.2).
 //  A mapper says what a cell means (`FaceTone`); the palette says how that
-//  looks on a given game's piece. The mapping is a stored closure so the
-//  look candidates reviewed on device can live in another file without
-//  editing this one.
+//  looks on a given game's piece. There is one palette, `current`.
 //
 
 import SwiftUI
@@ -35,8 +33,12 @@ struct FacePalette {
         styling(cell, ink)
     }
 
-    /// The look approved in sketch 012: white cells and digits on the
-    /// game's color. Starting values, tuned on device later in the phase.
+    /// Color: white cells and digits on the game's color (sketch 012). Gabe
+    /// picked it on 2026-12-01 in Phase 19.2, plan 08, from simulator
+    /// drawers on Classic, Dracula and Voltage, over Paper and Ink; his
+    /// three 78 pt fixes are in the card, Merge and Minesweeper mappers, not
+    /// here. Recorded in DESIGN.md §3.9. This is the only face palette;
+    /// every build reads it.
     static let current = FacePalette(filledPiece: true) { cell, ink in
         let on = ink.onTint
         switch cell.tone {
