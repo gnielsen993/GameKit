@@ -55,15 +55,15 @@ extension FacePalette {
         case .none:
             return FaceCellStyle(fill: nil, stroke: nil, glyph: colors.textPrimary)
         case .plain:
-            return FaceCellStyle(fill: tint.opacity(0.14), stroke: nil, glyph: colors.textPrimary)
+            return FaceCellStyle(fill: tint.opacity(0.14), stroke: colors.border, glyph: colors.textPrimary)
         case .given:
             // A step above plain, so a given still reads as fixed when its
             // glyph is too small to draw (Math Crossword at 78 pt).
-            return FaceCellStyle(fill: tint.opacity(0.24), stroke: nil, glyph: colors.textPrimary)
+            return FaceCellStyle(fill: tint.opacity(0.24), stroke: colors.border, glyph: colors.textPrimary)
         case .crossed:
-            return FaceCellStyle(fill: tint.opacity(0.14), stroke: nil, glyph: colors.textSecondary)
+            return FaceCellStyle(fill: tint.opacity(0.14), stroke: colors.border, glyph: colors.textSecondary)
         case .entered:
-            return FaceCellStyle(fill: tint.opacity(0.14), stroke: nil, glyph: tint)
+            return FaceCellStyle(fill: tint.opacity(0.14), stroke: colors.border, glyph: tint)
         case .raised:
             return FaceCellStyle(fill: tint.opacity(0.30), stroke: nil, glyph: colors.textPrimary)
         case .flagged:
@@ -96,13 +96,13 @@ extension FacePalette {
         case .none:
             return FaceCellStyle(fill: nil, stroke: nil, glyph: text)
         case .plain:
-            return FaceCellStyle(fill: text.opacity(0.09), stroke: nil, glyph: text)
+            return FaceCellStyle(fill: text.opacity(0.09), stroke: colors.border, glyph: text)
         case .given:
-            return FaceCellStyle(fill: text.opacity(0.16), stroke: nil, glyph: text)
+            return FaceCellStyle(fill: text.opacity(0.16), stroke: colors.border, glyph: text)
         case .crossed:
-            return FaceCellStyle(fill: text.opacity(0.09), stroke: nil, glyph: colors.textTertiary)
+            return FaceCellStyle(fill: text.opacity(0.09), stroke: colors.border, glyph: colors.textTertiary)
         case .entered:
-            return FaceCellStyle(fill: text.opacity(0.09), stroke: nil, glyph: colors.accentPrimary)
+            return FaceCellStyle(fill: text.opacity(0.09), stroke: colors.border, glyph: colors.accentPrimary)
         case .raised:
             return FaceCellStyle(fill: text.opacity(0.22), stroke: nil, glyph: text)
         case .flagged:
