@@ -22,20 +22,54 @@ import MathCrosswordCore
 
 enum MathCrosswordFace {
 
-    private static let side = 5
+    /// The window's largest side.
+    static let side = 5
+
+    /// A puzzle as the face sees it: every equation cell as the game draws
+    /// it, the puzzle's size, and the origin of the window the face shows.
+    /// The face and the DEBUG crop caption both read this, so the caption
+    /// always describes the crop the mapper chose.
+    struct Layout {
+        let cells: [GridPos: FaceCell]
+        let rowCount: Int
+        let colCount: Int
+        let origin: (row: Int, col: Int)
+
+        /// The window's rows and columns: at most `side`, fewer when the
+        /// puzzle is smaller.
+        var windowRows: Int { min(side, rowCount) }
+        var windowColumns: Int { min(side, colCount) }
+        var isCropped: Bool { rowCount > side || colCount > side }
+    }
 
     /// The saved puzzle's window with the player's placements, or nil when
-    /// the puzzle is malformed (see `face(puzzle:placements:)`).
+    /// the puzzle is malformed (see `layout(puzzle:placements:)`).
     static func face(from save: MathCrosswordSaveState) -> BoardFace? {
         face(puzzle: save.session.puzzle, placements: save.session.placements)
     }
 
-    /// A true window of `puzzle`, at most 5 by 5, or nil when the puzzle has
+    /// A true window of `puzzle`, at most 5 by 5, or nil when the puzzle is
+    /// malformed (see `layout(puzzle:placements:)`).
+    static func face(puzzle: TallyPuzzle, placements: [GridPos: Int]) -> BoardFace? {
+        guard let layout = layout(puzzle: puzzle, placements: placements) else { return nil }
+        let rows = layout.windowRows
+        let columns = layout.windowColumns
+        var faceCells: [FaceCell] = []
+        faceCells.reserveCapacity(rows * columns)
+        for row in layout.origin.row..<(layout.origin.row + rows) {
+            for col in layout.origin.col..<(layout.origin.col + columns) {
+                faceCells.append(layout.cells[GridPos(row: row, col: col)] ?? .blank)
+            }
+        }
+        return BoardFace(columns: columns, rows: rows, cells: faceCells, isCropped: layout.isCropped)
+    }
+
+    /// The layout of `puzzle` with `placements`, or nil when the puzzle has
     /// no equations, any equation cell has a row or column outside
     /// `0..<TallyPuzzle.maximumGridDimension`, or a given has no value.
     /// A decoded save has already passed the session's validation; these
     /// checks stand on their own so the mapper is total for any puzzle.
-    static func face(puzzle: TallyPuzzle, placements: [GridPos: Int]) -> BoardFace? {
+    static func layout(puzzle: TallyPuzzle, placements: [GridPos: Int]) -> Layout? {
         guard !puzzle.equations.isEmpty else { return nil }
         let bound = 0..<TallyPuzzle.maximumGridDimension
         for equation in puzzle.equations {
@@ -56,19 +90,7 @@ enum MathCrosswordFace {
         let colCount = (cells.keys.map(\.col).max() ?? 0) + 1
         let placed = Set(cells.filter { $0.value.tone == .entered }.keys)
         let origin = windowOrigin(rowCount: rowCount, colCount: colCount, placed: placed, equationCells: Set(cells.keys))
-        let rows = min(side, rowCount)
-        let columns = min(side, colCount)
-        var faceCells: [FaceCell] = []
-        faceCells.reserveCapacity(rows * columns)
-        for row in origin.row..<(origin.row + rows) {
-            for col in origin.col..<(origin.col + columns) {
-                faceCells.append(cells[GridPos(row: row, col: col)] ?? .blank)
-            }
-        }
-        return BoardFace(
-            columns: columns, rows: rows, cells: faceCells,
-            isCropped: rowCount > side || colCount > side
-        )
+        return Layout(cells: cells, rowCount: rowCount, colCount: colCount, origin: origin)
     }
 
     /// Every equation cell as the game draws it. An operator is muted with

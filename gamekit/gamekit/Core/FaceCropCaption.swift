@@ -69,23 +69,17 @@ enum FaceCropCaption {
         "\(height) by \(width) window at row \(origin.row + 1), column \(origin.col + 1) of \(rows) by \(cols)"
     }
 
-    private static func mathCrossword(_ session: MathCrosswordSession) -> String {
-        let puzzle = session.puzzle
-        var givenValues: [GridPos: Int] = [:]
-        for given in puzzle.givens {
-            givenValues[given] = puzzle.solution[given]
+    /// The mapper's own layout, so the caption names the crop the face
+    /// shows; nil when the mapper would give no face.
+    private static func mathCrossword(_ session: MathCrosswordSession) -> String? {
+        guard let layout = MathCrosswordFace.layout(puzzle: session.puzzle, placements: session.placements) else {
+            return nil
         }
-        let cells = MathCrosswordFace.cellMap(
-            equations: puzzle.equations, givenValues: givenValues, placements: session.placements
+        guard layout.isCropped else { return wholeBoard }
+        return window(
+            height: layout.windowRows, width: layout.windowColumns, origin: layout.origin,
+            rows: layout.rowCount, cols: layout.colCount
         )
-        let rowCount = (cells.keys.map(\.row).max() ?? 0) + 1
-        let colCount = (cells.keys.map(\.col).max() ?? 0) + 1
-        guard rowCount > 5 || colCount > 5 else { return wholeBoard }
-        let placed = Set(cells.filter { $0.value.tone == .entered }.keys)
-        let origin = MathCrosswordFace.windowOrigin(
-            rowCount: rowCount, colCount: colCount, placed: placed, equationCells: Set(cells.keys)
-        )
-        return window(height: min(5, rowCount), width: min(5, colCount), origin: origin, rows: rowCount, cols: colCount)
     }
 }
 

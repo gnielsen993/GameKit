@@ -72,6 +72,26 @@ struct MathCrosswordFaceTests {
         #expect(wideFace.columns == 5 && wideFace.rows == 5 && wideFace.isCropped)
     }
 
+    #if DEBUG
+    @Test("the gallery caption names the window the face shows, from the mapper's own layout")
+    func captionMatchesFace() throws {
+        let placements = [GridPos(row: 8, col: 9): 5]
+        let wide = SaveFixtures.mathCrosswordWide(placements: placements)
+        let puzzle = wide.session.puzzle
+        let face = try #require(MathCrosswordFace.face(from: wide))
+        let layout = try #require(MathCrosswordFace.layout(puzzle: puzzle, placements: wide.session.placements))
+        let shown = try #require(origin(of: face, in: puzzle, placements: wide.session.placements))
+        #expect(layout.origin == shown)
+        #expect(shown != (0, 0), "the placement pulls the window to the bottom equation")
+        let caption = FaceCropCaption.text(kind: .mathCrossword, data: try JSONEncoder().encode(wide))
+        #expect(caption == FaceCropCaption.window(
+            height: face.rows, width: face.columns, origin: shown, rows: layout.rowCount, cols: layout.colCount
+        ))
+        let block = SaveFixtures.mathCrosswordBlock(placements: [:])
+        #expect(FaceCropCaption.text(kind: .mathCrossword, data: try JSONEncoder().encode(block)) == FaceCropCaption.wholeBoard)
+    }
+    #endif
+
     @Test("givens show their value, placements are entered, unplaced blanks are plain and empty, operators and = are muted")
     func cellMapping() throws {
         let placements = [GridPos(row: 0, col: 2): 4]
