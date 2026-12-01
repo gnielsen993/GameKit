@@ -109,6 +109,35 @@ struct FaceGalleryFixturesTests {
         #expect(!first.isEmpty)
     }
 
+    @Test("the version is recorded only when every fixture built, so a failed one is retried on the next seed")
+    func versionOnlyWhenComplete() {
+        let defaults = SaveFixtures.isolatedDefaults()
+        let partial = [
+            FaceGalleryFixtures.Fixture(key: "built", data: Data([1])),
+            FaceGalleryFixtures.Fixture(key: "failed", data: nil),
+        ]
+        FaceGalleryFixtures.store(partial, into: defaults)
+        #expect(defaults.data(forKey: "built") == Data([1]))
+        #expect(defaults.object(forKey: "failed") == nil)
+        #expect(defaults.integer(forKey: FaceGalleryFixtures.versionKey) == 0)
+
+        // Not marked seeded, so the next seed writes every fixture again.
+        FaceGalleryFixtures.seed(into: defaults)
+        #expect(defaults.integer(forKey: FaceGalleryFixtures.versionKey) == FaceGalleryFixtures.version)
+        #expect(defaults.data(forKey: MathCrosswordSaveState.key(difficulty: .easy)) != nil)
+
+        let fresh = SaveFixtures.isolatedDefaults()
+        FaceGalleryFixtures.store([FaceGalleryFixtures.Fixture(key: "built", data: Data([1]))], into: fresh)
+        #expect(fresh.integer(forKey: FaceGalleryFixtures.versionKey) == FaceGalleryFixtures.version)
+    }
+
+    @Test("every fixture builds")
+    func everyFixtureBuilds() {
+        let fixtures = FaceGalleryFixtures.fixtures(now: Date(timeIntervalSinceReferenceDate: 800_000_000))
+        #expect(fixtures.count == 12)
+        #expect(fixtures.allSatisfy { $0.data != nil }, "\(fixtures.filter { $0.data == nil }.map(\.key))")
+    }
+
     @Test("seeding leaves the player's 32 real slots byte-identical")
     func realSlotsUntouched() {
         let standard = UserDefaults.standard

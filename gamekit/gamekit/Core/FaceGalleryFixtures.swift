@@ -43,42 +43,70 @@ enum FaceGalleryFixtures {
         return suite
     }
 
+    /// One fixture's slot key and its encoded bytes; nil bytes when the
+    /// fixture could not be built or encoded.
+    struct Fixture {
+        let key: String
+        let data: Data?
+    }
+
     /// Writes every fixture into `defaults` under the games' own keys, with
     /// `savedAt` a minute apart counting back from `now`, so the gallery's
     /// order is fixed. Does nothing when `defaults` already holds this
     /// version's fixtures.
     static func seed(into defaults: UserDefaults, now: Date = .now) {
         guard defaults.integer(forKey: versionKey) != version else { return }
+        store(fixtures(now: now), into: defaults)
+    }
+
+    /// Writes each fixture that built, and records `version` only when every
+    /// one did, so a fixture that failed is tried again on the next seed
+    /// instead of staying missing until `version` is bumped by hand.
+    static func store(_ fixtures: [Fixture], into defaults: UserDefaults) {
+        var complete = true
+        for fixture in fixtures {
+            if let data = fixture.data {
+                defaults.set(data, forKey: fixture.key)
+            } else {
+                complete = false
+            }
+        }
+        if complete { defaults.set(version, forKey: versionKey) }
+    }
+
+    /// Every fixture, `savedAt` a minute apart counting back from `now`.
+    static func fixtures(now: Date) -> [Fixture] {
         var minute = 0
         func next() -> Date {
             defer { minute += 1 }
             return now.addingTimeInterval(-60 * Double(minute))
         }
-        func write<T: Encodable>(_ value: T, _ key: String) {
+        func fixture<T: Encodable>(_ value: T?, _ key: String) -> Fixture {
+            guard let value else { return Fixture(key: key, data: nil) }
             do {
-                defaults.set(try JSONEncoder().encode(value), forKey: key)
+                return Fixture(key: key, data: try JSONEncoder().encode(value))
             } catch {
                 AppLog.storage.error("face gallery fixture not encoded: \(key, privacy: .public)")
+                return Fixture(key: key, data: nil)
             }
         }
 
-        write(sudokuEasyFree(savedAt: next()), SudokuSaveState.key(difficulty: .easy, gameMode: .free))
-        write(sudokuHardLives(savedAt: next()), SudokuSaveState.key(difficulty: .hard, gameMode: .lives))
-        write(minesweeper(.easy, firstTap: MinesweeperIndex(row: 4, col: 4), savedAt: next()),
-              MinesweeperSaveState.key(difficulty: .easy))
-        write(minesweeper(.hard, firstTap: MinesweeperIndex(row: 15, col: 10), savedAt: next()),
-              MinesweeperSaveState.key(difficulty: .hard))
-        write(merge(savedAt: next()), MergeSaveState.key(mode: .winMode))
-        write(nonogramTiny(savedAt: next()), NonogramSaveState.key(difficulty: .tiny, gameMode: .free))
-        write(nonogramLarge(savedAt: next()), NonogramSaveState.key(difficulty: .large, gameMode: .free))
-        write(solitaire(savedAt: next()), SolitaireSaveState.key(difficulty: .easy))
-        write(freeCell(savedAt: next()), FreeCellSaveState.currentKey)
-        write(fiveLetter(savedAt: next()), FiveLetterSaveState.key(mode: .unlimited))
-        write(wordGrid(savedAt: next()), WordGridSaveState.key(mode: .relaxed))
-        if let save = mathCrossword(savedAt: next()) {
-            write(save, MathCrosswordSaveState.key(difficulty: .easy))
-        }
-        defaults.set(version, forKey: versionKey)
+        return [
+            fixture(sudokuEasyFree(savedAt: next()), SudokuSaveState.key(difficulty: .easy, gameMode: .free)),
+            fixture(sudokuHardLives(savedAt: next()), SudokuSaveState.key(difficulty: .hard, gameMode: .lives)),
+            fixture(minesweeper(.easy, firstTap: MinesweeperIndex(row: 4, col: 4), savedAt: next()),
+                    MinesweeperSaveState.key(difficulty: .easy)),
+            fixture(minesweeper(.hard, firstTap: MinesweeperIndex(row: 15, col: 10), savedAt: next()),
+                    MinesweeperSaveState.key(difficulty: .hard)),
+            fixture(merge(savedAt: next()), MergeSaveState.key(mode: .winMode)),
+            fixture(nonogramTiny(savedAt: next()), NonogramSaveState.key(difficulty: .tiny, gameMode: .free)),
+            fixture(nonogramLarge(savedAt: next()), NonogramSaveState.key(difficulty: .large, gameMode: .free)),
+            fixture(solitaire(savedAt: next()), SolitaireSaveState.key(difficulty: .easy)),
+            fixture(freeCell(savedAt: next()), FreeCellSaveState.currentKey),
+            fixture(fiveLetter(savedAt: next()), FiveLetterSaveState.key(mode: .unlimited)),
+            fixture(wordGrid(savedAt: next()), WordGridSaveState.key(mode: .relaxed)),
+            fixture(mathCrossword(savedAt: next()), MathCrosswordSaveState.key(difficulty: .easy)),
+        ]
     }
 
     // MARK: - Sudoku
