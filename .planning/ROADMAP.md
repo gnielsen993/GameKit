@@ -59,9 +59,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Mines Engines** - Pure value-type board / reveal / win-detect with deterministic Swift Testing coverage
 - [x] **Phase 3: Mines UI** - Playable theme-token-pure board, gestures, timer, restart, win/loss overlays, baked-in a11y labels
 - [x] **Phase 4: Stats & Persistence** - SwiftData stats with CloudKit-compatible schema, Stats screen, Export/Import JSON
-- [ ] **Phase 5: Polish** - Animation pass, haptics, SFX, theme legibility audit, full accessibility, 3-step intro, Settings spine
-- [ ] **Phase 6: CloudKit + Sign in with Apple** - Optional cross-device sync, sign-in lifecycle, anonymous→signed-in promotion
-- [ ] **Phase 7: Release** - Real app icon, schema promoted to Production, privacy nutrition label, TestFlight, App Store
+- [x] **Phase 5: Polish** - Animation pass, haptics, SFX, theme legibility audit, full accessibility, 3-step intro, Settings spine (shipped in v1.0; box ticked 2026-12-01)
+- [x] **Phase 6: CloudKit + Sign in with Apple** - Optional cross-device sync, sign-in lifecycle, anonymous→signed-in promotion (shipped in v1.0; box ticked 2026-12-01)
+- [x] **Phase 7: Release** - Real app icon, schema promoted to Production, privacy nutrition label, TestFlight, App Store (shipped in v1.0; box ticked 2026-12-01)
 
 ## Phase Details
 
@@ -616,7 +616,7 @@ The following are explicitly out of scope for v1.5 per `REQUIREMENTS.md §v1.5 O
 ---
 *Milestone v1.5 (Endless Arcade Primitive) appended: 2026-06-25 — 4 phases (15–18), 22/22 ARCADE/STACK/SNAKE requirements mapped*
 
-## Milestone 2.0: Personal Home
+## Milestone v2.0: Personal Home
 
 GSD-format entries for the phases in the "2.0 delivery sequence" table near
 the top of this file. The table is the summary; these sections are what the
