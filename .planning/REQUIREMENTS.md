@@ -5,7 +5,7 @@
 
 ## 2.0 acceptance requirements
 
-- [ ] NAV-20 · Phase 19. Players locate a named game, a saved board, and mode pinning without coaching in the navigation prototype.
+- [x] NAV-20 · Phase 19. Players locate a named game, a saved board, and mode pinning without coaching in the navigation prototype. Waived, not tested: Gabe closed Phase 19 on 2026-12-01 without running it (navigation variant D stands on the 2026-11-26 decision).
 - [ ] LANG-20 · Phase 19.1. The piece and mini-board primitives exist, and one shipped game plays open to win in the `DESIGN.md` §0 language on a device, under four presets, with animations off, and with Reduce Motion. Status 2026-11-29: the piece half is met and verified in Phase 19.1 (Sudoku, on device). The mini-board primitive was moved to Phase 20 by the roadmap, then split out as Phase 19.2 on 2026-11-29; it is not built, so this stays open until it exists.
 - [ ] HOME-20 · Phase 20. Library, Featured, Best While Watching, ordered pins, and newest-first resumable games (read from the existing per-mode save slots) work offline. Replacing a saved board stays an explicit choice, made in the prompt each game already shows. Pins survive relaunch and backup.
 - [ ] INTRO-20 · Phase 21. Immediate play, optional first pin and Video Mode discovery work on fresh install. Existing players retain saves, stats and settings after upgrade.

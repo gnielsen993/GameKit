@@ -39,11 +39,11 @@ reorder state). Plan it as vertical slices that each leave the line
 buildable, and say so if it should be split into 20 and an inserted decimal
 phase.
 
-**Gate still owed from Phase 19.** The roadmap requires the sketch 010 player
-walkthrough to be run against variant D before this phase changes the root,
-and treats a failed "find FreeCell" task as a reason to revisit. It has not
-been run. It must run before execution starts, and its task 3 (pin a mode) is
-also the check on D-06 below.
+**Gate from Phase 19: waived 2026-12-01.** The roadmap used to require the
+sketch 010 player walkthrough against variant D before this phase changed the
+root. Gabe closed Phase 19 without it. Nothing is owed before execution. D-06
+(pin a mode) is checked in this phase's own on-device verification instead of
+the walkthrough's task 3.
 
 </domain>
 
