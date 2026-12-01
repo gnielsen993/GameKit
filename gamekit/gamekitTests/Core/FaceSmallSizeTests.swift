@@ -7,8 +7,8 @@
 //  (Minesweeper 4x4, Merge 3x3, and Merge's also at 96 pt after review
 //  WR-02), one large suit per card when rank and suit
 //  do not fit, and empty foundations drawn as a faint slot. Sizes are the
-//  ones the drawer uses: HomeGameTile insets the face by a tenth of the tile
-//  on each side.
+//  ones the drawer uses: HomeGameTile insets the face by
+//  `HomeGameTile.faceInsetFraction` of the tile on each side.
 //
 
 import Testing
@@ -23,7 +23,7 @@ struct FaceSmallSizeTests {
     /// The cell side `face` is drawn at on a tile `tile` points wide.
     private func cellSide(_ face: BoardFace, onTile tile: CGFloat) -> CGFloat {
         let drawn = face.drawn(onTile: tile)
-        let inner = tile * 0.8
+        let inner = tile * (1 - 2 * HomeGameTile.faceInsetFraction)
         return FaceMetrics.cellSide(columns: drawn.columns, rows: drawn.rows, in: CGSize(width: inner, height: inner))
     }
 

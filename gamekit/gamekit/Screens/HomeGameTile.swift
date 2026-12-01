@@ -24,6 +24,11 @@ struct HomeGameTile: View {
     /// Tiles this size and up are large pieces with card corners.
     private static let largeTileThreshold: CGFloat = 64
 
+    /// The face's inset on each side, as a fraction of the tile (DESIGN.md
+    /// §3.9: a tenth). The small-size tests size their cells from this, so
+    /// a change here moves the glyph-floor checks with it.
+    nonisolated static let faceInsetFraction: CGFloat = 0.1
+
     private var isLarge: Bool { tileSize >= Self.largeTileThreshold }
     private var tint: Color { descriptor.kind.accentColor(theme: theme) }
 
@@ -76,6 +81,6 @@ struct HomeGameTile: View {
             tint: tint,
             onTint: descriptor.kind.inkOnAccent
         )
-        .padding(tileSize / 10)
+        .padding(tileSize * Self.faceInsetFraction)
     }
 }

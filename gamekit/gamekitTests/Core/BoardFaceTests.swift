@@ -124,9 +124,9 @@ nonisolated struct BoardFaceTests {
 
     @Test("a 3x3 face keeps digits on 78 and 96 pt tiles and drops them on a 44 pt tile")
     func smallTileDropsGlyphs() throws {
-        // HomeGameTile insets the face by a tenth of the tile on each side.
+        // HomeGameTile insets the face by `faceInsetFraction` on each side.
         func digitSize(onTile tile: CGFloat) -> CGFloat? {
-            let face = tile * 0.8
+            let face = tile * (1 - 2 * HomeGameTile.faceInsetFraction)
             let side = FaceMetrics.cellSide(columns: 3, rows: 3, in: CGSize(width: face, height: face))
             return FaceMetrics.glyphPointSize(cellSide: side, glyphLength: 1)
         }
