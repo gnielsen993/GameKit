@@ -25,7 +25,8 @@ private struct FacePlaybackLoopModifier: ViewModifier {
 
     private var key: FacePlaybackKey {
         FacePlaybackKey(
-            motion: settingsStore.animationsEnabled && !reduceMotion,
+            animationsEnabled: settingsStore.animationsEnabled,
+            reduceMotion: reduceMotion,
             sceneActive: scenePhase == .active,
             visible: isVisible
         )

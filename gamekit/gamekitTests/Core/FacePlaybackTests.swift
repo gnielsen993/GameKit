@@ -155,6 +155,34 @@ nonisolated struct FacePlaybackTests {
         #expect(FacePlaybackTiming.tick == .milliseconds(900))
     }
 
+    @Test("the gate from raw inputs plays only with animations on, Reduce Motion off, the scene active and the grid visible")
+    func gateTruthTable() {
+        for animations in [false, true] {
+            for reduceMotion in [false, true] {
+                for sceneActive in [false, true] {
+                    for visible in [false, true] {
+                        let key = FacePlaybackKey(
+                            animationsEnabled: animations, reduceMotion: reduceMotion,
+                            sceneActive: sceneActive, visible: visible
+                        )
+                        let expected = animations && !reduceMotion && sceneActive && visible
+                        #expect(key.allowsPlayback == expected, "\(animations) \(reduceMotion) \(sceneActive) \(visible)")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test("Reduce Motion alone stops playback, and changes the key so the running loop is cancelled")
+    func reduceMotionStopsPlayback() {
+        let playing = FacePlaybackKey(animationsEnabled: true, reduceMotion: false, sceneActive: true, visible: true)
+        let reduced = FacePlaybackKey(animationsEnabled: true, reduceMotion: true, sceneActive: true, visible: true)
+        #expect(playing.allowsPlayback)
+        #expect(!reduced.allowsPlayback)
+        #expect(!reduced.motion)
+        #expect(reduced != playing)
+    }
+
     @Test("GridFaces: a rescan between ticks keeps Sudoku mid-script, then drops it once it has a save")
     @MainActor
     func rescanInterleavedWithTicks() throws {

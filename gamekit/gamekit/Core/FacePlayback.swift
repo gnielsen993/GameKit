@@ -99,6 +99,17 @@ nonisolated struct FacePlaybackKey: Equatable, Sendable {
     var allowsPlayback: Bool { motion && sceneActive && visible }
 }
 
+nonisolated extension FacePlaybackKey {
+    /// The playback gate from its raw inputs, the one place they combine:
+    /// the Settings animations switch, the system Reduce Motion setting,
+    /// the scene being active, and the grid being visible (nothing open).
+    /// Reduce Motion on, or animations off, stops playback whatever else
+    /// holds (DESIGN.md §3.9).
+    init(animationsEnabled: Bool, reduceMotion: Bool, sceneActive: Bool, visible: Bool) {
+        self.init(motion: animationsEnabled && !reduceMotion, sceneActive: sceneActive, visible: visible)
+    }
+}
+
 nonisolated enum FacePlaybackTiming {
     /// One move per tick (sketch 011). Slow on purpose: a face must never
     /// compete with a video the player is watching (DESIGN.md §0).
