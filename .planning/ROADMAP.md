@@ -15,7 +15,7 @@ GameKit ships in named, append-only milestones. Phase numbering never resets —
 | **v1.2** | 8 → 13 (incl. 12.1) | Complete (2026-05-14) | Video Mode — optional layout adaptation for PiP video overlays |
 | **v1.5** | 15 → 18 | Shipped 2026-07-10 | Endless Arcade Primitive — real-time loop substrate + Stack + Snake |
 | **v1.6** | none — see note | Shipped (build 4 uploaded 2026-09-10; release confirmed by Gabe 2026-11-21; tag `v1.6`) | Be Kind — assist talkthroughs + repair of the defects that silently punish players |
-| **2.0** | 19 → 23 (incl. 19.1, 19.2, 20.1) | Open. Navigation and design language approved 2026-11-26; Phase 19.1 complete 2026-11-29; Phase 20 split 2026-11-29, Phase 19.2 next | Personal Home: Pinned, Continue Playing, Library, value-first onboarding, in the pieces design language |
+| **2.0** | 19 → 23 (incl. 19.1, 19.2, 20.1) | Open. Navigation and design language approved 2026-11-26; Phase 19.1 complete 2026-11-29; Phase 20 split 2026-11-29; Phase 19.2 complete 2026-12-01, Phase 20 next | Personal Home: Pinned, Continue Playing, Library, value-first onboarding, in the pieces design language |
 
 ### 2.0 delivery sequence
 
@@ -624,7 +624,7 @@ tooling reads. Keep the two in step.
 
 - [ ] **Phase 19: Navigation and Game Entry** - Sketches 010 to 012 decide navigation (variant D) and the design language (pieces). Decisions taken 2026-11-26; the observed player walkthrough is still owed
 - [x] **Phase 19.1: Design Language: Pieces** (INSERTED) - The piece primitive, proven in Sudoku from open to win on a device, with specs recorded in DESIGN.md §3 (completed 2026-11-29)
-- [ ] **Phase 19.2: Mini-Board Faces** (INSERTED) - A game's own board as the face of its piece, for all eleven games: real saved positions and scripted openings, proven on the existing drawer grid
+- [x] **Phase 19.2: Mini-Board Faces** (INSERTED) - A game's own board as the face of its piece, for all eleven games: real saved positions and scripted openings, proven on the existing drawer grid (completed 2026-12-01)
 - [ ] **Phase 20: Personal Home** - Home and Library tabs in the pieces language; Continue from existing save slots; six ordered pins; Featured and Best While Watching
 - [ ] **Phase 20.1: Pieces in Every Game** (INSERTED) - Convert the ten games other than Sudoku; nothing in the new look ships until all eleven match
 - [ ] **Phase 21: First Visit and Interrupted Play** - Immediate play, optional Video Mode demonstration and first pin; reconcile intro, Settings, stats, sign-in and Be Kind with the new entry paths
@@ -697,35 +697,35 @@ Plans:
   5. A save-slot catalog lists all 32 slots newest first using each game's own resumable rule, skips undecodable saves, and never deletes or rewrites one.
   6. The drawer grid's game tiles are pieces with mini-board faces, legible on Classic and a Loud or Moody preset, on the smallest supported iPhone and at accessibility text sizes. Every game still opens from its tile.
   7. Gabe picks the look of the faces on device from real SwiftUI candidates; the pick is recorded in `DESIGN.md` and the debug switch is removed.
-**Plans:** 9 plans
+**Plans:** 9/9 plans complete
 
 Plans:
 **Wave 1**
-- [ ] 19.2-01-PLAN.md — Tracer: Sudoku's saved position and authored opening on its real drawer tile, through the face model, catalog, shared view and piece
+- [x] 19.2-01-PLAN.md — Tracer: Sudoku's saved position and authored opening on its real drawer tile, through the face model, catalog, shared view and piece
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 19.2-02-PLAN.md — Catalog and face model to full contract, Stack and Snake authored faces, one-at-a-time playback behind the motion gate
+- [x] 19.2-02-PLAN.md — Catalog and face model to full contract, Stack and Snake authored faces, one-at-a-time playback behind the motion gate
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 19.2-03-PLAN.md — Minesweeper, Merge and Nonogram faces
+- [x] 19.2-03-PLAN.md — Minesweeper, Merge and Nonogram faces
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 19.2-04-PLAN.md — Klondike, FreeCell and Five Letter faces
+- [x] 19.2-04-PLAN.md — Klondike, FreeCell and Five Letter faces
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 19.2-05-PLAN.md — Word Grid and Math Crossword faces
+- [x] 19.2-05-PLAN.md — Word Grid and Math Crossword faces
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 19.2-06-PLAN.md — Every tile wears a face; three real looks behind a DEBUG switch, absent from Release
+- [x] 19.2-06-PLAN.md — Every tile wears a face; three real looks behind a DEBUG switch, absent from Release
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 19.2-07-PLAN.md — DEBUG gallery of real saved faces; every look against presets, small phone, largest text, motion off, Reduce Motion
+- [x] 19.2-07-PLAN.md — DEBUG gallery of real saved faces; every look against presets, small phone, largest text, motion off, Reduce Motion
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 19.2-08-PLAN.md — Gabe picks the look on his iPhone (human checkpoint)
+- [x] 19.2-08-PLAN.md — Gabe picks the look on his iPhone (human checkpoint)
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 19.2-09-PLAN.md — Lock the pick, delete the switch, record the face in DESIGN.md
+- [x] 19.2-09-PLAN.md — Lock the pick, delete the switch, record the face in DESIGN.md
 
 ### Phase 20: Personal Home
 **Goal**: Returning players reach an unfinished game or a pinned mode in one tap, and every game stays one tap away in Library.
