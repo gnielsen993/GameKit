@@ -56,17 +56,14 @@ final class GridFaces {
         if isPlaying { isPlaying = false }
     }
 
-    /// The saved face when the game has one, else the opening at the
-    /// playback's frame, else nil (the game has no face yet and its tile
-    /// shows the icon).
-    func tileFace(for kind: GameKind) -> TileFace? {
+    /// The saved face when the game has one, else its opening at the
+    /// playback's frame. Every game has a face, so every tile wears one.
+    func tileFace(for kind: GameKind) -> TileFace {
         if let face = saved[kind] {
             return TileFace(face: face, isSaved: true)
         }
-        if let script = kind.faceScript {
-            return TileFace(face: script.frame(after: playback.frameIndex(for: kind)), isSaved: false)
-        }
-        return nil
+        let script = kind.faceScript
+        return TileFace(face: script.frame(after: playback.frameIndex(for: kind)), isSaved: false)
     }
 
     /// The game playing now, for the DEBUG accessibility probe.
@@ -76,8 +73,8 @@ final class GridFaces {
     }
 
     private static let stepCounts: [GameKind: Int] = Dictionary(
-        uniqueKeysWithValues: GameKind.allCases.compactMap { kind in
-            kind.faceScript.map { (kind, $0.steps.count) }
+        uniqueKeysWithValues: GameKind.allCases.map { kind in
+            (kind, kind.faceScript.steps.count)
         }
     )
 }

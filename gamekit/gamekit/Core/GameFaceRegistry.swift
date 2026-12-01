@@ -3,17 +3,16 @@
 //  gamekit
 //
 //  Where each game's mini-board face is registered (Phase 19.2): its
-//  authored opening script, and its save slots for the catalog. Each game
-//  task adds its line to both. The script lookup stays optional until every
-//  game has one, then becomes exhaustive.
+//  authored opening script, and its save slots for the catalog. The script
+//  lookup is an exhaustive switch with no default branch, so a new game
+//  cannot be added to `GameKind` without a face (D-02, D-06).
 //
 
 import Foundation
 
 extension GameKind {
-    /// The game's authored opening and the moves that play it forward, or
-    /// nil while the game has no face yet (its tile shows the icon).
-    var faceScript: FaceScript? {
+    /// The game's authored opening and the moves that play it forward.
+    var faceScript: FaceScript {
         switch self {
         case .sudoku:
             return SudokuFace.script
@@ -42,7 +41,8 @@ extension GameKind {
 }
 
 extension SaveSlotCatalog {
-    /// Every registered save slot across the games.
+    /// Every registered save slot across the games: 32 keys from the nine
+    /// games that save. Stack and Snake keep no save and have no slot.
     static var allDescriptors: [SaveSlotDescriptor] {
         SudokuFace.slots
             + MinesweeperFace.slots

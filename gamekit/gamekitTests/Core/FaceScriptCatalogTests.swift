@@ -2,10 +2,10 @@
 //  FaceScriptCatalogTests.swift
 //  gamekitTests
 //
-//  Every registered face script (Phase 19.2, D-03): well formed, every move
+//  Every game's face script (Phase 19.2, D-03): well formed, every move
 //  visible, and the arcade scripts legal by their game's rules. The form
-//  tests walk GameKind.allCases, so a game is covered the moment its line
-//  is added to the registry. The legality tests read the frames; they hold
+//  tests walk GameKind.allCases, and the lookup is exhaustive, so a new
+//  game is covered the moment it is added. The legality tests read the frames; they hold
 //  no second copy of the data.
 //
 
@@ -18,12 +18,17 @@ import Foundation
 struct FaceScriptCatalogTests {
 
     private var registered: [(GameKind, FaceScript)] {
-        GameKind.allCases.compactMap { kind in kind.faceScript.map { (kind, $0) } }
+        GameKind.allCases.map { kind in (kind, kind.faceScript) }
     }
 
-    @Test("every registered script is well formed with a drawn opening")
+    @Test("all eleven games have a script")
+    func everyGameHasAScript() {
+        #expect(GameKind.allCases.count == 11)
+        #expect(registered.count == 11)
+    }
+
+    @Test("every game's script is well formed with a drawn opening")
     func everyScriptIsWellFormed() {
-        #expect(registered.count >= 3)
         for (kind, script) in registered {
             #expect(script.isWellFormed, "\(kind)")
             #expect((3...5).contains(script.steps.count), "\(kind)")
@@ -32,7 +37,7 @@ struct FaceScriptCatalogTests {
         }
     }
 
-    @Test("every step of every registered script changes at least one cell")
+    @Test("every step of every game's script changes at least one cell")
     func everyStepIsVisible() {
         for (kind, script) in registered {
             for played in 1...script.steps.count {
@@ -41,16 +46,9 @@ struct FaceScriptCatalogTests {
         }
     }
 
-    @Test("faceScript is registered for sudoku, stack and snake")
-    func arcadeAndSudokuAreRegistered() {
-        #expect(GameKind.sudoku.faceScript != nil)
-        #expect(GameKind.stack.faceScript != nil)
-        #expect(GameKind.snake.faceScript != nil)
-    }
-
     @Test("Stack: each new row is contiguous and sits on the row beneath it")
     func stackDropsAreLegal() throws {
-        let script = try #require(GameKind.stack.faceScript)
+        let script = GameKind.stack.faceScript
         let columns = script.opening.columns
         for played in 1...script.steps.count {
             let before = strong(script.frame(after: played - 1))
@@ -71,7 +69,7 @@ struct FaceScriptCatalogTests {
 
     @Test("Snake: the head moves one orthogonal cell off the body; the tail clears unless it ate")
     func snakeMovesAreLegal() throws {
-        let script = try #require(GameKind.snake.faceScript)
+        let script = GameKind.snake.faceScript
         let columns = script.opening.columns
         let rows = script.opening.rows
         func neighbors(_ index: Int) -> Set<Int> {

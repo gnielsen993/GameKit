@@ -272,3 +272,129 @@ private final class StubSlots {
         return SaveSlotCatalog(userDefaults: defaults, descriptors: descriptors)
     }
 }
+
+// MARK: - The 32 real slots (D-09, T-19.2-17)
+
+extension SaveSlotCatalogTests {
+
+    /// Written out as literals so a renamed key fails here, not in a
+    /// player's drawer.
+    private static let thirtyTwoKeys: Set<String> = [
+        "mines.saveState.easy", "mines.saveState.medium", "mines.saveState.hard",
+        "merge.saveState.win", "merge.saveState.infinite",
+        "nonogram.saveState.tiny.free", "nonogram.saveState.tiny.lives",
+        "nonogram.saveState.small.free", "nonogram.saveState.small.lives",
+        "nonogram.saveState.medium.free", "nonogram.saveState.medium.lives",
+        "nonogram.saveState.large.free", "nonogram.saveState.large.lives",
+        "sudoku.saveState.easy.free", "sudoku.saveState.easy.lives",
+        "sudoku.saveState.medium.free", "sudoku.saveState.medium.lives",
+        "sudoku.saveState.hard.free", "sudoku.saveState.hard.lives",
+        "sudoku.saveState.extreme.free", "sudoku.saveState.extreme.lives",
+        "solitaire.saveState.easy", "solitaire.saveState.medium", "solitaire.saveState.hard",
+        "freeCell.saveState.current",
+        "fiveLetter.saveState.daily", "fiveLetter.saveState.unlimited",
+        "wordGrid.saveState.timed", "wordGrid.saveState.relaxed",
+        "mathCrossword.saveState.easy", "mathCrossword.saveState.medium", "mathCrossword.saveState.hard",
+    ]
+
+    @Test("the catalog holds exactly the games' own 32 save keys, none for Stack or Snake")
+    func catalogHoldsTheThirtyTwoKeys() {
+        let descriptors = SaveSlotCatalog.allDescriptors
+        #expect(Self.thirtyTwoKeys.count == 32)
+        #expect(descriptors.count == 32)
+        #expect(Set(descriptors.map(\.key)) == Self.thirtyTwoKeys)
+        let counts = Dictionary(grouping: descriptors, by: \.kind).mapValues(\.count)
+        let expected: [GameKind: Int] = [
+            .minesweeper: 3, .merge: 2, .nonogram: 8, .sudoku: 8, .klondike: 3,
+            .freeCell: 1, .fiveLetter: 2, .wordGrid: 2, .mathCrossword: 3,
+        ]
+        #expect(counts == expected)
+        #expect(!descriptors.contains { $0.kind == .stack || $0.kind == .snake })
+    }
+
+    @Test("every slot filled: resumable returns all 32 faces, newest first")
+    func allSlotsResumableReturnsEveryFace() {
+        let filled = AllSlotsFilled()
+        let faces = filled.catalog.resumable(limit: nil)
+        #expect(faces.count == 32)
+        #expect(faces.map(\.slot.key) == filled.keysNewestFirst)
+        #expect(zip(faces, faces.dropFirst()).allSatisfy { $0.slot.savedAt > $1.slot.savedAt })
+    }
+
+    @Test("every slot filled: the drawer's scan reads nine saves in full, one per game")
+    func allSlotsNewestFaceByGameReadsNine() {
+        let filled = AllSlotsFilled()
+        let map = filled.catalog.newestFaceByGame()
+        #expect(map.count == 9)
+        #expect(filled.reads.count == 9)
+        #expect(Set(filled.reads) == Set(map.values.map(\.slot.key)))
+        for (kind, saved) in map {
+            let newest = filled.keysNewestFirst.first { key in
+                SaveSlotCatalog.allDescriptors.contains { $0.key == key && $0.kind == kind }
+            }
+            #expect(saved.slot.key == newest, "\(kind)")
+        }
+    }
+
+    @Test("every slot filled: resumable(limit: 3) reads three saves in full")
+    func allSlotsLimitThreeReadsThree() {
+        let filled = AllSlotsFilled()
+        let faces = filled.catalog.resumable(limit: 3)
+        #expect(faces.map(\.slot.key) == Array(filled.keysNewestFirst.prefix(3)))
+        #expect(filled.reads == Array(filled.keysNewestFirst.prefix(3)))
+    }
+}
+
+/// An isolated store with each game's valid fixture under every one of that
+/// game's keys, each with its own `savedAt` (later descriptors are newer),
+/// read through counting wrappers around the real descriptors.
+@MainActor
+private final class AllSlotsFilled {
+    private(set) var reads: [String] = []
+    private(set) var catalog = SaveSlotCatalog(userDefaults: .standard, descriptors: [])
+    let keysNewestFirst: [String]
+
+    init() {
+        let defaults = SaveFixtures.isolatedDefaults()
+        let descriptors = SaveSlotCatalog.allDescriptors
+        for (index, descriptor) in descriptors.enumerated() {
+            let stamp = Date(timeIntervalSince1970: 10_000 + Double(index) * 60)
+            defaults.set(Self.restamped(Self.fixture(for: descriptor.kind), savedAt: stamp), forKey: descriptor.key)
+        }
+        keysNewestFirst = descriptors.map(\.key).reversed()
+        let counted = descriptors.map { real in
+            SaveSlotDescriptor(kind: real.kind, key: real.key) { [unowned self] data in
+                self.reads.append(real.key)
+                return real.read(data)
+            }
+        }
+        catalog = SaveSlotCatalog(userDefaults: defaults, descriptors: counted)
+    }
+
+    private static func fixture(for kind: GameKind) -> Data {
+        switch kind {
+        case .sudoku: encode(SaveFixtures.sudokuValid())
+        case .minesweeper: encode(SaveFixtures.minesweeperValid())
+        case .merge: encode(SaveFixtures.mergeValid())
+        case .nonogram: encode(SaveFixtures.nonogramValid(size: 5))
+        case .klondike: encode(SaveFixtures.solitaireValid())
+        case .freeCell: encode(SaveFixtures.freeCellValid())
+        case .fiveLetter: encode(SaveFixtures.fiveLetterValid())
+        case .wordGrid: encode(SaveFixtures.wordGridValid())
+        case .mathCrossword: encode(SaveFixtures.mathCrosswordValid())
+        case .stack, .snake: Data()
+        }
+    }
+
+    private static func encode<T: Encodable>(_ value: T) -> Data {
+        try! JSONEncoder().encode(value)
+    }
+
+    /// The same bytes with `savedAt` replaced, encoded as JSONEncoder
+    /// encodes a Date by default.
+    private static func restamped(_ data: Data, savedAt: Date) -> Data {
+        var object = try! JSONSerialization.jsonObject(with: data) as! [String: Any]
+        object["savedAt"] = savedAt.timeIntervalSinceReferenceDate
+        return try! JSONSerialization.data(withJSONObject: object)
+    }
+}

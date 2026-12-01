@@ -15,7 +15,7 @@ import DesignKit
 
 struct HomeGameTile: View {
     let descriptor: GameDescriptor
-    let tileFace: TileFace?
+    let tileFace: TileFace
     let tileSize: CGFloat
     let showLabel: Bool
     let theme: Theme
@@ -41,7 +41,7 @@ struct HomeGameTile: View {
                 size: isLarge ? .large : .regular
             ))
             .accessibilityLabel(Text(descriptor.titleKey))
-            .accessibilityValue(tileFace?.isSaved == true ? Text("In progress") : Text(verbatim: ""))
+            .accessibilityValue(tileFace.isSaved ? Text("In progress") : Text(verbatim: ""))
 
             if showLabel {
                 Text(title)
@@ -70,19 +70,14 @@ struct HomeGameTile: View {
         min(2, max(1, title.split(separator: " ").count))
     }
 
-    @ViewBuilder
     private var face: some View {
-        if let tileFace {
-            MiniBoardView(
-                face: tileFace.face,
-                theme: theme,
-                tint: tint,
-                onTint: descriptor.kind.inkOnAccent,
-                palette: palette
-            )
-            .padding(tileSize / 10)
-        } else {
-            GameIconView(kind: descriptor.kind, size: tileSize * 0.54)
-        }
+        MiniBoardView(
+            face: tileFace.face,
+            theme: theme,
+            tint: tint,
+            onTint: descriptor.kind.inkOnAccent,
+            palette: palette
+        )
+        .padding(tileSize / 10)
     }
 }
