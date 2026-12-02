@@ -10,7 +10,8 @@
 //  Home only reads saves. It asks the catalog for the resumable ones on
 //  first appearance, on returning from a game and when the app becomes
 //  active; nothing here stores or removes a slot. The root owns the stack
-//  and its path; this view hands launches up through `launch`.
+//  and its path; this view hands launches up through `launch`, and sheet
+//  requests from the shared chrome (`appChrome`) up through `present`.
 //
 //  The lead's size is a working value; the arrangement and sizes are chosen
 //  with Gabe on device in 20-12.
@@ -24,6 +25,8 @@ struct HomeView: View {
     let launch: (GameLaunch) -> Void
     /// The Home stack shows this view, not a game.
     let isAtRoot: Bool
+    /// Asks the root to present a sheet; the root is its one owner.
+    let present: (RootSheet) -> Void
 
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
@@ -48,6 +51,12 @@ struct HomeView: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(theme.colors.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Home"))
+        .appChrome(
+            theme: theme,
+            onVideoMode: { present(.videoMode) },
+            onStats: { present(.stats(nil)) },
+            onSettings: { present(.settings) }
+        )
         .task { rescan() }
         .onChange(of: isAtRoot) { _, atRoot in
             if atRoot { rescan() }

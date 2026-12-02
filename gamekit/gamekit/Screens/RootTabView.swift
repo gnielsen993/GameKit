@@ -8,8 +8,13 @@
 //  which hides the tab bar while a game is open; Back pops the stack the
 //  game was pushed on, so it lands on the tab it was launched from. A cold
 //  launch always opens on Home: the selection is plain view state, never
-//  persisted. Settings, Stats and Video Mode stay on the Library toolbar
-//  until 20-03 gives them one owner here.
+//  persisted.
+//
+//  Sheets (20-03): both tabs carry the same chrome (`appChrome`, Video Mode
+//  and the profile menu) and hand every request up through `present`. The
+//  root is the one owner: a single `.sheet(item:)` on the TabView presents
+//  Settings, Video Mode or Stats. No tab content declares a sheet, because
+//  both tabs stay alive and would each present it.
 //
 //  DEBUG launch argument (UI tests only, read once for the initial tab):
 //  `--start-tab library` opens on the Library tab, so tests that enter a
@@ -47,6 +52,16 @@ enum AppTab: Hashable {
     case library
 }
 
+/// Every sheet the root presents. `stats` carries the game to focus, or nil
+/// for all games.
+enum RootSheet: Identifiable, Hashable {
+    case settings
+    case videoMode
+    case stats(GameKind?)
+
+    var id: Self { self }
+}
+
 struct RootTabView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
@@ -61,6 +76,7 @@ struct RootTabView: View {
     @State private var selection: AppTab = RootTabView.initialTab
     @State private var homePath: [GameLaunch] = []
     @State private var libraryPath: [GameLaunch] = []
+    @State private var sheet: RootSheet?
 
     private static var initialTab: AppTab {
         #if DEBUG
@@ -121,7 +137,8 @@ struct RootTabView: View {
             NavigationStack(path: $homePath) {
                 HomeView(
                     launch: { homePath.append($0) },
-                    isAtRoot: homePath.isEmpty
+                    isAtRoot: homePath.isEmpty,
+                    present: { sheet = $0 }
                 )
                 .gameDestinations()
             }
@@ -132,12 +149,24 @@ struct RootTabView: View {
                 LibraryView(
                     launch: { libraryPath.append($0) },
                     isAtRoot: libraryPath.isEmpty,
-                    isSelected: selection == .library
+                    isSelected: selection == .library,
+                    sheetUp: sheet != nil,
+                    present: { sheet = $0 }
                 )
                 .gameDestinations()
             }
             .tabItem { Label(String(localized: "Library"), systemImage: "square.grid.2x2") }
             .tag(AppTab.library)
+        }
+        .sheet(item: $sheet) { item in
+            switch item {
+            case .settings:
+                SettingsView()
+            case .videoMode:
+                HomeVideoModeSheet()
+            case .stats(let kind):
+                StatsView(focusedKind: kind)
+            }
         }
     }
 }

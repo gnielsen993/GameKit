@@ -95,4 +95,55 @@ final class PersonalHomeTests: XCTestCase {
         XCTAssertTrue(resumePrompt(app).waitForExistence(timeout: 5), "a saved mode still asks")
         keep(app, "library-chip-asks")
     }
+
+    /// D-14: Video Mode and the profile menu sit at the top of both tabs,
+    /// neither is a tab, and Settings opens from Home through the root's one
+    /// sheet owner.
+    func testBothTabsShowTheSameChrome() {
+        let app = launch()
+        let tabBar = app.tabBars.firstMatch
+        XCTAssertTrue(tabBar.waitForExistence(timeout: 30), "a tab bar is shown")
+        XCTAssertEqual(tabBar.buttons.count, 2, "exactly two tabs")
+        XCTAssertFalse(tabBar.buttons["Video Mode"].exists, "Video Mode is not a tab")
+        XCTAssertFalse(tabBar.buttons["Profile"].exists, "Profile is not a tab")
+
+        for tab in ["Home", "Library"] {
+            tabBar.buttons[tab].tap()
+            let bar = app.navigationBars[tab]
+            XCTAssertTrue(bar.waitForExistence(timeout: 10), "\(tab) is showing")
+            XCTAssertTrue(bar.buttons["Profile"].exists, "Profile on \(tab)")
+            XCTAssertTrue(bar.buttons["Video Mode"].exists, "Video Mode on \(tab)")
+            keep(app, "chrome-\(tab.lowercased())")
+        }
+
+        tabBar.buttons["Home"].tap()
+        app.navigationBars["Home"].buttons["Profile"].tap()
+        let settings = app.buttons["Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 3), "the profile menu offers Settings")
+        settings.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "Settings opens from Home")
+        keep(app, "settings-from-home")
+    }
+
+    /// D-17: Upcoming is a quiet row below the last game tile, not a tile,
+    /// and it opens the planned games in place.
+    func testUpcomingIsARowAtTheBottomOfLibrary() {
+        let app = launch(["--start-tab", "library"])
+        let lastTile = app.buttons["Snake"]
+        XCTAssertTrue(lastTile.waitForExistence(timeout: 30), "Library holds Snake, the last tile")
+        XCTAssertFalse(app.buttons["Upcoming"].exists, "no game tile is labelled Upcoming")
+
+        let row = app.buttons["Upcoming games"]
+        XCTAssertTrue(row.exists, "the Upcoming row")
+        XCTAssertGreaterThanOrEqual(row.frame.minY, lastTile.frame.maxY, "the row sits below the last tile")
+        keep(app, "library-upcoming-closed")
+
+        row.tap()
+        XCTAssertTrue(app.buttons["Flow"].waitForExistence(timeout: 3), "the list opens in place")
+        XCTAssertGreaterThan(app.buttons["Flow"].frame.minY, row.frame.minY, "the list is below the row")
+        keep(app, "library-upcoming-open")
+
+        row.tap()
+        XCTAssertTrue(app.buttons["Flow"].waitForNonExistence(timeout: 3), "the list closes again")
+    }
 }
