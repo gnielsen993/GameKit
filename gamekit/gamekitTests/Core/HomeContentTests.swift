@@ -117,6 +117,81 @@ struct HomeContentTests {
         #expect(home.continueRest.map(\.slot.key) == ["b", "c"])
     }
 
+    // MARK: - make(snapshot:pins:) — Pinned (20-08)
+
+    private let sudokuFreeMedium = PinID(gameKindRaw: "sudoku", modeRaw: "medium.free")
+    private let sudokuFreeEasy = PinID(gameKindRaw: "sudoku", modeRaw: "easy.free")
+
+    @Test("no pins: Pinned is empty")
+    func pinnedEmpty() {
+        #expect(HomeContent.make(snapshot: .empty, pins: []).pinned.isEmpty)
+        #expect(HomeContent.make(snapshot: .empty).pinned.isEmpty)
+    }
+
+    @Test("a mode pin, a whole-game pin and a modeless game keep their order, titles, taps and words")
+    func pinnedKindsWithoutSaves() {
+        let pins = [sudokuFreeMedium, PinID(kind: .merge), PinID(kind: .stack)]
+        let pinned = HomeContent.make(snapshot: .empty, pins: pins).pinned
+        #expect(pinned.map(\.pin) == pins)
+        #expect(pinned.map(\.title) == ["Sudoku · Free · Medium", "Merge", "Stack"])
+        #expect(pinned.map(\.tap) == [
+            .launch(GameLaunch(route: .sudoku(.medium, .free), entry: .ask)),
+            .openPanel(.merge),
+            .launch(GameLaunch(route: .stack))
+        ])
+        #expect(pinned.map(\.accessibilityText) == [
+            "Play Sudoku · Free · Medium", "Choose a mode for Merge", "Play Stack"
+        ])
+        #expect(pinned.map(\.caption) == ["", "All modes", ""])
+        #expect(pinned.allSatisfy { $0.savedFace == nil })
+        #expect(pinned.map(\.kind) == [.sudoku, .merge, .stack])
+    }
+
+    @Test("a pinned mode with a save wears it, says In progress, and the same save can lead (D-11)")
+    func pinnedModeWithSave() {
+        let save = saved("sudoku.saveState.easy.free", route: .sudoku(.easy, .free), at: 9)
+        let snapshot = SavedGamesSnapshot(newest: [save], pinned: [.sudoku(.easy, .free): save])
+        let home = HomeContent.make(snapshot: snapshot, pins: [sudokuFreeEasy])
+        let piece = home.pinned.first
+        #expect(home.pinned.count == 1)
+        #expect(piece?.savedFace == save.face)
+        #expect(piece?.caption == "In progress")
+        #expect(piece?.tap == .launch(GameLaunch(route: .sudoku(.easy, .free), entry: .ask)))
+        #expect(home.lead == .resume(save))
+    }
+
+    @Test("a whole-game pin wears the game's newest saved face")
+    func pinnedWholeGameWithSave() {
+        let save = saved("sudoku.saveState.hard.lives", route: .sudoku(.hard, .lives), at: 4)
+        let snapshot = SavedGamesSnapshot(newestByGame: [.sudoku: save])
+        let piece = HomeContent.make(snapshot: snapshot, pins: [PinID(kind: .sudoku)]).pinned.first
+        #expect(piece?.savedFace == save.face)
+        #expect(piece?.caption == "In progress")
+        #expect(piece?.tap == .openPanel(.sudoku))
+        #expect(piece?.accessibilityText == "Choose a mode for Sudoku")
+    }
+
+    @Test("an unknown pin is skipped and the others keep their order")
+    func pinnedSkipsUnknown() {
+        let pins = [
+            PinID(kind: .merge),
+            PinID(gameKindRaw: "chess", modeRaw: nil),
+            PinID(gameKindRaw: "sudoku", modeRaw: "impossible.free"),
+            PinID(kind: .snake)
+        ]
+        let pinned = HomeContent.make(snapshot: .empty, pins: pins).pinned
+        #expect(pinned.map(\.pin) == [PinID(kind: .merge), PinID(kind: .snake)])
+    }
+
+    @Test("a game pinned whole and as a mode gives two pieces with different titles")
+    func pinnedWholeAndMode() {
+        let pins = [PinID(kind: .sudoku), sudokuFreeMedium]
+        let pinned = HomeContent.make(snapshot: .empty, pins: pins).pinned
+        #expect(pinned.count == 2)
+        #expect(pinned.map(\.title) == ["Sudoku", "Sudoku · Free · Medium"])
+        #expect(Set(pinned.map(\.id)).count == 2)
+    }
+
     // MARK: - GameRoute.modeKey
 
     @Test("modeKey for one route per game")

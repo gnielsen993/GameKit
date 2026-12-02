@@ -20,6 +20,12 @@
 //  a list pushed on Home's stack; the root's `SavedGames` loads the full
 //  list only while it is showing. With no saves there is no Continue at all.
 //
+//  Pinned (20-08, D-06, D-12): below the lead, the player's pins in their
+//  order, only when one exists. A mode pin launches its mode with entry
+//  `.ask` (D-08); a whole-game pin of a game with modes asks the root for
+//  the game's panel as a sheet (D-13). Home takes the `PinStore` as a prop
+//  from the root, so 20-11's fixture states can hand it a separate store.
+//
 //  The first time Home draws content after the first rescan it emits the
 //  signpost event `home.firstContent` (AppLog.signposter), so 20-14 can time
 //  the scan against the first frame.
@@ -43,6 +49,8 @@ struct HomeView: View {
     let savedGames: SavedGames
     /// Pushes the See all list onto the Home tab's stack.
     let openSavedGames: () -> Void
+    /// The player's pins, handed down by the root.
+    let pinStore: PinStore
 
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
@@ -58,8 +66,16 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: theme.spacing.xl) {
                 if savedGames.hasScanned {
-                    let content = HomeContent.make(snapshot: savedGames.snapshot)
+                    let content = HomeContent.make(snapshot: savedGames.snapshot, pins: pinStore.pins)
                     leadPiece(content.lead)
+                    if !content.pinned.isEmpty {
+                        HomePinnedSection(
+                            pieces: content.pinned,
+                            theme: theme,
+                            face: pinFace,
+                            onTap: tapPin
+                        )
+                    }
                     if !content.continueRest.isEmpty {
                         HomeContinueSection(
                             rest: content.continueRest,
@@ -106,6 +122,22 @@ struct HomeView: View {
     private func resume(_ saved: SavedFace) {
         guard let route = saved.route else { return }
         launch(GameLaunch(route: route, entry: .resume))
+    }
+
+    // MARK: - Pinned
+
+    /// A pin's saved board, still (D-04), else its game's opening at frame 0
+    /// (playback arrives in 20-10).
+    private func pinFace(_ piece: PinnedPiece) -> TileFace {
+        if let saved = piece.savedFace { return TileFace(face: saved, isSaved: true) }
+        return TileFace(face: piece.kind.faceScript.opening, isSaved: false)
+    }
+
+    private func tapPin(_ piece: PinnedPiece) {
+        switch piece.tap {
+        case .launch(let gameLaunch): launch(gameLaunch)
+        case .openPanel(let kind): present(.modePanel(kind))
+        }
     }
 
     // MARK: - Lead

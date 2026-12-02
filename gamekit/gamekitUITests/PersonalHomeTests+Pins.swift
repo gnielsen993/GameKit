@@ -39,6 +39,10 @@ extension PersonalHomeTests {
     /// Taps a pin toggle by its label and waits for it to read Unpin.
     func pin(_ app: XCUIApplication, _ modeLabel: String) {
         let toggle = app.buttons["Pin \(modeLabel)"]
+        // At large text sizes a chip can sit below the fold, where the lazy
+        // grid has not built it yet.
+        _ = toggle.waitForExistence(timeout: 3)
+        for _ in 0..<4 where !(toggle.exists && toggle.isHittable) { app.swipeUp() }
         XCTAssertTrue(toggle.waitForExistence(timeout: 5), "Pin \(modeLabel)")
         XCTAssertTrue(toggle.isEnabled, "Pin \(modeLabel) is enabled")
         toggle.tap()

@@ -29,6 +29,12 @@
 //  from Settings). Home's path is a `NavigationPath`, since it carries both
 //  game launches and the See all list.
 //
+//  Pins (20-08): every rescan also reads the saved boards of pinned modes,
+//  and the root rescans when the pins change. A whole-game pin on Home asks
+//  for `RootSheet.modePanel`, the same panel Library expands in place
+//  (D-13), raised as a sheet; choosing a chip closes it and pushes the game
+//  on Home's stack, so Back returns to Home.
+//
 //  RootTabView retains the IntroFlow + scenePhase + AuthStore wiring on its
 //  outer Group so those side effects keep firing exactly once at the scene
 //  root; no tab content carries a scenePhase side effect.
@@ -65,6 +71,8 @@ enum RootSheet: Identifiable, Hashable {
     case settings
     case videoMode
     case stats(GameKind?)
+    /// A game's mode panel, raised from a whole-game pin on Home (D-13).
+    case modePanel(GameKind)
 
     var id: Self { self }
 }
@@ -77,6 +85,7 @@ struct RootTabView: View {
     @Environment(\.authStore) private var authStore
     @Environment(\.appStartupController) private var startupController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.pinStore) private var pinStore
 
     /// Always Home on a cold launch (D-15); never persisted. DEBUG builds
     /// honor `--start-tab library` for UI tests.
@@ -122,7 +131,7 @@ struct RootTabView: View {
             // AuthStore.validateOnSceneActive early-returns when not signed in
             // (Pitfall G mitigation — no network call without stored userID).
             if newPhase == .active {
-                savedGames.rescan()
+                rescan()
                 Task {
                     await authStore.validateOnSceneActive()
                 }
@@ -149,7 +158,8 @@ struct RootTabView: View {
                     isAtRoot: homePath.isEmpty,
                     present: { sheet = $0 },
                     savedGames: savedGames,
-                    openSavedGames: { homePath.append(SavedGamesRoute()) }
+                    openSavedGames: { homePath.append(SavedGamesRoute()) },
+                    pinStore: pinStore
                 )
                 .gameDestinations()
             }
@@ -170,16 +180,17 @@ struct RootTabView: View {
             .tabItem { Label(String(localized: "Library"), systemImage: "square.grid.2x2") }
             .tag(AppTab.library)
         }
-        .task { savedGames.rescan() }
+        .task { rescan() }
         .onChange(of: homePath.isEmpty) { _, atRoot in
-            if atRoot { savedGames.rescan() }
+            if atRoot { rescan() }
         }
         .onChange(of: libraryPath.isEmpty) { _, atRoot in
-            if atRoot { savedGames.rescan() }
+            if atRoot { rescan() }
         }
         .onChange(of: sheet) { _, presented in
-            if presented == nil { savedGames.rescan() }
+            if presented == nil { rescan() }
         }
+        .onChange(of: pinStore.pins) { _, _ in rescan() }
         .sheet(item: $sheet) { item in
             switch item {
             case .settings:
@@ -188,7 +199,60 @@ struct RootTabView: View {
                 HomeVideoModeSheet()
             case .stats(let kind):
                 StatsView(focusedKind: kind)
+            case .modePanel(let kind):
+                modePanelSheet(kind)
             }
+        }
+    }
+
+    /// Rescan the saves, including the slots of pinned modes.
+    private func rescan() {
+        savedGames.rescan(pinned: pinStore.pins.filter { !$0.isWholeGame }.compactMap(\.route))
+    }
+
+    // MARK: - Mode panel sheet (D-13)
+
+    @ViewBuilder
+    private func modePanelSheet(_ kind: GameKind) -> some View {
+        if let descriptor = GameDescriptor.all.first(where: { $0.kind == kind }) {
+            ScrollView {
+                HomeDetailPanel(
+                    descriptor: descriptor,
+                    theme: theme,
+                    headerFace: modePanelFace(kind),
+                    isPinned: pinStore.contains,
+                    canPinMore: !pinStore.isFull,
+                    onTogglePin: togglePin,
+                    onSelect: { route in
+                        // Close and push in one action: the game lands on
+                        // Home's stack, and Back returns to Home.
+                        sheet = nil
+                        homePath.append(GameLaunch(route: route))
+                    },
+                    onStats: { sheet = .stats(kind) }
+                )
+                .padding(theme.spacing.m)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationBackground(theme.colors.surface)
+        }
+    }
+
+    /// The game's newest saved board, still, else its opening.
+    private func modePanelFace(_ kind: GameKind) -> TileFace {
+        if let saved = savedGames.snapshot.newestByGame[kind] {
+            return TileFace(face: saved.face, isSaved: true)
+        }
+        return TileFace(face: kind.faceScript.opening, isSaved: false)
+    }
+
+    private func togglePin(_ pin: PinID) {
+        if pinStore.contains(pin) {
+            pinStore.unpin(pin)
+        } else {
+            pinStore.pin(pin)
         }
     }
 }
