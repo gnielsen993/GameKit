@@ -11,6 +11,12 @@
 //  persisted. Settings, Stats and Video Mode stay on the Library toolbar
 //  until 20-03 gives them one owner here.
 //
+//  DEBUG launch argument (UI tests only, read once for the initial tab):
+//  `--start-tab library` opens on the Library tab, so tests that enter a
+//  game through the grid start where the grid is. Like `--returning-launch`
+//  and `--fresh-launch` in GameKitApp, it is parsed inside `#if DEBUG` only;
+//  a Release build always opens on Home (D-15).
+//
 //  RootTabView retains the IntroFlow + scenePhase + AuthStore wiring on its
 //  outer Group so those side effects keep firing exactly once at the scene
 //  root; no tab content carries a scenePhase side effect.
@@ -50,10 +56,23 @@ struct RootTabView: View {
     @Environment(\.appStartupController) private var startupController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Always Home on a cold launch (D-15); never persisted.
-    @State private var selection: AppTab = .home
+    /// Always Home on a cold launch (D-15); never persisted. DEBUG builds
+    /// honor `--start-tab library` for UI tests.
+    @State private var selection: AppTab = RootTabView.initialTab
     @State private var homePath: [GameLaunch] = []
     @State private var libraryPath: [GameLaunch] = []
+
+    private static var initialTab: AppTab {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "--start-tab"),
+           arguments.indices.contains(index + 1),
+           arguments[index + 1] == "library" {
+            return .library
+        }
+        #endif
+        return .home
+    }
 
     private var theme: Theme { themeManager.theme(using: colorScheme) }
     private var destinationAnimation: Animation? {

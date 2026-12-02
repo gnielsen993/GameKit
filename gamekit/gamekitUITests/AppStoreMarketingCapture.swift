@@ -14,7 +14,7 @@ final class AppStoreMarketingCapture: XCTestCase {
 
     private func launch(seed: Bool = false, preset: String = "classicMuted", mode: String = "light", video: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO",
+        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO", "--start-tab", "library",
             "-designkit.theme.preset", preset, "-designkit.theme.mode", mode,
             "-gamekit.videoModeEnabled", video ? "YES" : "NO",
             "-gamekit.videoModeLocation", "largeTop",

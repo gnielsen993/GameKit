@@ -18,7 +18,7 @@ final class Release16ClosureTests: XCTestCase {
 
     func open(_ game: String, choices: [String], args: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO"] + args
+        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO", "--start-tab", "library"] + args
         app.launch()
         XCTAssertTrue(app.buttons[game].waitForExistence(timeout: 10))
         app.buttons[game].tap()
@@ -198,7 +198,7 @@ final class Release16ClosureTests: XCTestCase {
 
     func testDeepProfileSettings() {
         let app = XCUIApplication()
-        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO"]
+        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO", "--start-tab", "library"]
         app.launch()
         app.buttons["Profile"].tap()
         capture(app, "Profile-stats")

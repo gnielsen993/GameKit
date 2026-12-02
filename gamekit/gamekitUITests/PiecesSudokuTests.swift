@@ -208,7 +208,7 @@ extension XCTestCase {
     @MainActor
     func launchSudoku(choices: [String] = ["Free", "Easy"], args: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO"] + args
+        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO", "--start-tab", "library"] + args
         app.launch()
         XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10))
         app.buttons["Sudoku"].tap()
