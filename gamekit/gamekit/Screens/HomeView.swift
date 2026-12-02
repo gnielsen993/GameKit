@@ -25,6 +25,9 @@
 //  `.ask` (D-08); a whole-game pin of a game with modes asks the root for
 //  the game's panel as a sheet (D-13). Home takes the `PinStore` as a prop
 //  from the root, so 20-11's fixture states can hand it a separate store.
+//  Edit (20-09, D-10): Home owns whether Pinned is being edited; a drop or
+//  a VoiceOver move calls `PinStore.move`, a remove calls `unpin`, and
+//  removing the last pin leaves Edit with the section.
 //
 //  The first time Home draws content after the first rescan it emits the
 //  signpost event `home.firstContent` (AppLog.signposter), so 20-14 can time
@@ -56,6 +59,10 @@ struct HomeView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var markedFirstContent = false
+    @State private var isEditingPins = false
+
+    /// Whether Pinned is in its Edit state; 20-10 keys playback on it.
+    var isEditing: Bool { isEditingPins }
 
     /// Working size of the lead piece, settled in 20-12.
     private static let leadSize: CGFloat = 120
@@ -73,7 +80,11 @@ struct HomeView: View {
                             pieces: content.pinned,
                             theme: theme,
                             face: pinFace,
-                            onTap: tapPin
+                            onTap: tapPin,
+                            isEditing: isEditingPins,
+                            onToggleEdit: { isEditingPins.toggle() },
+                            onRemove: { pinStore.unpin($0) },
+                            onMove: { pinStore.move(from: $0, to: $1) }
                         )
                     }
                     if !content.continueRest.isEmpty {
@@ -94,6 +105,10 @@ struct HomeView: View {
                 guard scanned, !markedFirstContent else { return }
                 markedFirstContent = true
                 AppLog.signposter.emitEvent("home.firstContent")
+            }
+            .onChange(of: pinStore.pins.isEmpty) { _, empty in
+                // The last pin removed: the section goes, and Edit with it (D-21).
+                if empty { isEditingPins = false }
             }
             .padding(.horizontal, theme.spacing.m)
             .padding(.top, theme.spacing.l)
