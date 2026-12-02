@@ -115,7 +115,7 @@ the walkthrough's task 3.
 - `.planning/v2.0-VISION.md` §7 — the Home and identity quality gate
 - `.planning/v2.0-VISION.md` §9 — open decisions 2 and 3, answered here by D-06 and D-15
 - `.planning/ROADMAP.md` — "Phase 20: Personal Home" and row 20 of the 2.0 delivery sequence table, including the walkthrough note under the table
-- `.planning/REQUIREMENTS.md` — HOME-20, and LANG-20 (the mini-board half is still open and closes here)
+- `.planning/REQUIREMENTS.md` — HOME-20 (LANG-20 closed 2026-12-01 when Phase 19.2 passed on device; not this phase's)
 
 ### Approved references (HTML sketches: take the decisions, build natively)
 - `.planning/sketches/010-home-library-navigation/index.html` and `README.md` — variant D, the save-slot model, the walkthrough tasks and tap log
