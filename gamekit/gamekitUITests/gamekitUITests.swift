@@ -37,7 +37,8 @@ final class gamekitUITests: XCTestCase {
         app.launchArguments = ["--returning-launch"]
         app.launch()
 
-        XCTAssertTrue(app.navigationBars["The Drawer"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Home"].isSelected, "a returning launch lands on Home (D-15)")
     }
 
     @MainActor
@@ -47,7 +48,7 @@ final class gamekitUITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(app.descendants(matching: .any)["startup-progress"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.navigationBars["The Drawer"].waitForExistence(timeout: 7))
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 7))
     }
 
     @MainActor
@@ -83,7 +84,9 @@ final class gamekitUITests: XCTestCase {
         ]
         app.launch()
 
-        XCTAssertTrue(app.navigationBars["The Drawer"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 10))
+        // Profile stays on the Library tab until 20-03 moves it to the root.
+        app.tabBars.buttons["Library"].tap()
         app.buttons["Profile"].tap()
         app.buttons["Settings"].tap()
 

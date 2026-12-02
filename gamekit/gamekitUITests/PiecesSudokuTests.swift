@@ -165,7 +165,9 @@ final class PiecesSudokuTests: XCTestCase {
         let back = app.buttons["sudoku.endCard.secondary"]
         XCTAssertTrue(back.waitForExistence(timeout: 6))
         back.tap()
-        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 5), "back on Home")
+        // Back lands on the tab the game was launched from (D-15): Library.
+        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 5), "back on Library")
+        XCTAssertTrue(app.tabBars.buttons["Library"].isSelected, "the Library tab is selected")
     }
 
     /// D-17: Sudoku's settings menu offers a one-tap jump to three cells from
