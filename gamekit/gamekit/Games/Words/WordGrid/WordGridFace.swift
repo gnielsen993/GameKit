@@ -67,6 +67,7 @@ enum WordGridFace {
                 kind: .wordGrid,
                 key: WordGridSaveState.key(mode: mode),
                 as: WordGridSaveState.self,
+                opens: [.wordGrid(mode)],
                 isResumable: { $0.isResumable },
                 face: { WordGridFace.face(from: $0) }
             )

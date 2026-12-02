@@ -23,13 +23,14 @@ final class WordGridViewModel {
     var invalidCount = 0
     var finishCount = 0
 
-    init(mode: WordGridMode? = nil, userDefaults: UserDefaults = .standard) {
+    init(mode: WordGridMode? = nil, userDefaults: UserDefaults = .standard, entry: SaveEntry = .ask) {
         let selectedMode = mode ?? Self.lastMode(userDefaults: userDefaults)
         self.mode = selectedMode
         self.userDefaults = userDefaults
         self.board = WordGridEngine.makeBoard()
         self.remainingSeconds = selectedMode == .timed ? WordGridEngine.timedDuration : 0
         loadPendingSave()
+        consumePendingSave(entry)
         startTimerIfNeeded()
     }
 

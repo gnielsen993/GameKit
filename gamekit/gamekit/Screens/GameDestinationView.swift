@@ -62,11 +62,11 @@ struct GameDestinationView: View {
                 .videoModeAware(minBoardHeight: 480)
                 .disableInteractivePop()
         case .fiveLetter(let mode):
-            FiveLetterGameView(initialMode: mode)
+            FiveLetterGameView(initialMode: mode, entry: launch.entry)
                 .videoModeAware(minBoardHeight: 480)
                 .disableInteractivePop()
         case .wordGrid(let mode):
-            WordGridGameView(initialMode: mode)
+            WordGridGameView(initialMode: mode, entry: launch.entry)
                 .videoModeAware(minBoardHeight: 480)
                 .disableInteractivePop()
         // ADR ARCADE-08 amendments (15-VIDEO-MODE-ADR.md): Stack adopted 2026-07-02 —

@@ -130,3 +130,42 @@ extension SaveSlotCatalogTests {
         #expect(descriptor.launchRoute(Data("not json".utf8)) == nil)
     }
 }
+
+// MARK: - Five Letter, Word Grid (20-05)
+
+extension SaveSlotCatalogTests {
+
+    @Test("every Five Letter slot opens exactly its own mode")
+    func fiveLetterSlotsOpenTheirRoute() throws {
+        try expectOneRoutePerSlot(.fiveLetter, prefix: "fiveLetter.saveState.", count: 2)
+        for mode in FiveLetterMode.allCases {
+            let descriptor = try #require(SaveSlotCatalog.allDescriptors.first {
+                $0.key == FiveLetterSaveState.key(mode: mode)
+            })
+            #expect(descriptor.opens == [.fiveLetter(mode)])
+        }
+    }
+
+    @Test("a stored valid Five Letter save reads back with the route that resumes it")
+    func storedFiveLetterReadsBackWithRoute() throws {
+        let route = try storedRoute(SaveFixtures.fiveLetterValid(), key: FiveLetterSaveState.key(mode: .unlimited))
+        #expect(route == .fiveLetter(.unlimited))
+    }
+
+    @Test("every Word Grid slot opens exactly its own mode")
+    func wordGridSlotsOpenTheirRoute() throws {
+        try expectOneRoutePerSlot(.wordGrid, prefix: "wordGrid.saveState.", count: 2)
+        for mode in WordGridMode.allCases {
+            let descriptor = try #require(SaveSlotCatalog.allDescriptors.first {
+                $0.key == WordGridSaveState.key(mode: mode)
+            })
+            #expect(descriptor.opens == [.wordGrid(mode)])
+        }
+    }
+
+    @Test("a stored valid Word Grid save reads back with the route that resumes it")
+    func storedWordGridReadsBackWithRoute() throws {
+        let route = try storedRoute(SaveFixtures.wordGridValid(), key: WordGridSaveState.key(mode: .relaxed))
+        #expect(route == .wordGrid(.relaxed))
+    }
+}

@@ -83,6 +83,7 @@ enum FiveLetterFace {
                 kind: .fiveLetter,
                 key: FiveLetterSaveState.key(mode: mode),
                 as: FiveLetterSaveState.self,
+                opens: [.fiveLetter(mode)],
                 isResumable: { $0.isResumable },
                 face: { FiveLetterFace.face(from: $0) }
             )

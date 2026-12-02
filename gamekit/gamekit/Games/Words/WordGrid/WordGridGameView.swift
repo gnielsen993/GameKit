@@ -38,8 +38,8 @@ struct WordGridGameView: View {
     @State private var didInjectStats = false
     @State private var bannerDismissed = false
 
-    init(initialMode: WordGridMode? = nil) {
-        _viewModel = State(initialValue: WordGridViewModel(mode: initialMode))
+    init(initialMode: WordGridMode? = nil, entry: SaveEntry = .ask) {
+        _viewModel = State(initialValue: WordGridViewModel(mode: initialMode, entry: entry))
     }
 
     var theme: Theme { themeManager.theme(using: colorScheme) }

@@ -22,7 +22,7 @@ final class FiveLetterViewModel {
     var invalidCount = 0
     var winCount = 0
 
-    init(mode: FiveLetterMode? = nil, userDefaults: UserDefaults = .standard) {
+    init(mode: FiveLetterMode? = nil, userDefaults: UserDefaults = .standard, entry: SaveEntry = .ask) {
         let selectedMode = mode ?? Self.lastMode(userDefaults: userDefaults)
         self.mode = selectedMode
         self.userDefaults = userDefaults
@@ -33,6 +33,7 @@ final class FiveLetterViewModel {
         if !loadCompletedDailyIfNeeded() {
             loadPendingSave()
         }
+        consumePendingSave(entry)
     }
 
     var guessesRemaining: Int { 6 - guesses.count }
