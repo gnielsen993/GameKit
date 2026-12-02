@@ -153,6 +153,7 @@ enum MergeFace {
                 kind: .merge,
                 key: MergeSaveState.key(mode: mode),
                 as: MergeSaveState.self,
+                opens: [.merge(mode)],
                 isResumable: { $0.isResumable },
                 face: { MergeFace.face(from: $0) }
             )

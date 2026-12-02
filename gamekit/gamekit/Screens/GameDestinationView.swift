@@ -11,8 +11,8 @@
 //  switch, so no game file changes for it.
 //
 //  `launch.entry` reaches each saving game, so a Home Continue piece resumes
-//  without the prompt (D-07). Sudoku takes it in 20-01; the other saving
-//  games gain it in 20-04 and 20-05.
+//  without the prompt (D-07). Sudoku took it in 20-01; Minesweeper, Merge
+//  and Nonogram in 20-04; the other saving games gain it in 20-04 and 20-05.
 //
 
 import SwiftUI
@@ -33,15 +33,15 @@ struct GameDestinationView: View {
                 .videoModeAware(minBoardHeight: 480)
                 .disableInteractivePop()
         case .minesweeper(let difficulty):
-            MinesweeperGameView(initialDifficulty: difficulty)
+            MinesweeperGameView(initialDifficulty: difficulty, entry: launch.entry)
                 .videoModeAware(minBoardHeight: 480)
                 .disableInteractivePop()
         case .merge(let mode):
-            MergeGameView(initialMode: mode)
+            MergeGameView(initialMode: mode, entry: launch.entry)
                 .videoModeAware(minBoardHeight: 480)
                 .disableInteractivePop()
         case .nonogram(let difficulty, let mode):
-            NonogramGameView(initialDifficulty: difficulty, initialMode: mode)
+            NonogramGameView(initialDifficulty: difficulty, initialMode: mode, entry: launch.entry)
                 .videoModeAware(minBoardHeight: 480)
                 .disableInteractivePop()
         case .sudoku(let difficulty, let mode):

@@ -80,8 +80,12 @@ struct MinesweeperGameView: View {
 
     var theme: Theme { themeManager.theme(using: colorScheme) }
 
-    init(initialDifficulty: MinesweeperDifficulty? = nil) {
+    /// `.resume` when Home's Continue piece opened this board (D-07).
+    private let entry: SaveEntry
+
+    init(initialDifficulty: MinesweeperDifficulty? = nil, entry: SaveEntry = .ask) {
         _viewModel = State(initialValue: MinesweeperViewModel(difficulty: initialDifficulty))
+        self.entry = entry
     }
 
     var body: some View {
@@ -208,6 +212,7 @@ struct MinesweeperGameView: View {
             didInjectStats = true
             let stats = GameStats(modelContext: modelContext)
             viewModel.attachGameStats(stats)
+            viewModel.consumePendingSave(entry)
         }
         .gameDrawerDialog(
             isPresented: viewModel.pendingSaveState != nil,

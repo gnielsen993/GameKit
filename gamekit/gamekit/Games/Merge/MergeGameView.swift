@@ -58,8 +58,12 @@ struct MergeGameView: View {
 
     var theme: Theme { themeManager.theme(using: colorScheme) }
 
-    init(initialMode: MergeMode? = nil) {
+    /// `.resume` when Home's Continue piece opened this board (D-07).
+    private let entry: SaveEntry
+
+    init(initialMode: MergeMode? = nil, entry: SaveEntry = .ask) {
         _viewModel = State(initialValue: MergeViewModel(mode: initialMode))
+        self.entry = entry
     }
 
     var body: some View {
@@ -146,6 +150,7 @@ struct MergeGameView: View {
             didInjectStats = true
             let stats = GameStats(modelContext: modelContext)
             viewModel.attachGameStats(stats)
+            viewModel.consumePendingSave(entry)
         }
     }
 
