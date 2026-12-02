@@ -5,11 +5,11 @@ milestone_name: Personal Home
 current_phase: 20
 current_phase_name: Personal Home
 status: executing
-stopped_at: Completed 20-06-PLAN.md
-last_updated: "2026-12-02T07:22:35.949Z"
+stopped_at: Completed 20-07-PLAN.md
+last_updated: "2026-12-02T18:17:42.300Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 20 execution started
-state_head: 97cdf7d21ff2cb01b681fbc947cd941870477b9b
+state_head: 2b6b3347645eb3eb95c29e9daa5fe17a695f1c1f
 progress:
   total_phases: 8
   completed_phases: 11
@@ -66,7 +66,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20 (Personal Home) — EXECUTING
-Plan: 7 of 15
+Plan: 8 of 15
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -286,6 +286,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 20 P04 | 20min | 2 tasks | 18 files |
 | Phase 20 P05 | 57min | 2 tasks | 17 files |
 | Phase 20 P06 | 28min | 2 tasks | 16 files |
+| Phase 20 P07 | 14min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -593,6 +594,9 @@ Recent decisions affecting current work:
 - [Phase 20]: 20-06: SavedGamesSnapshot and SavedFace stay main-actor isolated; GameRoute's Equatable conformance is main-actor isolated
 - [Phase 20]: 20-06: See all reloads its list on every appearance and releases it on disappearance
 - [Phase 20]: 20-06: working sizes lead 120 pt, Continue pieces 88 pt, See all rows 44 pt; settled in 20-12
+- [Phase 20]: Pin format confirmed by Gabe 2026-12-02 (option A): GameKind raw value plus the mode's save-slot suffix (dotted for Sudoku and Nonogram, deal for FreeCell Deal #); backup stays version 3; chip ids never stored
+- [Phase 20]: Pins are preferences in UserDefaults gamekit.pins: survive Reset stats, not synced; a backup applies stats first, then pins only on success; a backup without pins leaves them; over six keeps the first six
+- [Phase 20]: SaveSlotCatalog.key(opening:) matches on game and save name (modeKey), not the literal route, so Math Crossword chips (Easy) find their slot (easy)
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -621,8 +625,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-02T07:22:35.759Z
-Stopped at: Completed 20-06-PLAN.md
+Last session: 2026-12-02T18:17:42.106Z
+Stopped at: Completed 20-07-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
