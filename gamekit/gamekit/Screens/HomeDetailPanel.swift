@@ -1,25 +1,72 @@
+//
+//  HomeDetailPanel.swift
+//  gamekit
+//
+//  The mode panel (D-13): one component, shown two ways. Library expands it
+//  in place under the selected tile; Home raises it as a sheet for a
+//  whole-game pin (RootSheet.modePanel). Props only (CLAUDE.md §8.2): the
+//  presenter supplies the face, the pin state and what each tap does.
+//
+//  Phase 20 (D-09): every mode chip carries its own pin toggle
+//  (`HomeModeChip`), and the header has a "Pin game" control for the whole
+//  game. The two are labelled apart (D-06). At six pins every control that
+//  would add a pin is disabled and one line of text under the header says
+//  why; nothing pops up.
+//
+//  The header wears the game's own face (DESIGN.md §0 rule 4): the newest
+//  saved board when the presenter has one, else the opening. It sits on a
+//  flat tile in the game's color, because it is not pressable (§0 rule 2).
+//
+//  At accessibility text sizes the header stacks and both chip grids become
+//  one column, so the title does not truncate and no mode name hyphenates
+//  (19.2 deferred item, research Pitfall 9).
+//
+
 import SwiftUI
 import DesignKit
 
 struct HomeDetailPanel: View {
     let descriptor: GameDescriptor
     let theme: Theme
+    /// What the header tile wears: a saved board or the game's opening.
+    let headerFace: TileFace
+    let isPinned: (PinID) -> Bool
+    /// False at six pins: controls that would add a pin are disabled.
+    let canPinMore: Bool
+    let onTogglePin: (PinID) -> Void
     var onSelect: (GameRoute) -> Void
     var onStats: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedModeId: String
 
-    init(descriptor: GameDescriptor, theme: Theme,
+    /// Size of the header's face tile (the 1.6 icon tile's size).
+    private static let headerFaceSize: CGFloat = 64
+    /// Narrowest chip column before the grid drops a column.
+    private static let chipMinWidth: CGFloat = 140
+    /// HIG minimum touch target for the Pin game control.
+    private static let minTarget: CGFloat = 44
+
+    init(descriptor: GameDescriptor, theme: Theme, headerFace: TileFace,
+         isPinned: @escaping (PinID) -> Bool, canPinMore: Bool,
+         onTogglePin: @escaping (PinID) -> Void,
          onSelect: @escaping (GameRoute) -> Void,
          onStats: @escaping () -> Void) {
         self.descriptor = descriptor
         self.theme = theme
+        self.headerFace = headerFace
+        self.isPinned = isPinned
+        self.canPinMore = canPinMore
+        self.onTogglePin = onTogglePin
         self.onSelect = onSelect
         self.onStats = onStats
         _selectedModeId = State(initialValue: descriptor.modes.first?.id ?? "")
     }
 
     private var hasParentChips: Bool { descriptor.modes.first?.route == nil }
+    private var isLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var title: String { String(localized: "\(descriptor.titleKey)") }
+    private var wholeGame: PinID { PinID(kind: descriptor.kind) }
 
     private var selectedParent: GameModeChip? {
         descriptor.modes.first(where: { $0.id == selectedModeId })
@@ -28,6 +75,13 @@ struct HomeDetailPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
+            if !canPinMore {
+                Text(String(localized: "Six pins is the most. Remove one on Home to pin another."))
+                    .font(theme.typography.caption)
+                    .foregroundStyle(theme.colors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, theme.spacing.s)
+            }
             Divider().padding(.vertical, theme.spacing.m)
             modeSection
             statsLink
@@ -42,19 +96,81 @@ struct HomeDetailPanel: View {
 
     // MARK: - Header
 
+    @ViewBuilder
     private var header: some View {
-        HStack(spacing: theme.spacing.m) {
-            iconTile(size: 64)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(String(localized: "\(descriptor.titleKey)"))
-                    .font(theme.typography.headline)
-                    .foregroundStyle(theme.colors.textPrimary)
-                Text(descriptor.shortMeta)
-                    .font(theme.typography.caption)
-                    .foregroundStyle(theme.colors.textSecondary)
+        if isLargeText {
+            VStack(alignment: .leading, spacing: theme.spacing.s) {
+                HStack(alignment: .center, spacing: theme.spacing.m) {
+                    faceTile
+                    Spacer(minLength: 0)
+                    pinGameControl
+                }
+                titleBlock
             }
-            Spacer(minLength: 0)
+        } else {
+            HStack(spacing: theme.spacing.m) {
+                faceTile
+                titleBlock
+                Spacer(minLength: 0)
+                pinGameControl
+            }
         }
+    }
+
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.xs) {
+            Text(title)
+                .font(theme.typography.headline)
+                .foregroundStyle(theme.colors.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(descriptor.shortMeta)
+                .font(theme.typography.caption)
+                .foregroundStyle(theme.colors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// The game's face on a flat tile in its color: not a piece, because it
+    /// is not pressable (DESIGN.md §0 rule 2).
+    private var faceTile: some View {
+        let size = Self.headerFaceSize
+        let tint = descriptor.kind.accentColor(theme: theme)
+        return MiniBoardView(
+            face: headerFace.face.drawn(onTile: size),
+            theme: theme,
+            tint: tint,
+            onTint: descriptor.kind.inkOnAccent
+        )
+        .padding(size * HomeGameTile.faceInsetFraction)
+        .frame(width: size, height: size)
+        .background(
+            RoundedRectangle(cornerRadius: theme.radii.card, style: .continuous)
+                .fill(tint)
+        )
+        .accessibilityHidden(true)
+    }
+
+    private var pinGameControl: some View {
+        let pinned = isPinned(wholeGame)
+        let enabled = pinned || canPinMore
+        return Button { onTogglePin(wholeGame) } label: {
+            Label(
+                pinned ? String(localized: "Unpin game") : String(localized: "Pin game"),
+                systemImage: pinned ? "pin.fill" : "pin"
+            )
+            .font(theme.typography.caption.weight(.semibold))
+            .foregroundStyle(
+                enabled ? descriptor.kind.accentColor(theme: theme) : theme.colors.textTertiary
+            )
+            .frame(minHeight: Self.minTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(
+            pinned ? Text("Unpin the whole game, \(title)") : Text("Pin the whole game, \(title)")
+        )
+        .accessibilityHint(enabled ? Text(verbatim: "") : Text("Six pins is the most. Remove one on Home first."))
     }
 
     // MARK: - Mode section
@@ -68,13 +184,13 @@ struct HomeDetailPanel: View {
                 sectionLabel("DIFFICULTY")
                     .padding(.top, theme.spacing.xs)
                 if let parent = selectedParent {
-                    difficultyGrid(parent.subModes)
+                    chipGrid(parent.subModes)
                 }
             }
         } else {
             VStack(alignment: .leading, spacing: theme.spacing.s) {
                 sectionLabel("MODE / DIFFICULTY")
-                leafGrid(descriptor.modes)
+                chipGrid(descriptor.modes)
             }
         }
     }
@@ -110,61 +226,41 @@ struct HomeDetailPanel: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - Difficulty grid
+    // MARK: - Chip grid
 
-    private func difficultyGrid(_ chips: [GameModeChip]) -> some View {
-        let columns = [GridItem(.flexible()), GridItem(.flexible())]
+    /// Leaf and difficulty chips alike: as many columns as fit at
+    /// `chipMinWidth`, one column at accessibility text sizes.
+    private func chipGrid(_ chips: [GameModeChip]) -> some View {
+        let columns = isLargeText
+            ? [GridItem(.flexible())]
+            : [GridItem(.adaptive(minimum: Self.chipMinWidth), spacing: theme.spacing.s)]
         return LazyVGrid(columns: columns, spacing: theme.spacing.s) {
             ForEach(chips) { chip in
                 if let route = chip.route {
-                    Button { onSelect(route) } label: { chipLabel(chip) }
-                        .buttonStyle(.plain)
+                    modeChip(chip, route: route)
                 }
             }
         }
     }
 
-    private func leafGrid(_ chips: [GameModeChip]) -> some View {
-        let columns = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
-        return LazyVGrid(columns: columns, spacing: theme.spacing.s) {
-            ForEach(chips) { chip in
-                if let route = chip.route {
-                    Button { onSelect(route) } label: { chipLabel(chip) }
-                        .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func chipLabel(_ chip: GameModeChip) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(String(localized: "\(chip.labelKey)"))
-                .font(theme.typography.body.weight(.semibold))
-                .foregroundStyle(theme.colors.textPrimary)
-            if !chip.detailKey.isEmpty {
-                Text(chip.detailKey.uppercased())
-                    .font(.system(size: 9.5, weight: .medium, design: .monospaced))
-                    .foregroundStyle(theme.colors.textSecondary)
-                    .kerning(0.5)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, theme.spacing.s)
-        .padding(.vertical, theme.spacing.s)
-        .background(
-            RoundedRectangle(cornerRadius: theme.radii.chip, style: .continuous)
-                .fill(theme.colors.background)
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.radii.chip, style: .continuous)
-                        .stroke(theme.colors.border.opacity(0.6), lineWidth: 1)
-                )
+    private func modeChip(_ chip: GameModeChip, route: GameRoute) -> some View {
+        let pin = PinID(route: route)
+        let label = GameDescriptor.modeLabel(for: route) ?? title
+        return HomeModeChip(
+            chip: chip,
+            route: route,
+            modeLabel: label,
+            isPinned: pin.map(isPinned) ?? false,
+            canPin: pin != nil && canPinMore,
+            theme: theme,
+            onSelect: { onSelect(route) },
+            onTogglePin: { if let pin { onTogglePin(pin) } }
         )
     }
 
     private func sectionLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+            .font(theme.typography.caption.monospaced().weight(.semibold))
             .foregroundStyle(theme.colors.textSecondary)
             .kerning(1.4)
     }
@@ -176,21 +272,11 @@ struct HomeDetailPanel: View {
                     .font(theme.typography.caption.weight(.semibold))
                     .foregroundStyle(descriptor.kind.accentColor(theme: theme))
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(theme.typography.caption.weight(.semibold))
                     .foregroundStyle(descriptor.kind.accentColor(theme: theme).opacity(0.7))
             }
         }
         .buttonStyle(.plain)
         .padding(.top, theme.spacing.m)
-    }
-
-    private func iconTile(size: CGFloat) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .fill(descriptor.kind.accentColor(theme: theme))
-                .shadow(color: descriptor.kind.accentColor(theme: theme).opacity(0.45), radius: 10, x: 0, y: 6)
-            GameIconView(kind: descriptor.kind, size: size * 0.54)
-        }
-        .frame(width: size, height: size)
     }
 }

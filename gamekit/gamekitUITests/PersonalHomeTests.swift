@@ -12,14 +12,14 @@ final class PersonalHomeTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(_ args: [String] = []) -> XCUIApplication {
+    func launch(_ args: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO"] + args
         app.launch()
         return app
     }
 
-    private func keep(_ app: XCUIApplication, _ name: String) {
+    func keep(_ app: XCUIApplication, _ name: String) {
         Thread.sleep(forTimeInterval: 0.5)
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name
@@ -27,11 +27,11 @@ final class PersonalHomeTests: XCTestCase {
         add(shot)
     }
 
-    private func resumePiece(_ app: XCUIApplication) -> XCUIElement {
+    func resumePiece(_ app: XCUIApplication) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Resume Sudoku")).firstMatch
     }
 
-    private func resumePrompt(_ app: XCUIApplication) -> XCUIElement {
+    func resumePrompt(_ app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)["Resume puzzle?"]
     }
 
@@ -136,7 +136,7 @@ final class PersonalHomeTests: XCTestCase {
 
     // MARK: - Continue and See all (20-06)
 
-    private static let presets: [(String, [String])] = [
+    static let presets: [(String, [String])] = [
         ("classic", ["-designkit.theme.preset", "classicMuted", "-designkit.theme.mode", "light"]),
         ("dracula", ["-designkit.theme.preset", "dracula", "-designkit.theme.mode", "dark"]),
     ]

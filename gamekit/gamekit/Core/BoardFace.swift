@@ -172,7 +172,7 @@ nonisolated struct TileFace: Equatable, Sendable {
 }
 
 /// Layout of a face inside whatever square the tile gives it. Geometry is
-/// proportional to the cell, as `GameIconView` scales to its canvas.
+/// proportional to the cell, as the 1.6 game icons scaled to their canvas.
 nonisolated enum FaceMetrics {
     /// The small-size rule: a face keeps its tones at every tile size and
     /// drops any glyph that would be drawn below this floor, so a small tile

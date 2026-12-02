@@ -13,8 +13,9 @@
 //  Saved faces come from the root's snapshot (`SavedGames`); this view never
 //  reads a save slot itself.
 //  Open state: selected tile at 96pt; all others shrink to 44pt in a
-//  horizontal ScrollView strip; HomeDetailPanel appears below. Tapping the
-//  background collapses either.
+//  horizontal ScrollView strip; HomeDetailPanel appears below, wearing the
+//  tile's face and the pin controls (20-08, D-09); pins go straight to the
+//  environment's `PinStore`. Tapping the background collapses either.
 //
 //  The top chrome is the shared `appChrome`. This view owns no sheet: Stats
 //  (focused on the panel's game), Settings and Video Mode go up through
@@ -42,6 +43,7 @@ struct LibraryView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.settingsStore) private var settingsStore
+    @Environment(\.pinStore) private var pinStore
 
     @State private var expandedKind: GameKind?
     @State private var upcomingOpen = false
@@ -82,6 +84,10 @@ struct LibraryView: View {
                             HomeDetailPanel(
                                 descriptor: descriptor,
                                 theme: theme,
+                                headerFace: faces.tileFace(for: kind),
+                                isPinned: pinStore.contains,
+                                canPinMore: !pinStore.isFull,
+                                onTogglePin: togglePin,
                                 onSelect: { route in
                                     collapse()
                                     launch(GameLaunch(route: route))
@@ -120,6 +126,18 @@ struct LibraryView: View {
                     theme: theme
                 )
             }
+        }
+    }
+
+    // MARK: - Pins (D-09)
+
+    /// Pin or unpin from the panel. `PinStore` refuses a seventh pin; the
+    /// panel has already disabled the control that would ask for it.
+    private func togglePin(_ pin: PinID) {
+        if pinStore.contains(pin) {
+            pinStore.unpin(pin)
+        } else {
+            pinStore.pin(pin)
         }
     }
 
