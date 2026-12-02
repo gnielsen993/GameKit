@@ -5,11 +5,11 @@ milestone_name: Personal Home
 current_phase: 20
 current_phase_name: Personal Home
 status: executing
-stopped_at: Completed 20-04-PLAN.md
-last_updated: "2026-12-02T05:46:31.116Z"
+stopped_at: Completed 20-05-PLAN.md
+last_updated: "2026-12-02T06:49:17.159Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 20 execution started
-state_head: 590082f0ecf091ded574db5d5aed8866e894b138
+state_head: 6e55bf1d2ebc63ca5f96ead3e52f692273e155be
 progress:
   total_phases: 8
   completed_phases: 11
@@ -66,7 +66,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20 (Personal Home) — EXECUTING
-Plan: 5 of 15
+Plan: 6 of 15
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -284,6 +284,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 20 P02 | 87 min | 2 tasks | 10 files |
 | Phase 20 P03 | 18 min | 2 tasks | 21 files |
 | Phase 20 P04 | 20min | 2 tasks | 18 files |
+| Phase 20 P05 | 57min | 2 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -586,6 +587,8 @@ Recent decisions affecting current work:
 - [Phase 20]: 20-03: back control's VoiceOver label is plain Back (true from either tab); Upcoming opens in place below a flat Library row; RootSheet is the single sheet owner
 - [Phase 20]: 20-04: FreeCell consumes the pending save after its Deal # check, so no deal-entry sheet can open over a resumed board
 - [Phase 20]: 20-04: FreeCell's resume route is read from the save: known difficulty gives .random(d), otherwise .deal(dealNumber), never .enterDeal
+- [Phase 20]: 20-05: an unfinished Five Letter Daily from an earlier day appears in Continue and resumes as the game resumes it (Continue mirrors the game, D-20); shown to Gabe in 20-12
+- [Phase 20]: 20-05: Five Letter, Word Grid and Math Crossword consume the pending save inside the view model init, right after the existing read, so no dialog frame is drawn
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -614,8 +617,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-02T05:46:30.933Z
-Stopped at: Completed 20-04-PLAN.md
+Last session: 2026-12-02T06:49:16.967Z
+Stopped at: Completed 20-05-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
