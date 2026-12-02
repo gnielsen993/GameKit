@@ -30,21 +30,58 @@ enum SlotReading: Equatable {
     case noFace
 }
 
-/// One save slot: which game, its UserDefaults key, and how to turn its
-/// bytes into a reading using the game's own resumable rule and mapper.
+/// One save slot: which game, its UserDefaults key, the routes that open it,
+/// and how to turn its bytes into a reading using the game's own resumable
+/// rule and mapper.
 struct SaveSlotDescriptor {
     let kind: GameKind
     let key: String
+    /// The mode routes that open this slot (Phase 20). Empty for a game whose
+    /// slots have not been given routes yet.
+    let opens: [GameRoute]
+    /// The route that resumes the save these bytes hold, or nil. Total: bytes
+    /// that do not decode give nil, never a trap.
+    let launchRoute: (Data) -> GameRoute?
     let read: (Data) -> SlotReading
 
+    /// `read` is last so a trailing closure still binds to it.
+    init(
+        kind: GameKind,
+        key: String,
+        opens: [GameRoute] = [],
+        launchRoute: @escaping (Data) -> GameRoute? = { _ in nil },
+        read: @escaping (Data) -> SlotReading
+    ) {
+        self.kind = kind
+        self.key = key
+        self.opens = opens
+        self.launchRoute = launchRoute
+        self.read = read
+    }
+
+    /// `launch` reads the route from the save itself, for a slot several
+    /// modes share; without it the slot resumes through `opens.first`, and
+    /// the bytes are not decoded a second time.
     static func make<S: Decodable>(
         kind: GameKind,
         key: String,
         as type: S.Type,
+        opens: [GameRoute] = [],
+        launch: ((S) -> GameRoute)? = nil,
         isResumable: @escaping (S) -> Bool,
         face: @escaping (S) -> BoardFace?
     ) -> SaveSlotDescriptor {
-        SaveSlotDescriptor(kind: kind, key: key) { data in
+        let firstOpen = opens.first
+        let launchRoute: (Data) -> GameRoute?
+        if let launch {
+            launchRoute = { data in
+                guard let save = try? JSONDecoder().decode(S.self, from: data) else { return nil }
+                return launch(save)
+            }
+        } else {
+            launchRoute = { _ in firstOpen }
+        }
+        return SaveSlotDescriptor(kind: kind, key: key, opens: opens, launchRoute: launchRoute) { data in
             guard let save = try? JSONDecoder().decode(S.self, from: data) else { return .undecodable }
             guard isResumable(save) else { return .notResumable }
             guard let board = face(save) else { return .noFace }
@@ -56,6 +93,14 @@ struct SaveSlotDescriptor {
 struct SavedFace: Equatable {
     let slot: SavedSlot
     let face: BoardFace
+    /// The route that resumes this save, when its slot has one (Phase 20).
+    let route: GameRoute?
+
+    init(slot: SavedSlot, face: BoardFace, route: GameRoute? = nil) {
+        self.slot = slot
+        self.face = face
+        self.route = route
+    }
 }
 
 /// Read-only view of every registered save slot (D-09). The type exposes no
@@ -96,8 +141,7 @@ struct SaveSlotCatalog {
 
     /// The slot's face, read again from its bytes, or nil.
     func face(for slot: SavedSlot) -> BoardFace? {
-        if case .face(let board) = reading(for: slot) { return board }
-        return nil
+        savedFace(for: slot)?.face
     }
 
     /// Every slot that reads as a face, newest first, across all games;
@@ -108,8 +152,8 @@ struct SaveSlotCatalog {
         if let limit, limit <= 0 { return [] }
         var result: [SavedFace] = []
         for slot in headers() {
-            guard case .face(let board) = reading(for: slot) else { continue }
-            result.append(SavedFace(slot: slot, face: board))
+            guard let saved = savedFace(for: slot) else { continue }
+            result.append(saved)
             if let limit, result.count >= limit { break }
         }
         return result
@@ -120,24 +164,27 @@ struct SaveSlotCatalog {
     func newestFaceByGame() -> [GameKind: SavedFace] {
         var result: [GameKind: SavedFace] = [:]
         for slot in headers() where result[slot.kind] == nil {
-            if case .face(let board) = reading(for: slot) {
-                result[slot.kind] = SavedFace(slot: slot, face: board)
+            if let saved = savedFace(for: slot) {
+                result[slot.kind] = saved
             }
         }
         return result
     }
 
-    private func reading(for slot: SavedSlot) -> SlotReading? {
+    /// The slot's face and its resume route, from one read of its bytes, or
+    /// nil when the slot is absent or does not read as a face.
+    private func savedFace(for slot: SavedSlot) -> SavedFace? {
         guard let descriptor = descriptors.first(where: { $0.key == slot.key }),
               let data = userDefaults.data(forKey: slot.key) else { return nil }
         let reading = descriptor.read(data)
         switch reading {
-        case .face: break
+        case .face(let board):
+            return SavedFace(slot: slot, face: board, route: descriptor.launchRoute(data))
         case .undecodable: log(slot.key, "undecodable")
         case .notResumable: log(slot.key, "notResumable")
         case .noFace: log(slot.key, "noFace")
         }
-        return reading
+        return nil
     }
 
     private func log(_ key: String, _ reason: String) {

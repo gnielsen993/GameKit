@@ -33,8 +33,12 @@ struct SudokuGameView: View {
     @Environment(\.videoModeStore) var videoModeStore
     @Environment(\.videoModeCompactness) var videoModeCompactness
 
-    init(initialDifficulty: SudokuDifficulty? = nil, initialMode: SudokuGameMode? = nil) {
+    /// `.resume` from a Home Continue piece skips the resume prompt (D-07).
+    private let entry: SaveEntry
+
+    init(initialDifficulty: SudokuDifficulty? = nil, initialMode: SudokuGameMode? = nil, entry: SaveEntry = .ask) {
         _viewModel = State(initialValue: SudokuViewModel(difficulty: initialDifficulty, mode: initialMode))
+        self.entry = entry
     }
 
     var theme: Theme { themeManager.theme(using: colorScheme) }
@@ -140,6 +144,7 @@ struct SudokuGameView: View {
             didInjectStats = true
             let stats = GameStats(modelContext: modelContext)
             viewModel.attachGameStats(stats)
+            viewModel.consumePendingSave(entry)
         }
     }
 

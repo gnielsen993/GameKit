@@ -2,16 +2,23 @@
 //  RootTabView.swift
 //  gamekit
 //
-//  Root scene wrapper. Tab bar removed — Home is the sole root surface;
-//  Settings/Stats/Account reach through a profile button on HomeView's
-//  toolbar (sheet routing). RootTabView retains the IntroFlow + scenePhase
-//  + AuthStore alert wiring so those side effects keep firing exactly once
-//  at the scene root.
+//  Root scene wrapper. Phase 20 (D-14, D-15): a system tab bar with exactly
+//  two tabs, Home and Library, each with its own NavigationStack and path.
+//  Both stacks register the one destination switch (`gameDestinations()`),
+//  which hides the tab bar while a game is open; Back pops the stack the
+//  game was pushed on, so it lands on the tab it was launched from. A cold
+//  launch always opens on Home: the selection is plain view state, never
+//  persisted. Settings, Stats and Video Mode stay on the Library toolbar
+//  until 20-03 gives them one owner here.
+//
+//  RootTabView retains the IntroFlow + scenePhase + AuthStore wiring on its
+//  outer Group so those side effects keep firing exactly once at the scene
+//  root; no tab content carries a scenePhase side effect.
 //
 //  P5 (D-23, SHELL-04): routes directly to the 3-step IntroFlowView when
 //  settingsStore.hasSeenIntro is false. IntroFlowView writes the flag on
-//  Skip / Done, then the root crossfades to HomeView. Returning launches
-//  construct HomeView directly, so neither path flashes the other.
+//  Skip / Done, then the root crossfades to the tabs. Returning launches
+//  construct the tabs directly, so neither path flashes the other.
 //
 //  P6 (D-13/D-14): observes scenePhase to call
 //  AuthStore.validateOnSceneActive() on every .active transition (D-14
@@ -29,6 +36,11 @@
 import SwiftUI
 import DesignKit
 
+enum AppTab: Hashable {
+    case home
+    case library
+}
+
 struct RootTabView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
@@ -37,6 +49,11 @@ struct RootTabView: View {
     @Environment(\.authStore) private var authStore
     @Environment(\.appStartupController) private var startupController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Always Home on a cold launch (D-15); never persisted.
+    @State private var selection: AppTab = .home
+    @State private var homePath: [GameLaunch] = []
+    @State private var libraryPath: [GameLaunch] = []
 
     private var theme: Theme { themeManager.theme(using: colorScheme) }
     private var destinationAnimation: Animation? {
@@ -48,7 +65,7 @@ struct RootTabView: View {
     var body: some View {
         Group {
             if settingsStore.hasSeenIntro {
-                HomeView()
+                tabs
                     .transition(.opacity)
             } else {
                 IntroFlowView()
@@ -77,6 +94,31 @@ struct RootTabView: View {
                 settingsStore.cloudSyncEnabled = false
                 Task { await startupController?.reconfigure(cloudSyncEnabled: false) }
             }
+        }
+    }
+
+    private var tabs: some View {
+        TabView(selection: $selection) {
+            NavigationStack(path: $homePath) {
+                HomeView(
+                    launch: { homePath.append($0) },
+                    isAtRoot: homePath.isEmpty
+                )
+                .gameDestinations()
+            }
+            .tabItem { Label(String(localized: "Home"), systemImage: "house") }
+            .tag(AppTab.home)
+
+            NavigationStack(path: $libraryPath) {
+                LibraryView(
+                    launch: { libraryPath.append($0) },
+                    isAtRoot: libraryPath.isEmpty,
+                    isSelected: selection == .library
+                )
+                .gameDestinations()
+            }
+            .tabItem { Label(String(localized: "Library"), systemImage: "square.grid.2x2") }
+            .tag(AppTab.library)
         }
     }
 }
