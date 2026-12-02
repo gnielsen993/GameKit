@@ -5,11 +5,11 @@ milestone_name: Personal Home
 current_phase: 20
 current_phase_name: Personal Home
 status: executing
-stopped_at: Completed 20-07-PLAN.md
-last_updated: "2026-12-02T18:17:42.300Z"
+stopped_at: Completed 20-08-PLAN.md
+last_updated: "2026-12-02T19:40:56.366Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 20 execution started
-state_head: 2b6b3347645eb3eb95c29e9daa5fe17a695f1c1f
+state_head: 1f71f3caa65045afdfe79e5912dcd9929fa46a77
 progress:
   total_phases: 8
   completed_phases: 11
@@ -66,7 +66,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20 (Personal Home) — EXECUTING
-Plan: 8 of 15
+Plan: 9 of 15
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -287,6 +287,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 20 P05 | 57min | 2 tasks | 17 files |
 | Phase 20 P06 | 28min | 2 tasks | 16 files |
 | Phase 20 P07 | 14min | 3 tasks | 11 files |
+| Phase 20 P08 | 76 min | 2 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -597,6 +598,11 @@ Recent decisions affecting current work:
 - [Phase 20]: Pin format confirmed by Gabe 2026-12-02 (option A): GameKind raw value plus the mode's save-slot suffix (dotted for Sudoku and Nonogram, deal for FreeCell Deal #); backup stays version 3; chip ids never stored
 - [Phase 20]: Pins are preferences in UserDefaults gamekit.pins: survive Reset stats, not synced; a backup applies stats first, then pins only on success; a backup without pins leaves them; over six keeps the first six
 - [Phase 20]: SaveSlotCatalog.key(opening:) matches on game and save name (modeKey), not the literal route, so Math Crossword chips (Easy) find their slot (easy)
+- [Phase 20]: 20-08: A whole-game pin wears the game's newest saved face (In progress), else its opening captioned All modes; Stack and Snake carry no caption
+- [Phase 20]: 20-08: At six pins every control that would add a pin is disabled with a hint and the panel shows one line; no alert, sheet or toast
+- [Phase 20]: 20-08: Mode panel chip grids are adaptive at 140 pt (two columns on iPhone, room for the 44 pt pin toggle), one column at accessibility sizes
+- [Phase 20]: 20-08: Pinned is three to a row at 88 pt, two at accessibility sizes; titles bind the middle dot to the preceding word; sizes settle in 20-12
+- [Phase 20]: 20-08: Home takes PinStore as a prop from the root; a whole-game pin raises RootSheet.modePanel, whose chip closes the sheet and pushes on Home's stack
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -625,8 +631,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-02T18:17:42.106Z
-Stopped at: Completed 20-07-PLAN.md
+Last session: 2026-12-02T19:40:56.167Z
+Stopped at: Completed 20-08-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
