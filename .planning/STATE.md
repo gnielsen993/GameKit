@@ -5,11 +5,11 @@ milestone_name: Personal Home
 current_phase: 20
 current_phase_name: Personal Home
 status: executing
-stopped_at: Completed 20-01-PLAN.md
-last_updated: "2026-12-02T02:55:32.233Z"
+stopped_at: Completed 20-02-PLAN.md
+last_updated: "2026-12-02T04:32:55.627Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 20 execution started
-state_head: 314c5b3ad9be6f588bebecc2a5448eb80fc596c7
+state_head: 310669d44b7a539562d18851931c58939d8614d6
 progress:
   total_phases: 8
   completed_phases: 11
@@ -66,7 +66,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20 (Personal Home) — EXECUTING
-Plan: 2 of 15
+Plan: 3 of 15
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -281,6 +281,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.2 P08 | 59min | 2 tasks | 2 files |
 | Phase 19.2 P09 | about 2h (two sessions) | 2 tasks | 26 files |
 | Phase 20 P01 | 15 min | 1 tasks | 17 files |
+| Phase 20 P02 | 87 min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -578,6 +579,8 @@ Recent decisions affecting current work:
 - [Phase 19.2]: 19.2-09: DESIGN.md 3.9 and the phase documents were committed on 2.0 per the run's instruction; carry them to main at phase close
 - [Phase 20]: Resume without asking is GameLaunch(route, SaveEntry) plus SaveResumable.consumePendingSave, called right after each game's save read (20-01)
 - [Phase 20]: 20-01 committed on the 2.0 line, not feat/personal-home (orchestrator instruction); later plans' branch step needs a decision
+- [Phase 20]: Root-pinned UI assertions expect Home selected on a returning launch and Library selected after Back from a Library-launched game
+- [Phase 20]: DEBUG launch argument --start-tab library is read once by RootTabView.initialTab inside #if DEBUG; Release always starts on Home (D-15)
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -606,8 +609,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-02T02:55:32.021Z
-Stopped at: Completed 20-01-PLAN.md
+Last session: 2026-12-02T04:32:51.436Z
+Stopped at: Completed 20-02-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
