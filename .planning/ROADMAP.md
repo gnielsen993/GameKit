@@ -741,7 +741,7 @@ Plans:
   5. A first-time Home shows Featured and suggestions with no empty Pinned or Continue placeholders; Best While Watching appears; Upcoming is a quiet row at the bottom of Library.
   6. Passes fresh install, upgrade from 1.6 with saves, replaced and completed boards, returning from a game, small phone, iPad, accessibility text, Classic and a Loud or Moody preset. Cold start is compared with 1.6 and not materially worse.
   7. Gabe picks the arrangement of Home on device from real SwiftUI candidates.
-**Plans:** 5/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
+**Plans:** 6/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
 
 Plans:
 **Wave 1**
@@ -760,7 +760,7 @@ Plans:
 - [x] 20-05-PLAN.md — Five Letter, Word Grid and Math Crossword resume in one tap; all 32 slots carry routes
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 20-06-PLAN.md — One saved-games snapshot for both tabs; Continue, See all and its empty state; the scan signposted
+- [x] 20-06-PLAN.md — One saved-games snapshot for both tabs; Continue, See all and its empty state; the scan signposted
 
 **Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 20-07-PLAN.md — Gabe confirms the pin format (checkpoint); pin identity, an ordered store of six, pins in the backup
