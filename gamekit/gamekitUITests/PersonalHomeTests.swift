@@ -75,6 +75,44 @@ final class PersonalHomeTests: XCTestCase {
         XCTAssertTrue(resumePiece(app).waitForExistence(timeout: 5), "the lead piece is there again")
     }
 
+    /// 20-05: a Math Crossword left mid-puzzle leads Home and resumes in one
+    /// tap, with no prompt, and the placed tile comes back.
+    func testContinueResumesMathCrosswordWithoutPrompt() {
+        let app = launch(["--start-tab", "library"])
+        let math = app.buttons["Math Crossword"]
+        XCTAssertTrue(math.waitForExistence(timeout: 30), "Library holds Math Crossword")
+        math.tap()
+        let easy = app.buttons.matching(NSPredicate(format: "label == 'Easy' OR label BEGINSWITH 'Easy,'")).firstMatch
+        XCTAssertTrue(easy.waitForExistence(timeout: 5), "the Easy chip")
+        easy.tap()
+        // Start clean: a save left by another test may hold a conflicting
+        // tile, and the hint then offers no "Fill it in".
+        if app.buttons["New puzzle"].waitForExistence(timeout: 2) { app.buttons["New puzzle"].tap() }
+        XCTAssertTrue(app.buttons["Show a Math Crossword hint"].waitForExistence(timeout: 30), "the puzzle is ready")
+        app.buttons["Show a Math Crossword hint"].tap()
+        if app.buttons["Show the numbers"].waitForExistence(timeout: 3) { app.buttons["Show the numbers"].tap() }
+        XCTAssertTrue(app.buttons["Fill it in"].waitForExistence(timeout: 3))
+        app.buttons["Fill it in"].tap()
+        let undo = app.buttons["Undo last tile"]
+        XCTAssertTrue(undo.isEnabled, "one tile is placed")
+
+        app.buttons["Back"].tap()
+        let tabBar = app.tabBars.firstMatch
+        XCTAssertTrue(tabBar.waitForExistence(timeout: 5), "back at the tab root")
+        tabBar.buttons["Home"].tap()
+        let piece = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Resume Math Crossword")).firstMatch
+        for _ in 0..<4 where !piece.waitForExistence(timeout: 5) { app.swipeUp() }
+        XCTAssertTrue(piece.exists, "Home offers the Math Crossword just left")
+        keep(app, "home-resume-math-crossword")
+
+        piece.tap()
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertFalse(app.buttons["Continue"].exists, "no Resume puzzle? prompt")
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "the Math Crossword board is showing")
+        XCTAssertTrue(undo.isEnabled, "the placed tile came back")
+        keep(app, "math-crossword-resumed-from-home")
+    }
+
     func testLibraryChipWithSaveStillAsks() {
         let app = launch(["--screenshots"])
         let library = app.tabBars.firstMatch.buttons["Library"]

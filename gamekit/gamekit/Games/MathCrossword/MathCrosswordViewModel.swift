@@ -36,7 +36,7 @@ final class MathCrosswordViewModel {
     private let userDefaults: UserDefaults
     private var generationTask: Task<Void, Never>?
 
-    init(initialDifficulty: String? = nil, userDefaults: UserDefaults = .standard) {
+    init(initialDifficulty: String? = nil, userDefaults: UserDefaults = .standard, entry: SaveEntry = .ask) {
         difficulty = MathCrosswordDifficulty(routeValue: initialDifficulty) ?? .easy
         self.userDefaults = userDefaults
         if initialDifficulty == nil,
@@ -45,6 +45,7 @@ final class MathCrosswordViewModel {
             difficulty = lastDifficulty
         }
         loadPendingOrGenerate()
+        consumePendingSave(entry)
     }
 
     /// Test seam for deterministic gameplay assertions without generator work.

@@ -169,3 +169,43 @@ extension SaveSlotCatalogTests {
         #expect(route == .wordGrid(.relaxed))
     }
 }
+
+// MARK: - Math Crossword and every slot (20-05)
+
+extension SaveSlotCatalogTests {
+
+    @Test("every Math Crossword slot opens exactly its own difficulty, keyed by the lowercase raw value")
+    func mathCrosswordSlotsOpenTheirRoute() throws {
+        try expectOneRoutePerSlot(.mathCrossword, prefix: "mathCrossword.saveState.", count: 3)
+        for difficulty in MathCrosswordDifficulty.allCases {
+            let descriptor = try #require(SaveSlotCatalog.allDescriptors.first {
+                $0.key == MathCrosswordSaveState.key(difficulty: difficulty)
+            })
+            #expect(descriptor.opens == [.mathCrossword(difficulty.rawValue)])
+            #expect(descriptor.opens.first?.modeKey == difficulty.rawValue)
+        }
+    }
+
+    @Test("a stored valid Math Crossword save reads back with the route that resumes it")
+    func storedMathCrosswordReadsBackWithRoute() throws {
+        let route = try storedRoute(SaveFixtures.mathCrosswordValid(), key: MathCrosswordSaveState.key(difficulty: .easy))
+        #expect(route == .mathCrossword("easy"))
+    }
+
+    @Test("all 32 slots carry a route that opens them and that Home can label")
+    func everySlotCarriesItsRoute() throws {
+        let descriptors = SaveSlotCatalog.allDescriptors
+        #expect(descriptors.count == 32)
+        for descriptor in descriptors {
+            #expect(!descriptor.opens.isEmpty, "\(descriptor.key)")
+            for route in descriptor.opens {
+                #expect(route.kind == descriptor.kind, "\(descriptor.key)")
+                #expect(GameDescriptor.modeLabel(for: route) != nil, "\(descriptor.key) \(route)")
+            }
+            guard descriptor.key != FreeCellSaveState.currentKey else { continue }
+            #expect(descriptor.opens.count == 1, "\(descriptor.key)")
+            let suffix = try #require(descriptor.key.range(of: ".saveState.")).upperBound
+            #expect(descriptor.opens.first?.modeKey == String(descriptor.key[suffix...]), "\(descriptor.key)")
+        }
+    }
+}

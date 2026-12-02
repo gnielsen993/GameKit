@@ -11,8 +11,8 @@
 //  switch, so no game file changes for it.
 //
 //  `launch.entry` reaches each saving game, so a Home Continue piece resumes
-//  without the prompt (D-07). Sudoku took it in 20-01; Minesweeper, Merge,
-//  Nonogram, Klondike and FreeCell in 20-04; the rest gain it in 20-05.
+//  without the prompt (D-07). All nine saving games take it (20-01, 20-04,
+//  20-05); Stack and Snake keep no save and take none.
 //
 
 import SwiftUI
@@ -29,7 +29,7 @@ struct GameDestinationView: View {
     private var destination: some View {
         switch launch.route {
         case .mathCrossword(let difficulty):
-            MathCrosswordGameView(initialDifficulty: difficulty)
+            MathCrosswordGameView(initialDifficulty: difficulty, entry: launch.entry)
                 .videoModeAware(minBoardHeight: 480)
                 .disableInteractivePop()
         case .minesweeper(let difficulty):

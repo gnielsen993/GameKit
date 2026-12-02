@@ -25,8 +25,8 @@ struct MathCrosswordGameView: View {
     @State private var draggedValue: Int?
     @State private var dragLocation: CGPoint = .zero
 
-    init(initialDifficulty: String? = nil) {
-        _viewModel = State(initialValue: MathCrosswordViewModel(initialDifficulty: initialDifficulty))
+    init(initialDifficulty: String? = nil, entry: SaveEntry = .ask) {
+        _viewModel = State(initialValue: MathCrosswordViewModel(initialDifficulty: initialDifficulty, entry: entry))
     }
 
     private var theme: Theme { themeManager.theme(using: colorScheme) }

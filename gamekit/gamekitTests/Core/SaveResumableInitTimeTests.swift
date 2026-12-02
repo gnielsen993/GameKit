@@ -12,6 +12,7 @@
 
 import Testing
 import Foundation
+import MathCrosswordCore
 @testable import gamekit
 
 // MARK: - Five Letter
@@ -197,6 +198,78 @@ extension SaveResumableTests {
             #expect(viewModel.foundWords.isEmpty)
             #expect(viewModel.score == 0)
             #expect(viewModel.state == .playing)
+        }
+    }
+}
+
+// MARK: - Math Crossword
+
+extension SaveResumableTests {
+
+    private static let mathEasyKey = MathCrosswordSaveState.key(difficulty: .easy)
+
+    @Test("Math Crossword: .resume restores the stored session in init and leaves nothing pending")
+    func mathCrosswordResume() throws {
+        let defaults = SaveFixtures.isolatedDefaults()
+        let save = SaveFixtures.mathCrosswordValid()
+        SaveFixtures.store(save, key: Self.mathEasyKey, in: defaults)
+
+        let viewModel = MathCrosswordViewModel(initialDifficulty: "easy", userDefaults: defaults, entry: .resume)
+
+        #expect(viewModel.pendingSaveState == nil)
+        // Compared by value: the session's [GridPos: Int] maps encode in
+        // hash order, so two equal sessions need not give equal bytes.
+        let session = try #require(viewModel.session)
+        #expect(session.placements == save.session.placements)
+        #expect(session.puzzle.seed == save.session.puzzle.seed)
+        #expect(session.puzzle.solution == save.session.puzzle.solution)
+        #expect(session.history.count == save.session.history.count)
+        #expect(viewModel.state == .playing)
+        #expect(viewModel.difficulty == .easy)
+    }
+
+    @Test("Math Crossword: .ask leaves the stored save pending, so the prompt shows")
+    func mathCrosswordAsk() throws {
+        let defaults = SaveFixtures.isolatedDefaults()
+        let save = SaveFixtures.mathCrosswordValid()
+        SaveFixtures.store(save, key: Self.mathEasyKey, in: defaults)
+
+        let viewModel = MathCrosswordViewModel(initialDifficulty: "easy", userDefaults: defaults, entry: .ask)
+
+        let pending = try #require(viewModel.pendingSaveState)
+        #expect(pending.savedAt == save.savedAt)
+        #expect(pending.session.placements == save.session.placements)
+        #expect(pending.session.puzzle.seed == save.session.puzzle.seed)
+        #expect(viewModel.session == nil)
+    }
+
+    @Test("Math Crossword: a save from another schema is never offered; .resume reports it and keeps its bytes")
+    func mathCrosswordUnreadableKept() throws {
+        let defaults = SaveFixtures.isolatedDefaults()
+        let future = SaveFixtures.reencoded(SaveFixtures.mathCrosswordValid()) { $0["schemaVersion"] = 99 }
+        SaveFixtures.store(future, key: Self.mathEasyKey, in: defaults)
+        let stored = try #require(defaults.data(forKey: Self.mathEasyKey))
+
+        #expect(SaveSlotCatalog(userDefaults: defaults).resumable().isEmpty)
+        let viewModel = MathCrosswordViewModel(initialDifficulty: "easy", userDefaults: defaults, entry: .resume)
+
+        #expect(viewModel.pendingSaveState == nil)
+        #expect(viewModel.hasUnreadableSave)
+        #expect(viewModel.state != .playing)
+        #expect(viewModel.session == nil)
+        #expect(defaults.data(forKey: Self.mathEasyKey) == stored)
+    }
+
+    @Test("Math Crossword: with an empty slot, .resume starts generating exactly as .ask does")
+    func mathCrosswordEmptyResumeEqualsAsk() {
+        let resumed = MathCrosswordViewModel(initialDifficulty: "easy", userDefaults: SaveFixtures.isolatedDefaults(), entry: .resume)
+        let asked = MathCrosswordViewModel(initialDifficulty: "easy", userDefaults: SaveFixtures.isolatedDefaults(), entry: .ask)
+
+        for viewModel in [resumed, asked] {
+            #expect(viewModel.pendingSaveState == nil)
+            #expect(viewModel.hasUnreadableSave == false)
+            #expect(viewModel.state == .loading)
+            #expect(viewModel.difficulty == .easy)
         }
     }
 }
