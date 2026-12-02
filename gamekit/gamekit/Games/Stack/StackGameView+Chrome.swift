@@ -143,6 +143,6 @@ extension StackGameView {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Back to The Drawer"))
+        .accessibilityLabel(Text("Back"))
     }
 }

@@ -294,7 +294,7 @@ extension MergeGameView {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Back to The Drawer"))
+        .accessibilityLabel(Text("Back"))
     }
 
     /// Restart icon — body byte-identical to the v1.1 restart button at the

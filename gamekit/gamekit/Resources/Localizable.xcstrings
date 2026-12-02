@@ -414,9 +414,6 @@
     "Back to the drawer" : {
 
     },
-    "Back to The Drawer" : {
-
-    },
     "Bad luck" : {
       "comment" : "End-state card title — loss outcome (D-03 part 1)",
       "extractionState" : "automatic",

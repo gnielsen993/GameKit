@@ -308,7 +308,7 @@ struct WordGridGameView: View {
                              menuAtTrailing: Bool = true) -> some ToolbarContent {
         ToolbarItemGroup(placement: itemsAtLeading ? .topBarLeading : .topBarTrailing) {
             Button { dismiss() } label: { Image(systemName: "chevron.left") }
-                .accessibilityLabel(Text("Back to The Drawer"))
+                .accessibilityLabel(Text("Back"))
             Button { viewModel.restart() } label: { Image(systemName: "arrow.counterclockwise") }
                 .accessibilityLabel(Text("New grid"))
         }

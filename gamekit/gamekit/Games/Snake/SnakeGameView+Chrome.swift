@@ -108,7 +108,7 @@ extension SnakeGameView {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Back to The Drawer"))
+        .accessibilityLabel(Text("Back"))
     }
 
     /// Wall-mode toggle menu (D-11). The label shows the current state so the

@@ -336,7 +336,7 @@ extension SudokuGameView {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Back to The Drawer"))
+        .accessibilityLabel(Text("Back"))
     }
 
     @ViewBuilder

@@ -66,7 +66,7 @@ final class PersonalHomeTests: XCTestCase {
         XCTAssertFalse(app.tabBars.firstMatch.exists, "the tab bar is hidden in a game")
         keep(app, "sudoku-resumed-from-home")
 
-        let back = app.buttons["Back to The Drawer"]
+        let back = app.buttons["Back"]
         XCTAssertTrue(back.waitForExistence(timeout: 3), "the back control")
         back.tap()
         let tabBar = app.tabBars.firstMatch

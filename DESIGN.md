@@ -662,6 +662,17 @@ The ZStack centers the pill regardless of the action button's width.
 
 ## 6. Navigation Rules
 
+**Root.** Two system tabs, Home and Library (sketch 010 variant D, approved
+2026-11-26). A cold launch always opens on Home; the selected tab is never
+remembered across launches. Each tab keeps its own navigation stack, so Back
+returns to the tab the game was launched from. The tab bar is hidden while a
+game is open, because every game layout and every Video Mode zone assumes the
+full height. The Video Mode button (leading) and the profile menu with Stats
+and Settings (trailing) sit at the top of both tabs, identical on each, and
+are never tabs. Their sheets are presented once, from the root, never from a
+tab's content. Because Back can lead to either tab, the back control names no
+place: its label is "Back" (§9).
+
 | Element | Placement | Size | Icon |
 |---------|-----------|------|------|
 | Back | `topBarLeading` | 44 × 44pt hit target | `chevron.backward` 18pt semibold |
@@ -852,7 +863,7 @@ informational view that contains multiple sub-elements should use
 
 | Component | Rule |
 |-----------|------|
-| Back button | `"Back to The Drawer"` |
+| Back button | `"Back"` (true from either tab, §6) |
 | Restart button | `"Restart puzzle"` / `"Restart game"` (game-specific) |
 | Erase button | `"Erase"` |
 | Lives chip | `.accessibilityElement(children: .ignore)`, label `"X of Y lives remaining"` |

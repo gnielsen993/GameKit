@@ -359,7 +359,7 @@ struct MathCrosswordGameView: View {
 
     private var compactControls: some View {
         HStack(spacing: theme.spacing.s) {
-            compactButton(symbol: "chevron.left", label: "Back to The Drawer", action: { dismiss() })
+            compactButton(symbol: "chevron.left", label: "Back", action: { dismiss() })
             if settingsStore.assistsEnabled {
                 compactButton(symbol: "lightbulb", label: "Show a Math Crossword hint", action: viewModel.requestHint)
             }
@@ -393,7 +393,7 @@ struct MathCrosswordGameView: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: toolbarLeadingPlacement) {
             Button { dismiss() } label: { Image(systemName: "chevron.left") }
-                .accessibilityLabel(Text("Back to The Drawer"))
+                .accessibilityLabel(Text("Back"))
             Button { showRestartDialog = true } label: { Image(systemName: "arrow.counterclockwise") }
                 .accessibilityLabel(Text("Restart puzzle"))
         }
