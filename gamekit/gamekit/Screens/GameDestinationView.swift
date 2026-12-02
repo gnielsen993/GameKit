@@ -11,8 +11,8 @@
 //  switch, so no game file changes for it.
 //
 //  `launch.entry` reaches each saving game, so a Home Continue piece resumes
-//  without the prompt (D-07). Sudoku took it in 20-01; Minesweeper, Merge
-//  and Nonogram in 20-04; the other saving games gain it in 20-04 and 20-05.
+//  without the prompt (D-07). Sudoku took it in 20-01; Minesweeper, Merge,
+//  Nonogram, Klondike and FreeCell in 20-04; the rest gain it in 20-05.
 //
 
 import SwiftUI
@@ -54,11 +54,11 @@ struct GameDestinationView: View {
             // modifier the large-zone band was never reserved — the PiP sat on
             // the tableau. Drag math is view-local (geo-derived card sizes +
             // the "solitaire-tableau" named space), so a band rescale is safe.
-            SolitaireGameView(initialDifficulty: difficulty ?? .easy)
+            SolitaireGameView(initialDifficulty: difficulty ?? .easy, entry: launch.entry)
                 .videoModeAware(minBoardHeight: 480)
                 .disableInteractivePop()
         case .freeCell(let mode):
-            FreeCellGameView(initialMode: mode ?? .random(.easy))
+            FreeCellGameView(initialMode: mode ?? .random(.easy), entry: launch.entry)
                 .videoModeAware(minBoardHeight: 480)
                 .disableInteractivePop()
         case .fiveLetter(let mode):

@@ -216,6 +216,99 @@ extension SaveResumableTests {
     }
 }
 
+// MARK: - Klondike, FreeCell (20-04)
+//
+// Both view models read `UserDefaults.standard` directly and are size-capped,
+// so no defaults are injected: each test writes under the game's real key
+// and puts back whatever bytes were there before (or removes the key). The
+// bodies are synchronous on the main actor, so no other test sees the
+// fixture in between.
+
+extension SaveResumableTests {
+
+    /// Runs `body` with `value` stored under `key` in the standard defaults,
+    /// then restores the key exactly as it was.
+    private func withStandardSave<T: Encodable>(_ value: T, key: String, _ body: () throws -> Void) rethrows {
+        let standard = UserDefaults.standard
+        let previous = standard.data(forKey: key)
+        defer {
+            if let previous { standard.set(previous, forKey: key) } else { standard.removeObject(forKey: key) }
+        }
+        SaveFixtures.store(value, key: key, in: standard)
+        try body()
+    }
+
+    @Test("Klondike: the read then .resume restores the saved deal and leaves nothing pending")
+    func klondikeResume() throws {
+        let save = SaveFixtures.solitaireValid()
+        let (stats, container) = try inMemoryStats()
+        try withStandardSave(save, key: SolitaireSaveState.key(difficulty: .easy)) { () throws in
+            let viewModel = SolitaireViewModel(difficulty: .easy)
+            viewModel.wire(stats: stats)
+            viewModel.checkAndLoadOrRestoreState()
+            viewModel.consumePendingSave(.resume)
+
+            #expect(viewModel.pendingSaveState == nil)
+            #expect(try saveBytes(viewModel.board) == saveBytes(save.board))
+            #expect(viewModel.dealNumber == save.dealNumber)
+            #expect(viewModel.moveCount == save.moveCount)
+        }
+        _ = container
+    }
+
+    @Test("Klondike: the read then .ask leaves the stored save pending")
+    func klondikeAsk() throws {
+        let save = SaveFixtures.solitaireValid()
+        let (stats, container) = try inMemoryStats()
+        try withStandardSave(save, key: SolitaireSaveState.key(difficulty: .easy)) { () throws in
+            let viewModel = SolitaireViewModel(difficulty: .easy)
+            viewModel.wire(stats: stats)
+            viewModel.checkAndLoadOrRestoreState()
+            viewModel.consumePendingSave(.ask)
+
+            let pending = try #require(viewModel.pendingSaveState)
+            #expect(try saveBytes(pending) == saveBytes(save))
+        }
+        _ = container
+    }
+
+    @Test("FreeCell: the read then .resume restores the saved deal and leaves nothing pending")
+    func freeCellResume() throws {
+        let save = SaveFixtures.freeCellValid()
+        let (stats, container) = try inMemoryStats()
+        try withStandardSave(save, key: FreeCellSaveState.currentKey) { () throws in
+            let viewModel = FreeCellViewModel(mode: .random(.easy))
+            viewModel.gameStats = stats
+            viewModel.checkAndLoadOrRestoreState()
+            viewModel.consumePendingSave(.resume)
+
+            #expect(viewModel.pendingSaveState == nil)
+            #expect(try saveBytes(viewModel.board) == saveBytes(save.board))
+            #expect(viewModel.dealNumber == save.dealNumber)
+            #expect(viewModel.difficulty?.rawValue == save.difficulty)
+            #expect(viewModel.gameState == .playing)
+        }
+        _ = container
+    }
+
+    @Test("FreeCell: the read then .ask leaves the stored save pending")
+    func freeCellAsk() throws {
+        let save = SaveFixtures.freeCellValid()
+        let (stats, container) = try inMemoryStats()
+        try withStandardSave(save, key: FreeCellSaveState.currentKey) { () throws in
+            let viewModel = FreeCellViewModel(mode: .random(.easy))
+            viewModel.gameStats = stats
+            viewModel.checkAndLoadOrRestoreState()
+            viewModel.consumePendingSave(.ask)
+
+            let pending = try #require(viewModel.pendingSaveState)
+            #expect(try saveBytes(pending) == saveBytes(save))
+            #expect(viewModel.gameState == .idle)
+        }
+        _ = container
+    }
+}
+
 // MARK: - Shared helpers (20-04)
 
 /// The same bytes a save encodes to, keys sorted, so two saves compare

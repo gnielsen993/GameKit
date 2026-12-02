@@ -71,4 +71,62 @@ extension SaveSlotCatalogTests {
         let route = try storedRoute(save, key: NonogramSaveState.key(difficulty: .medium, gameMode: .lives))
         #expect(route == .nonogram(.medium, .lives))
     }
+
+    @Test("every Klondike slot opens exactly its own difficulty")
+    func klondikeSlotsOpenTheirRoute() throws {
+        try expectOneRoutePerSlot(.klondike, prefix: "solitaire.saveState.", count: 3)
+        for difficulty in SolitaireDifficulty.allCases {
+            let descriptor = try #require(SaveSlotCatalog.allDescriptors.first {
+                $0.key == SolitaireSaveState.key(difficulty: difficulty)
+            })
+            #expect(descriptor.opens == [.klondike(difficulty)])
+        }
+    }
+
+    @Test("a stored valid Klondike save reads back with the route that resumes it")
+    func storedKlondikeReadsBackWithRoute() throws {
+        let route = try storedRoute(SaveFixtures.solitaireValid(), key: SolitaireSaveState.key(difficulty: .easy))
+        #expect(route == .klondike(.easy))
+    }
+
+    @Test("FreeCell's one slot opens all five FreeCell chip routes")
+    func freeCellSlotOpensEveryMode() throws {
+        let freeCell = SaveSlotCatalog.allDescriptors.filter { $0.kind == .freeCell }
+        let descriptor = try #require(freeCell.first)
+        #expect(freeCell.count == 1)
+        let expected: [GameRoute] = FreeCellDifficulty.allCases.map { .freeCell(.random($0)) } + [.freeCell(.enterDeal)]
+        #expect(descriptor.opens == expected)
+        let chipRoutes = GameDescriptor.all.first { $0.kind == .freeCell }?.modes.compactMap(\.route) ?? []
+        #expect(Set(chipRoutes) == Set(expected))
+    }
+
+    private static func freeCellSave(dealNumber: Int, difficulty: String?) -> FreeCellSaveState {
+        FreeCellSaveState(board: FreeCellBoard(dealNumber: dealNumber), dealNumber: dealNumber,
+                          difficulty: difficulty, elapsedSeconds: 30, savedAt: .now)
+    }
+
+    @Test("a FreeCell save on Hard resumes as a Hard random deal")
+    func freeCellHardSaveRoute() throws {
+        let route = try storedRoute(Self.freeCellSave(dealNumber: 77, difficulty: "hard"), key: FreeCellSaveState.currentKey)
+        #expect(route == .freeCell(.random(.hard)))
+    }
+
+    @Test("a FreeCell custom deal resumes as that deal, never as the deal-entry route")
+    func freeCellCustomDealRoute() throws {
+        let route = try storedRoute(Self.freeCellSave(dealNumber: 1234, difficulty: nil), key: FreeCellSaveState.currentKey)
+        #expect(route == .freeCell(.deal(1234)))
+        #expect(route != .freeCell(.enterDeal))
+    }
+
+    @Test("a FreeCell save with an unknown difficulty falls back to its deal (T-20-07)")
+    func freeCellUnknownDifficultyRoute() throws {
+        let route = try storedRoute(Self.freeCellSave(dealNumber: 9, difficulty: "nightmare"), key: FreeCellSaveState.currentKey)
+        #expect(route == .freeCell(.deal(9)))
+    }
+
+    @Test("FreeCell's launch route is nil for bytes that do not decode")
+    func freeCellGarbageHasNoRoute() throws {
+        let descriptor = try #require(SaveSlotCatalog.allDescriptors.first { $0.kind == .freeCell })
+        #expect(descriptor.launchRoute(Data("not json".utf8)) == nil)
+    }
 }

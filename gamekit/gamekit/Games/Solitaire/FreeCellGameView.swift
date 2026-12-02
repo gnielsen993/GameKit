@@ -25,6 +25,7 @@ struct FreeCellGameView: View {
     @State private var showWinFlash = false
 
     private let initialMode: FreeCellMode
+    private let entry: SaveEntry   // .resume from Home's Continue piece (D-07)
 
     var theme:     Theme   { themeManager.theme(using: colorScheme) }
     var isClassic: Bool    { themeManager.preset == .classicMuted }
@@ -34,8 +35,9 @@ struct FreeCellGameView: View {
         SolitaireFelt.boardColor(theme: theme, isClassic: isClassic)
     }
 
-    init(initialMode: FreeCellMode) {
+    init(initialMode: FreeCellMode, entry: SaveEntry = .ask) {
         self.initialMode = initialMode
+        self.entry = entry
         self._vm = State(initialValue: FreeCellViewModel(mode: initialMode))
     }
 
@@ -78,6 +80,7 @@ struct FreeCellGameView: View {
             vm.gameStats = GameStats(modelContext: modelContext)
             vm.checkAndLoadOrRestoreState()
             if initialMode == .enterDeal && vm.pendingSaveState == nil { showingDealEntry = true }
+            vm.consumePendingSave(entry)   // after the check: a resumed save keeps the deal sheet down
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { vm.saveCurrentState(); vm.pause() }
