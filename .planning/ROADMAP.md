@@ -741,11 +741,11 @@ Plans:
   5. A first-time Home shows Featured and suggestions with no empty Pinned or Continue placeholders; Best While Watching appears; Upcoming is a quiet row at the bottom of Library.
   6. Passes fresh install, upgrade from 1.6 with saves, replaced and completed boards, returning from a game, small phone, iPad, accessibility text, Classic and a Loud or Moody preset. Cold start is compared with 1.6 and not materially worse.
   7. Gabe picks the arrangement of Home on device from real SwiftUI candidates.
-**Plans:** 15 plans, one per wave, on `feat/personal-home` off `2.0`
+**Plans:** 1/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
 
 Plans:
 **Wave 1**
-- [ ] 20-01-PLAN.md — Tracer: a saved Sudoku resumes from a new Home tab in one tap through the two-tab root
+- [x] 20-01-PLAN.md — Tracer: a saved Sudoku resumes from a new Home tab in one tap through the two-tab root
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 20-02-PLAN.md — Existing UI tests start on the Library tab (DEBUG `--start-tab`); root-pinned assertions expect the two-tab root

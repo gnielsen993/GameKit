@@ -5,11 +5,11 @@ milestone_name: Personal Home
 current_phase: 20
 current_phase_name: Personal Home
 status: executing
-stopped_at: Phase 19.2 complete, ready to plan Phase 20
-last_updated: "2026-12-02T02:08:05.822Z"
+stopped_at: Completed 20-01-PLAN.md
+last_updated: "2026-12-02T02:55:32.233Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 19.2 complete (UAT 5/5 on device), transitioned to Phase 20
-state_head: 26de1161e553722bc1f3ab98ccdab1c35aadf3db
+last_activity_desc: Phase 20 execution started
+state_head: 314c5b3ad9be6f588bebecc2a5448eb80fc596c7
 progress:
   total_phases: 8
   completed_phases: 11
@@ -65,8 +65,8 @@ a portrait window after rotation). Evidence:
 `Docs/audits/v1.6-layout-2026-09-09/README.md`.
 The previous closure audit below did not catch these regressions.
 
-Phase: 20 (Personal Home) — READY TO EXECUTE
-Plan: Not started (context and research done)
+Phase: 20 (Personal Home) — EXECUTING
+Plan: 2 of 15
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -76,7 +76,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-01 — Phase 19.2 complete, transitioned to Phase 20
+Last activity: 2026-12-01 — Phase 20 execution started
 
 ### How to read the zeroed progress block
 
@@ -280,6 +280,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.2 P07 | 67min | 2 tasks | 9 files |
 | Phase 19.2 P08 | 59min | 2 tasks | 2 files |
 | Phase 19.2 P09 | about 2h (two sessions) | 2 tasks | 26 files |
+| Phase 20 P01 | 15 min | 1 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -575,6 +576,8 @@ Recent decisions affecting current work:
 - [Phase 19.2]: 19.2-09: Color is the only face palette in every build; Paper, Ink and the DEBUG switch are deleted
 - [Phase 19.2]: 19.2-09: tiles of 78 pt and smaller draw a compact window (Minesweeper 4x4 inside its 5x5, Merge 3x3 by most tiles); cards too small for rank and suit draw one red or black suit; empty foundations are a faint muted slot
 - [Phase 19.2]: 19.2-09: DESIGN.md 3.9 and the phase documents were committed on 2.0 per the run's instruction; carry them to main at phase close
+- [Phase 20]: Resume without asking is GameLaunch(route, SaveEntry) plus SaveResumable.consumePendingSave, called right after each game's save read (20-01)
+- [Phase 20]: 20-01 committed on the 2.0 line, not feat/personal-home (orchestrator instruction); later plans' branch step needs a decision
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -603,8 +606,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-01T18:42:07.830Z
-Stopped at: Phase 19.2 complete, ready to plan Phase 20
+Last session: 2026-12-02T02:55:32.021Z
+Stopped at: Completed 20-01-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
