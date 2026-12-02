@@ -741,7 +741,7 @@ Plans:
   5. A first-time Home shows Featured and suggestions with no empty Pinned or Continue placeholders; Best While Watching appears; Upcoming is a quiet row at the bottom of Library.
   6. Passes fresh install, upgrade from 1.6 with saves, replaced and completed boards, returning from a game, small phone, iPad, accessibility text, Classic and a Loud or Moody preset. Cold start is compared with 1.6 and not materially worse.
   7. Gabe picks the arrangement of Home on device from real SwiftUI candidates.
-**Plans:** 2/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
+**Plans:** 3/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
 
 Plans:
 **Wave 1**
@@ -751,7 +751,7 @@ Plans:
 - [x] 20-02-PLAN.md — Existing UI tests start on the Library tab (DEBUG `--start-tab`); root-pinned assertions expect the two-tab root
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 20-03-PLAN.md — Same chrome on both tabs, sheets owned at the root, Upcoming as a Library row, a true back label, DESIGN.md §6
+- [x] 20-03-PLAN.md — Same chrome on both tabs, sheets owned at the root, Upcoming as a Library row, a true back label, DESIGN.md §6
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 20-04-PLAN.md — Minesweeper, Merge, Nonogram, Klondike and FreeCell resume in one tap; their slots know their routes

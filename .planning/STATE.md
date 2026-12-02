@@ -5,11 +5,11 @@ milestone_name: Personal Home
 current_phase: 20
 current_phase_name: Personal Home
 status: executing
-stopped_at: Completed 20-02-PLAN.md
-last_updated: "2026-12-02T04:32:55.627Z"
+stopped_at: Completed 20-03-PLAN.md
+last_updated: "2026-12-02T05:24:58.274Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 20 execution started
-state_head: 310669d44b7a539562d18851931c58939d8614d6
+state_head: a1110f8a2c85c5c2eec18290f35a856a908d5ded
 progress:
   total_phases: 8
   completed_phases: 11
@@ -66,7 +66,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20 (Personal Home) — EXECUTING
-Plan: 3 of 15
+Plan: 4 of 15
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -282,6 +282,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.2 P09 | about 2h (two sessions) | 2 tasks | 26 files |
 | Phase 20 P01 | 15 min | 1 tasks | 17 files |
 | Phase 20 P02 | 87 min | 2 tasks | 10 files |
+| Phase 20 P03 | 18 min | 2 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -581,6 +582,7 @@ Recent decisions affecting current work:
 - [Phase 20]: 20-01 committed on the 2.0 line, not feat/personal-home (orchestrator instruction); later plans' branch step needs a decision
 - [Phase 20]: Root-pinned UI assertions expect Home selected on a returning launch and Library selected after Back from a Library-launched game
 - [Phase 20]: DEBUG launch argument --start-tab library is read once by RootTabView.initialTab inside #if DEBUG; Release always starts on Home (D-15)
+- [Phase 20]: 20-03: back control's VoiceOver label is plain Back (true from either tab); Upcoming opens in place below a flat Library row; RootSheet is the single sheet owner
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -609,8 +611,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-02T04:32:51.436Z
-Stopped at: Completed 20-02-PLAN.md
+Last session: 2026-12-02T05:24:58.053Z
+Stopped at: Completed 20-03-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
