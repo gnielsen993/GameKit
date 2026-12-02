@@ -25,8 +25,8 @@ Do not write copy or design a surface that commits to one until Gabe decides. Wh
 
 ## Operating Context
 
-- Sessions are short and frequently interrupted. Eight of the turn-based games save state and resume.
-- Video Mode adapts each game's layout around a Picture in Picture window in one of six positions. Arcade games (Stack, Snake) are deliberate exemptions.
+- Sessions are short and frequently interrupted. Nine of the games save state and resume; Stack and Snake are endless runs with nothing to resume.
+- Video Mode adapts every game's layout around a Picture in Picture window in one of six positions, Stack and Snake included.
 - Players choose a theme preset (Classic, Sweet, Bright, Soft, Moody, Loud families) and every screen must stay legible under any of them.
 - Assists explain the deduction rather than reveal the answer. An assisted win counts as a win but sets no record.
 - iCloud sync through Sign in with Apple is optional and never gates play.

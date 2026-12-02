@@ -91,6 +91,11 @@ struct GameDescriptor: Identifiable, Hashable, Sendable {
     /// Short subtitle shown in the detail panel (e.g. "Klondike", "Standard").
     let shortMeta: String
 
+    /// Home's Best While Watching offers this game (Phase 20, research Q1).
+    /// Every game adapts to Video Mode, so this is curation, not a derived
+    /// rule; Gabe can change it in 20-12.
+    let watchFriendly: Bool
+
     var id: GameKind { kind }
 }
 
@@ -124,6 +129,10 @@ struct GameModeChip: Identifiable, Hashable, Sendable {
 }
 
 extension GameDescriptor {
+    /// The first game Home offers when nothing is saved (sketch 010,
+    /// 20-RESEARCH A15), shown to Gabe on device in 20-12.
+    static let featured: GameRoute = .minesweeper(.easy)
+
     /// Catalog of currently-playable games surfaced as tiles on Home.
     /// Order = render order in the grid. Append new entries here when
     /// a game ships; remove or reorder freely.
@@ -140,7 +149,8 @@ extension GameDescriptor {
                 GameModeChip(id: "math-medium", labelKey: "Medium", route: .mathCrossword("Medium")),
                 GameModeChip(id: "math-hard", labelKey: "Hard", route: .mathCrossword("Hard"))
             ],
-            shortMeta: "Crossing equations"
+            shortMeta: "Crossing equations",
+            watchFriendly: false
         ),
         GameDescriptor(
             kind: .minesweeper,
@@ -154,7 +164,8 @@ extension GameDescriptor {
                 GameModeChip(id: "medium", labelKey: "Medium", detailKey: "16×16 · 40", route: .minesweeper(.medium)),
                 GameModeChip(id: "hard",   labelKey: "Hard",   detailKey: "24×16 · 80", route: .minesweeper(.hard))
             ],
-            shortMeta: "Mine clearance"
+            shortMeta: "Mine clearance",
+            watchFriendly: false
         ),
         GameDescriptor(
             kind: .merge,
@@ -167,7 +178,8 @@ extension GameDescriptor {
                 GameModeChip(id: "win",      labelKey: "2048",     detailKey: "Classic", route: .merge(.winMode)),
                 GameModeChip(id: "infinite", labelKey: "Infinite", detailKey: "Endless", route: .merge(.infinite))
             ],
-            shortMeta: "Slide & merge"
+            shortMeta: "Slide & merge",
+            watchFriendly: true
         ),
         GameDescriptor(
             kind: .nonogram,
@@ -190,7 +202,8 @@ extension GameDescriptor {
                     GameModeChip(id: "nono-lives-large",  labelKey: "20×20", detailKey: "Large",  route: .nonogram(.large,  .lives))
                 ])
             ],
-            shortMeta: "Picture logic"
+            shortMeta: "Picture logic",
+            watchFriendly: true
         ),
         GameDescriptor(
             kind: .sudoku,
@@ -213,7 +226,8 @@ extension GameDescriptor {
                     GameModeChip(id: "sudoku-lives-extreme", labelKey: "Extreme", route: .sudoku(.extreme, .lives))
                 ])
             ],
-            shortMeta: "Number grids"
+            shortMeta: "Number grids",
+            watchFriendly: true
         ),
         GameDescriptor(
             kind: .klondike,
@@ -227,7 +241,8 @@ extension GameDescriptor {
                 GameModeChip(id: "sol-medium", labelKey: "Medium", detailKey: "Draw 2", route: .klondike(.medium)),
                 GameModeChip(id: "sol-hard",   labelKey: "Hard",   detailKey: "Draw 3", route: .klondike(.hard))
             ],
-            shortMeta: "Klondike"
+            shortMeta: "Klondike",
+            watchFriendly: false
         ),
         GameDescriptor(
             kind: .freeCell,
@@ -243,7 +258,8 @@ extension GameDescriptor {
                 GameModeChip(id: "fc-expert", labelKey: "Expert", route: .freeCell(.random(.expert))),
                 GameModeChip(id: "fc-deal",   labelKey: "Deal #", route: .freeCell(.enterDeal))
             ],
-            shortMeta: "Standard"
+            shortMeta: "Standard",
+            watchFriendly: true
         ),
         GameDescriptor(
             kind: .fiveLetter,
@@ -256,7 +272,8 @@ extension GameDescriptor {
                 GameModeChip(id: "five-daily", labelKey: "Daily", route: .fiveLetter(.daily)),
                 GameModeChip(id: "five-unlimited", labelKey: "Unlimited", route: .fiveLetter(.unlimited))
             ],
-            shortMeta: "Word guess"
+            shortMeta: "Word guess",
+            watchFriendly: false
         ),
         GameDescriptor(
             kind: .wordGrid,
@@ -269,7 +286,8 @@ extension GameDescriptor {
                 GameModeChip(id: "wordgrid-timed", labelKey: "Timed", detailKey: "3 min", route: .wordGrid(.timed)),
                 GameModeChip(id: "wordgrid-relaxed", labelKey: "Relaxed", detailKey: "No timer", route: .wordGrid(.relaxed))
             ],
-            shortMeta: "Trace words"
+            shortMeta: "Trace words",
+            watchFriendly: false
         ),
         // Phase 15: Stack and Snake — enabled tiles; D-06 final caption; D-09 modes: []
         GameDescriptor(
@@ -280,7 +298,8 @@ extension GameDescriptor {
             accent: .slot9,
             route: .stack,
             modes: [],
-            shortMeta: "Endless tower"
+            shortMeta: "Endless tower",
+            watchFriendly: false
         ),
         GameDescriptor(
             kind: .snake,
@@ -290,7 +309,8 @@ extension GameDescriptor {
             accent: .slot10,
             route: .snake,
             modes: [],
-            shortMeta: "Endless grid"
+            shortMeta: "Endless grid",
+            watchFriendly: false
         )
     ]
 }

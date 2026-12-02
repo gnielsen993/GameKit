@@ -33,6 +33,11 @@
 //  lead offers Pin game or Unpin game; the same items are VoiceOver
 //  actions. None while Pinned is in Edit. They edit pins only.
 //
+//  Discover (20-10, D-21): below Pinned and Continue, "Try something new"
+//  and "Best while watching", from `HomeContent`'s catalog-only lists. A
+//  game with modes raises its panel as a sheet; Stack and Snake launch
+//  directly (D-13). Each piece offers Pin game or Unpin game (D-09).
+//
 //  The first time Home draws content after the first rescan it emits the
 //  signpost event `home.firstContent` (AppLog.signposter), so 20-14 can time
 //  the scan against the first frame.
@@ -105,6 +110,14 @@ struct HomeView: View {
                             actions: { $0.route.map(modeActions) ?? [] }
                         )
                     }
+                    HomeDiscoverSections(
+                        suggestions: content.suggestions,
+                        watching: content.watching,
+                        theme: theme,
+                        face: { _, kind in TileFace(face: kind.faceScript.opening, isSaved: false) },
+                        actions: gameActions,
+                        onTap: openGame
+                    )
                 }
             }
             .onChange(of: savedGames.hasScanned, initial: true) { _, scanned in
@@ -154,6 +167,17 @@ struct HomeView: View {
         return TileFace(face: piece.kind.faceScript.opening, isSaved: false)
     }
 
+    /// A whole game from Discover: its mode panel as a sheet, or a direct
+    /// launch for a game with no modes (Stack, Snake).
+    private func openGame(_ kind: GameKind) {
+        guard let descriptor = GameDescriptor.all.first(where: { $0.kind == kind }) else { return }
+        if descriptor.modes.isEmpty {
+            launch(GameLaunch(route: descriptor.route))
+        } else {
+            present(.modePanel(kind))
+        }
+    }
+
     private func tapPin(_ piece: PinnedPiece) {
         switch piece.tap {
         case .launch(let gameLaunch): launch(gameLaunch)
@@ -175,7 +199,7 @@ struct HomeView: View {
         )]
     }
 
-    /// Pin game or Unpin game, for the first-game lead.
+    /// Pin game or Unpin game, for the first-game lead and Discover.
     private func gameActions(_ kind: GameKind) -> [PieceAction] {
         guard !isEditingPins else { return [] }
         return [PieceAction.pinToggle(

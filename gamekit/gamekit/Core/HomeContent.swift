@@ -25,8 +25,16 @@
 //  their whole-game pin launches the game. A pin the app no longer knows is
 //  skipped.
 //
-//  Foundation-only — no SwiftUI imports. Later plans extend this type with
-//  the suggestions.
+//  Discover (20-10, D-21): below the player's own pieces, up to three
+//  suggestions and up to four games that fit beside a video. Both come only
+//  from the catalog's fixed order and its fixed `watchFriendly` mark, never
+//  from play history, so the same snapshot and pins always give the same
+//  sections (vision §4.4). A game with a save or a pin is never offered, and
+//  no game is offered twice: suggestions skip the watch-friendly games and,
+//  while it leads, the Featured game. Either section is empty, and Home
+//  leaves it out, when nothing is left to offer.
+//
+//  Foundation-only — no SwiftUI imports.
 //
 
 import Foundation
@@ -64,16 +72,25 @@ struct HomeContent: Equatable {
     let showsSeeAll: Bool
     /// The player's pins, in their order, unknown ones skipped.
     let pinned: [PinnedPiece]
+    /// Games to try, in Library order: no save, no pin, not watch-friendly
+    /// and not the Featured lead. At most `suggestionLimit`.
+    let suggestions: [GameKind]
+    /// Best While Watching, in Library order: the watch-friendly games with
+    /// no save and no pin. At most `watchingLimit`.
+    let watching: [GameKind]
 
     /// The lead plus Continue's pieces: the newest three saves.
     static let continueShown = 3
     /// How many of the newest saves a rescan reads in full: one more than
     /// Home shows, which is what tells Home to offer "See all".
     static let continueReadLimit = 4
+    /// How many games "Try something new" offers.
+    static let suggestionLimit = 3
+    /// How many games "Best while watching" offers.
+    static let watchingLimit = 4
 
-    /// The first game offered when nothing is saved: Minesweeper Easy, the
-    /// sketch's choice (20-RESEARCH A15), shown to Gabe on device in 20-12.
-    static let featuredRoute: GameRoute = .minesweeper(.easy)
+    /// The first game offered when nothing is saved (`GameDescriptor.featured`).
+    static var featuredRoute: GameRoute { GameDescriptor.featured }
 
     /// Home's content from the snapshot's newest saves, in the snapshot's
     /// order (newest first, ties by ascending key). Routeless saves are
@@ -82,12 +99,29 @@ struct HomeContent: Equatable {
         let routed = snapshot.newest.filter { $0.route != nil }
         let lead = lead(from: routed)
         let rest = Array(routed.dropFirst().prefix(continueShown - 1))
+        let found = discover(snapshot: snapshot, pins: pins, lead: lead)
         return HomeContent(
             lead: lead,
             continueRest: rest,
             showsSeeAll: routed.count > continueShown,
-            pinned: pins.compactMap { piece(for: $0, snapshot: snapshot) }
+            pinned: pins.compactMap { piece(for: $0, snapshot: snapshot) },
+            suggestions: found.suggestions,
+            watching: found.watching
         )
+    }
+
+    /// Suggestions and Best While Watching, from the catalog order alone.
+    static func discover(
+        snapshot: SavedGamesSnapshot,
+        pins: [PinID],
+        lead: HomeLead
+    ) -> (suggestions: [GameKind], watching: [GameKind]) {
+        var taken = Set(snapshot.newestByGame.keys).union(pins.compactMap(\.kind))
+        if case .featured(let route) = lead { taken.insert(route.kind) }
+        let open = GameDescriptor.all.filter { !taken.contains($0.kind) }
+        let watching = open.filter(\.watchFriendly).prefix(watchingLimit).map(\.kind)
+        let suggestions = open.filter { !$0.watchFriendly }.prefix(suggestionLimit).map(\.kind)
+        return (Array(suggestions), Array(watching))
     }
 
     /// One pin as a piece, or nil when the app does not know it.

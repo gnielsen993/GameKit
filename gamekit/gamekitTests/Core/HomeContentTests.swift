@@ -192,6 +192,99 @@ struct HomeContentTests {
         #expect(Set(pinned.map(\.id)).count == 2)
     }
 
+    // MARK: - Featured, suggestions and Best While Watching (20-10)
+
+    /// A snapshot where each named game has one routed save.
+    private func snapshot(saving kinds: [GameKind]) -> SavedGamesSnapshot {
+        var byGame: [GameKind: SavedFace] = [:]
+        var newest: [SavedFace] = []
+        for (offset, kind) in kinds.enumerated() {
+            guard let route = GameDescriptor.all.first(where: { $0.kind == kind })?.route else { continue }
+            let save = saved("\(kind.rawValue).saveState", route: route, at: TimeInterval(100 - offset))
+            byGame[kind] = save
+            newest.append(save)
+        }
+        return SavedGamesSnapshot(newestByGame: byGame, newest: newest)
+    }
+
+    @Test("the catalog marks Merge, Nonogram, Sudoku and FreeCell watch-friendly, and features Minesweeper Easy")
+    func catalogCuration() {
+        let marked = GameDescriptor.all.filter(\.watchFriendly).map(\.kind)
+        #expect(marked == [.merge, .nonogram, .sudoku, .freeCell])
+        #expect(GameDescriptor.featured == .minesweeper(.easy))
+        #expect(HomeContent.featuredRoute == GameDescriptor.featured)
+        #expect(HomeContent.suggestionLimit == 3)
+        #expect(HomeContent.watchingLimit == 4)
+    }
+
+    @Test("first visit: Featured leads, three suggestions, four to watch, no Pinned or Continue")
+    func firstVisit() {
+        let home = HomeContent.make(snapshot: .empty, pins: [])
+        #expect(home.lead == .featured(.minesweeper(.easy)))
+        #expect(home.suggestions == [.mathCrossword, .klondike, .fiveLetter])
+        #expect(home.watching == [.merge, .nonogram, .sudoku, .freeCell])
+        #expect(home.pinned.isEmpty)
+        #expect(home.continueRest.isEmpty)
+    }
+
+    @Test("a Sudoku save leaves watching, and with the save leading Minesweeper is suggested in order")
+    func sudokuSave() {
+        let home = HomeContent.make(snapshot: snapshot(saving: [.sudoku]))
+        guard case .resume = home.lead else {
+            Issue.record("the Sudoku save leads")
+            return
+        }
+        #expect(home.watching == [.merge, .nonogram, .freeCell])
+        #expect(home.suggestions == [.mathCrossword, .minesweeper, .klondike])
+    }
+
+    @Test("a whole-game Merge pin and a Klondike mode pin leave their sections, and the next game fills in")
+    func pinsLeaveTheirSections() {
+        let pins = [PinID(kind: .merge), PinID(gameKindRaw: "klondike", modeRaw: "easy")]
+        let home = HomeContent.make(snapshot: .empty, pins: pins)
+        #expect(home.watching == [.nonogram, .sudoku, .freeCell])
+        #expect(home.suggestions == [.mathCrossword, .fiveLetter, .wordGrid])
+    }
+
+    @Test("every game saved or pinned: no suggestions and nothing to watch")
+    func everythingTaken() {
+        let saving: [GameKind] = [.mathCrossword, .minesweeper, .merge, .nonogram, .sudoku, .klondike, .freeCell, .fiveLetter, .wordGrid]
+        let home = HomeContent.make(snapshot: snapshot(saving: saving), pins: [PinID(kind: .stack), PinID(kind: .snake)])
+        #expect(home.suggestions.isEmpty)
+        #expect(home.watching.isEmpty)
+    }
+
+    @Test("no game appears twice among the lead, suggestions and watching; Stack and Snake can be suggested")
+    func noGameTwice() {
+        let cases: [(SavedGamesSnapshot, [PinID])] = [
+            (.empty, []),
+            (snapshot(saving: [.sudoku]), []),
+            (.empty, [PinID(kind: .merge)]),
+            (snapshot(saving: [.mathCrossword, .klondike, .fiveLetter, .wordGrid]), []),
+        ]
+        for (snap, pins) in cases {
+            let home = HomeContent.make(snapshot: snap, pins: pins)
+            var leadKind: [GameKind] = []
+            switch home.lead {
+            case .featured(let route): leadKind = [route.kind]
+            case .resume(let save): leadKind = [save.slot.kind]
+            }
+            let all = leadKind + home.suggestions + home.watching
+            #expect(Set(all).count == all.count, "\(all)")
+            let taken = Set(snap.newestByGame.keys).union(pins.compactMap(\.kind))
+            #expect(taken.isDisjoint(with: home.suggestions + home.watching))
+        }
+        let late = HomeContent.make(snapshot: snapshot(saving: [.mathCrossword, .klondike, .fiveLetter, .wordGrid]))
+        #expect(late.suggestions == [.minesweeper, .stack, .snake])
+    }
+
+    @Test("the same snapshot and pins give the same content twice")
+    func deterministic() {
+        let snap = snapshot(saving: [.sudoku, .klondike])
+        let pins = [PinID(kind: .merge)]
+        #expect(HomeContent.make(snapshot: snap, pins: pins) == HomeContent.make(snapshot: snap, pins: pins))
+    }
+
     // MARK: - GameRoute.modeKey
 
     @Test("modeKey for one route per game")
