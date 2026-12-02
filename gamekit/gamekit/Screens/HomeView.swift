@@ -38,6 +38,12 @@
 //  game with modes raises its panel as a sheet; Stack and Snake launch
 //  directly (D-13). Each piece offers Pin game or Unpin game (D-09).
 //
+//  Faces (20-10, D-04, D-05): every unsaved face on Home (the Featured lead,
+//  unsaved pins, suggestions, Best While Watching) takes its turn, one at a
+//  time, in on-screen order (`HomeFaces`); saved faces stay still. The loop
+//  runs only while Home is selected, at its root, not in Edit, with no sheet
+//  up, the app active and motion on.
+//
 //  The first time Home draws content after the first rescan it emits the
 //  signpost event `home.firstContent` (AppLog.signposter), so 20-14 can time
 //  the scan against the first frame.
@@ -63,14 +69,19 @@ struct HomeView: View {
     let openSavedGames: () -> Void
     /// The player's pins, handed down by the root.
     let pinStore: PinStore
+    /// The Home tab is the selected tab.
+    let isSelected: Bool
+    /// The root is presenting a sheet over the tabs.
+    let sheetUp: Bool
 
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var markedFirstContent = false
     @State private var isEditingPins = false
+    @State private var faces = HomeFaces()
 
-    /// Whether Pinned is in its Edit state; 20-10 keys playback on it.
+    /// Whether Pinned is in its Edit state; playback stops while it is.
     var isEditing: Bool { isEditingPins }
 
     /// Working size of the lead piece, settled in 20-12.
@@ -78,11 +89,22 @@ struct HomeView: View {
 
     private var theme: Theme { themeManager.theme(using: colorScheme) }
 
+    /// What Home shows, once the first rescan has finished.
+    private var content: HomeContent? {
+        savedGames.hasScanned ? HomeContent.make(snapshot: savedGames.snapshot, pins: pinStore.pins) : nil
+    }
+
+    /// Home's faces are on screen and may play: the tab selected, nothing
+    /// pushed, Pinned not in Edit, no sheet up. The loop adds the scene and
+    /// the motion settings.
+    private var facesVisible: Bool {
+        isSelected && isAtRoot && !isEditingPins && !sheetUp
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: theme.spacing.xl) {
-                if savedGames.hasScanned {
-                    let content = HomeContent.make(snapshot: savedGames.snapshot, pins: pinStore.pins)
+                if let content {
                     leadPiece(content.lead)
                     if !content.pinned.isEmpty {
                         HomePinnedSection(
@@ -114,7 +136,7 @@ struct HomeView: View {
                         suggestions: content.suggestions,
                         watching: content.watching,
                         theme: theme,
-                        face: { _, kind in TileFace(face: kind.faceScript.opening, isSaved: false) },
+                        face: { id, kind in TileFace(face: faces.face(for: id, kind: kind), isSaved: false) },
                         actions: gameActions,
                         onTap: openGame
                     )
@@ -134,6 +156,13 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .onChange(of: content.map(HomeFaces.order(for:)) ?? [], initial: true) { _, order in
+            faces.setOrder(order)
+        }
+        .facePlaybackLoop(isVisible: facesVisible, onTick: { faces.tick() }, onStop: { faces.stop() })
+        #if DEBUG
+        .overlay(alignment: .topLeading) { playingProbe }
+        #endif
         .background(theme.colors.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Home"))
         .appChrome(
@@ -160,12 +189,21 @@ struct HomeView: View {
 
     // MARK: - Pinned
 
-    /// A pin's saved board, still (D-04), else its game's opening at frame 0
-    /// (playback arrives in 20-10).
+    /// A pin's saved board, still (D-04), else its game's opening at its
+    /// turn's frame.
     private func pinFace(_ piece: PinnedPiece) -> TileFace {
         if let saved = piece.savedFace { return TileFace(face: saved, isSaved: true) }
-        return TileFace(face: piece.kind.faceScript.opening, isSaved: false)
+        return TileFace(face: faces.face(for: .pin(piece.pin), kind: piece.kind), isSaved: false)
     }
+
+    // DEBUG only: a one-point element UI tests read, the playing piece and tick count.
+    #if DEBUG
+    private var playingProbe: some View {
+        Color.clear.frame(width: 1, height: 1).allowsHitTesting(false).accessibilityElement()
+            .accessibilityIdentifier("homeFaces.playing")
+            .accessibilityLabel(Text(verbatim: faces.playingLabel))
+    }
+    #endif
 
     /// A whole game from Discover: its mode panel as a sheet, or a direct
     /// launch for a game with no modes (Stack, Snake).
@@ -242,7 +280,7 @@ struct HomeView: View {
         case .featured(let route):
             let label = HomeContent.title(for: route)
             HomePiece(
-                face: TileFace(face: route.kind.faceScript.opening, isSaved: false),
+                face: TileFace(face: faces.face(for: .featured(route.kind), kind: route.kind), isSaved: false),
                 kind: route.kind,
                 title: label,
                 caption: String(localized: "A good place to start"),

@@ -25,6 +25,9 @@
 //  VoiceOver: every pin, in Edit or not, offers Move earlier, Move later and
 //  Remove pin, and a move announces the pin's new position.
 //
+//  Faces (20-10): Home's `face` closure gives a saved pin its still board
+//  and an unsaved pin its turn in Home's one-at-a-time playback (D-04, D-05).
+//
 //  The piece size is a working value, settled with Gabe in 20-12.
 //
 

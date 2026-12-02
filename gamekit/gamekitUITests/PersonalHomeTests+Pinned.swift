@@ -128,7 +128,10 @@ extension PersonalHomeTests {
                 app.swipeUp()
                 keep(app, "home-pinned-\(preset)-\(size)-scrolled")
                 let nonogram = app.buttons["Choose a mode for Nonogram"]
-                for _ in 0..<3 where !nonogram.isHittable { app.swipeDown() }
+                // Home scrolls since 20-10 added Discover; a pin under the
+                // translucent bar still reads as hittable, so scroll until it clears.
+                let bar = app.navigationBars["Home"]
+                for _ in 0..<4 where !nonogram.isHittable || nonogram.frame.minY < bar.frame.maxY { app.swipeDown() }
                 nonogram.tap()
                 XCTAssertTrue(wholeGameToggle(app, "Nonogram").waitForExistence(timeout: 5), preset)
                 keep(app, "home-sheet-\(preset)-\(size)")

@@ -73,6 +73,100 @@ extension PersonalHomeTests {
         keep(app, "home-first-visit-nonogram-panel")
     }
 
+    // MARK: - Playback (20-10, D-04, D-05)
+
+    /// The DEBUG probe HomeView adds: "<piece>|<ticks>", or "none|<ticks>".
+    func homeProbe(_ app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)["homeFaces.playing"]
+    }
+
+    func probeParts(_ label: String) -> (id: String, ticks: Int) {
+        let parts = label.split(separator: "|", omittingEmptySubsequences: false)
+        guard parts.count == 2, let ticks = Int(parts[1]) else { return ("", -1) }
+        return (String(parts[0]), ticks)
+    }
+
+    func waitForProbe(_ probe: XCUIElement, timeout: TimeInterval, _ accept: (String, Int) -> Bool) -> (id: String, ticks: Int)? {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if probe.exists {
+                let parts = probeParts(probe.label)
+                if parts.ticks >= 0, accept(parts.id, parts.ticks) { return parts }
+            }
+            Thread.sleep(forTimeInterval: 0.25)
+        } while Date() < deadline
+        return nil
+    }
+
+    func testHomeFacesTakeTurnsAndStop() {
+        let app = launch(["--reset-pins"])
+        resetStats(app)
+        let probe = homeProbe(app)
+        XCTAssertTrue(probe.waitForExistence(timeout: 5), "the Home probe exists")
+
+        let first = waitForProbe(probe, timeout: 6) { id, _ in id != "none" && !id.isEmpty }
+        XCTAssertNotNil(first, "a Home face starts playing")
+        guard let first else { return }
+        keep(app, "home-playing-\(first.id)")
+        let next = waitForProbe(probe, timeout: 8) { id, _ in id != first.id && id != "none" && !id.isEmpty }
+        XCTAssertNotNil(next, "the turn passes from \(first.id) within 8 seconds")
+
+        // Behind the Library tab, Home's faces stop. A tap here takes about
+        // 2 s to return, so ticks can land while each tap is in flight; the
+        // bound allows those and none in the `away` window. A loop that kept
+        // running would show about `away / tick` more.
+        let tabBar = app.tabBars.firstMatch
+        let beforeTab = probeParts(probe.label).ticks
+        let tabStart = Date()
+        tabBar.buttons["Library"].tap()
+        Thread.sleep(forTimeInterval: Self.away)
+        tabBar.buttons["Home"].tap()
+        XCTAssertTrue(probe.waitForExistence(timeout: 3))
+        let afterTab = probeParts(probe.label).ticks
+        let tabBound = Self.allowedTicks(since: tabStart)
+        XCTAssertLessThanOrEqual(afterTab - beforeTab, tabBound, "no ticks while Library was selected (\(beforeTab) to \(afterTab))")
+
+        // Behind a sheet, they stop too.
+        let nonogram = discoverPiece(app, "Nonogram")
+        for _ in 0..<3 where !nonogram.isHittable { app.swipeUp() }
+        let beforeSheet = probeParts(probe.label).ticks
+        let sheetStart = Date()
+        nonogram.tap()
+        let free = app.buttons.matching(NSPredicate(format: "label == 'Free' OR label BEGINSWITH 'Free,'")).firstMatch
+        XCTAssertTrue(free.waitForExistence(timeout: 5), "Nonogram's panel is up")
+        Thread.sleep(forTimeInterval: Self.away)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        if !free.waitForNonExistence(timeout: 2) {
+            let grabber = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.49))
+            grabber.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)))
+        }
+        XCTAssertTrue(free.waitForNonExistence(timeout: 5), "the panel closes")
+        let afterSheet = probeParts(probe.label).ticks
+        let sheetBound = Self.allowedTicks(since: sheetStart)
+        XCTAssertLessThanOrEqual(afterSheet - beforeSheet, sheetBound, "no ticks behind the sheet (\(beforeSheet) to \(afterSheet))")
+    }
+
+    /// How long a test keeps Home hidden.
+    static let away: TimeInterval = 6
+    /// `FacePlaybackTiming.tick`, in seconds.
+    static let tick: TimeInterval = 0.9
+
+    /// Ticks that may land in the time since `start` outside the `away`
+    /// window, plus one for a tick already due when Home was hidden.
+    static func allowedTicks(since start: Date) -> Int {
+        let outside = max(0, Date().timeIntervalSince(start) - away)
+        return Int((outside / tick).rounded(.up)) + 1
+    }
+
+    func testHomeFacesHoldStillWithAnimationsOff() {
+        let app = launch(["--reset-pins", "-gamekit.animationsEnabled", "<false/>"])
+        resetStats(app)
+        let probe = homeProbe(app)
+        XCTAssertTrue(probe.waitForExistence(timeout: 5), "the Home probe exists")
+        Thread.sleep(forTimeInterval: 4)
+        XCTAssertEqual(probe.label, "none|0", "nothing plays with animations off")
+    }
+
     /// The first-visit Home on Classic and Dracula, top and scrolled, kept
     /// for review (CLAUDE.md §8.12).
     func testFirstVisitLooksOnPresets() {

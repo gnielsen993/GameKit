@@ -159,7 +159,9 @@ struct RootTabView: View {
                     present: { sheet = $0 },
                     savedGames: savedGames,
                     openSavedGames: { homePath.append(SavedGamesRoute()) },
-                    pinStore: pinStore
+                    pinStore: pinStore,
+                    isSelected: selection == .home,
+                    sheetUp: sheet != nil
                 )
                 .gameDestinations()
             }

@@ -15,6 +15,9 @@
 //  columns a little narrower so the next piece peeks in and the scroll is
 //  discoverable.
 //
+//  Every piece here is unsaved, so Home's `HomeFaces` plays each in its turn
+//  through `face` (D-05); this view holds no playback state.
+//
 //  A game with modes opens its mode panel; Stack and Snake launch directly
 //  (D-13). Every piece's long press offers Pin game or Unpin game (D-09).
 //
