@@ -18,3 +18,18 @@ Out-of-scope findings logged while executing plans. Each names who found it, the
 - Where: `Games/Sudoku/SudokuEndStateCard.swift:79`, the secondary button on the won card (`sudoku.endCard.secondary`), asserted by `PiecesSudokuTests.swift:129`.
 - Why it matters: with two tabs, that button returns to whichever tab launched the game, so "the drawer" is untrue when Sudoku was resumed from Home. It is visible copy, not the toolbar's accessibility label 20-03 owns, and D-18 (the end of a game offers the next game) reworks this card's secondary action anyway.
 - Suggested owner: the plan that reworks the end-state card for D-18, or 20-12 for Gabe's call on the wording ("Back", "Done", or the tab's name).
+
+## Word Grid's in-game mode switch removes the destination mode's save (pre-existing, data safety)
+
+- Found during: 20-05 Task 1, reading `WordGridViewModel.setMode` to write the "a mode switch keeps asking" test.
+- Where: `Games/Words/WordGrid/WordGridViewModel.swift`, `setMode(_:)` sets `mode = newMode` and then calls `restart()`, whose `clearSave()` removes `WordGridSaveState.key(mode: newMode)`; the `loadPendingSave()` that follows finds nothing. Switching in game to a mode that holds an unfinished board deletes that board without asking. `restart()` also leaves `pendingSaveState` as it was, so a prompt raised earlier can still show the old save.
+- Why it matters: CLAUDE.md §1 says never delete user data automatically, and from 20-05 on Continue offers Word Grid saves, so the loss is easier to notice. Five Letter's `setMode` resets its state without clearing a save and rereads the slot. Follow that shape.
+- Not caused by Phase 20: the code is unchanged since 1.6. 20-05 adds only `entry` to `init`. The 20-05 test asserts only what holds today: the prompt keeps asking and nothing is restored.
+- Suggested fix (small, its own `fix/` commit with a test): in `setMode`, reset the board the way `restart()` does but without `clearSave()`, set `pendingSaveState = nil`, then `loadPendingSave()`. Owner: Gabe's call. It could ride with 20-12 or be a hotfix on the line.
+
+## MathCrosswordJourneyTests depends on the Easy save left by earlier runs (pre-existing, test only)
+
+- Found during: 20-05 Task 2, running `MathCrosswordJourneyTests` with the new Home test on iPhone 17 (iOS 27.2).
+- Failure: `testHintResumeUndoAndComplete` at `MathCrosswordJourneyTests.swift:35`, where "Show the numbers" is not found. The element tree showed the Easy board resumed with 12 in a blank, "part of a conflicting board", so the hint card offered no "Show the numbers".
+- Cause: `openMath` taps Continue on whatever Easy save the simulator holds. `testManualPlacementEraseAndUndo` places an arbitrary bank tile and leaves it saved, and it runs after `testHintResumeUndoAndComplete` alphabetically. The next run's hint test therefore resumes a board whose placed tile can conflict. Library entry uses `.ask`, and the board on screen is the old save, so the 20-05 change is not involved.
+- Suggested fix (test only): in `openMath`, tap "New puzzle" instead of Continue when the prompt appears, as `PersonalHomeTests/testContinueResumesMathCrosswordWithoutPrompt` now does. Owner: the next plan that touches Math Crossword UI tests.
