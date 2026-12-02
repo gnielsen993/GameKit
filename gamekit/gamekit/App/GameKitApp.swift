@@ -33,6 +33,7 @@ import DesignKit
 struct GameKitApp: App {
     @StateObject private var themeManager: ThemeManager
     @State private var settingsStore: SettingsStore
+    @State private var pinStore: PinStore
     @State private var videoModeStore: VideoModeStore
     @State private var sfxPlayer: SFXPlayer
     @State private var authStore: AuthStore
@@ -56,8 +57,17 @@ struct GameKitApp: App {
         } else if ProcessInfo.processInfo.arguments.contains("--returning-launch") {
             store.hasSeenIntro = true
         }
+        // Phase 20: UI tests start from no pins. Removed before PinStore
+        // reads the key below.
+        if ProcessInfo.processInfo.arguments.contains("--reset-pins") {
+            UserDefaults.standard.removeObject(forKey: PinStore.key)
+        }
         #endif
         _settingsStore = State(initialValue: store)
+
+        // Phase 20 (D-12): the player's pins, a preference store beside
+        // SettingsStore. One UserDefaults read, like the stores around it.
+        _pinStore = State(initialValue: PinStore())
 
         // P9 (D-05): VideoModeStore constructed right after SettingsStore so
         // user-preference stores are adjacent in construction order, matching
@@ -104,6 +114,7 @@ struct GameKitApp: App {
             AppEntryRootView(startupController: startupController)
                 .environmentObject(themeManager)
                 .environment(\.settingsStore, settingsStore)
+                .environment(\.pinStore, pinStore)
                 .environment(\.videoModeStore, videoModeStore)
                 .environment(\.sfxPlayer, sfxPlayer)
                 .environment(\.authStore, authStore)

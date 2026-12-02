@@ -176,8 +176,14 @@ struct SaveSlotCatalog {
     }
 
     /// The key of the slot `route` opens, or nil when no slot opens it.
+    /// Matched on the game and the save name (`modeKey`), not the literal
+    /// route: Math Crossword's chips say "Easy" where its slot says "easy",
+    /// and FreeCell's numbered deals share the Deal # slot (20-07).
     func key(opening route: GameRoute) -> String? {
-        descriptors.first { $0.opens.contains(route) }?.key
+        guard let mode = route.modeKey else { return nil }
+        return descriptors.first { descriptor in
+            descriptor.opens.contains { $0.kind == route.kind && $0.modeKey == mode }
+        }?.key
     }
 
     /// The slot's face and its resume route, from one read of its bytes, or
