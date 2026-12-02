@@ -34,3 +34,10 @@ Out-of-scope findings logged while executing plans. Each names who found it, the
 - Failure: `testHintResumeUndoAndComplete` at `MathCrosswordJourneyTests.swift:35`, where "Show the numbers" is not found. The element tree showed the Easy board resumed with 12 in a blank, "part of a conflicting board", so the hint card offered no "Show the numbers".
 - Cause: `openMath` taps Continue on whatever Easy save the simulator holds. `testManualPlacementEraseAndUndo` places an arbitrary bank tile and leaves it saved, and it runs after `testHintResumeUndoAndComplete` alphabetically. The next run's hint test therefore resumes a board whose placed tile can conflict. Library entry uses `.ask`, and the board on screen is the old save, so the 20-05 change is not involved.
 - Suggested fix (test only): in `openMath`, tap "New puzzle" instead of Continue when the prompt appears, as `PersonalHomeTests/testContinueResumesMathCrosswordWithoutPrompt` now does. Owner: the next plan that touches Math Crossword UI tests.
+
+## Home piece titles wrap before the middle dot, and the panel's Pin game reads dim on Dracula (found in 20-08)
+
+- Found during: 20-08 Task 2, Home screenshots on iPhone 17 (iOS 27.2), Classic and Dracula, default text size and AX XXXL.
+- Continue (20-06): at AX XXXL, "Solitaire · Easy" and "FreeCell · Easy" wrap as "Solitaire" / "· Easy", starting a line with the dot. Pinned binds each " · " to the word before it (`HomePinnedSection.wrappable`); Continue and the lead were not changed in 20-08 because they belong to 20-06's files and their sizes are settled in 20-12. Even Pinned breaks "Minesweeper · Hard" as "Minesweeper" / "· Hard" in a two-column row at AX XXXL, because the whole unit does not fit.
+- The mode panel's "Pin game" control and its "Stats" link use the game's accent color as text. On Dracula, Math Crossword's purple on the dark surface is low contrast (screenshot `panel-Math Crossword-dracula-xxxl`). Same treatment as the 1.6 Stats link; not measured against a contrast ratio.
+- Suggested owner: 20-12, with the arrangement and sizes Gabe settles on device.
