@@ -15,12 +15,22 @@
 //  through `launch`, and sheet requests from the shared chrome
 //  (`appChrome`) up through `present`.
 //
+//  Continue (20-06, D-20): below the lead, the next two saves as pieces
+//  captioned "Resume", and "See all" when a fourth save exists. See all is
+//  a list pushed on Home's stack; the root's `SavedGames` loads the full
+//  list only while it is showing. With no saves there is no Continue at all.
+//
+//  The first time Home draws content after the first rescan it emits the
+//  signpost event `home.firstContent` (AppLog.signposter), so 20-14 can time
+//  the scan against the first frame.
+//
 //  The lead's size is a working value; the arrangement and sizes are chosen
 //  with Gabe on device in 20-12.
 //
 
 import SwiftUI
 import DesignKit
+import os
 
 struct HomeView: View {
     /// Pushes a game onto the Home tab's stack.
@@ -31,9 +41,13 @@ struct HomeView: View {
     let present: (RootSheet) -> Void
     /// The root's saved games, rescanned by the root.
     let savedGames: SavedGames
+    /// Pushes the See all list onto the Home tab's stack.
+    let openSavedGames: () -> Void
 
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
+
+    @State private var markedFirstContent = false
 
     /// Working size of the lead piece, settled in 20-12.
     private static let leadSize: CGFloat = 120
@@ -42,10 +56,28 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: theme.spacing.m) {
+            VStack(spacing: theme.spacing.xl) {
                 if savedGames.hasScanned {
-                    leadPiece
+                    let content = HomeContent.make(snapshot: savedGames.snapshot)
+                    leadPiece(content.lead)
+                    if !content.continueRest.isEmpty {
+                        HomeContinueSection(
+                            rest: content.continueRest,
+                            showsSeeAll: content.showsSeeAll,
+                            theme: theme,
+                            onResume: resume,
+                            onSeeAll: {
+                                savedGames.loadAll()
+                                openSavedGames()
+                            }
+                        )
+                    }
                 }
+            }
+            .onChange(of: savedGames.hasScanned, initial: true) { _, scanned in
+                guard scanned, !markedFirstContent else { return }
+                markedFirstContent = true
+                AppLog.signposter.emitEvent("home.firstContent")
             }
             .padding(.horizontal, theme.spacing.m)
             .padding(.top, theme.spacing.l)
@@ -60,16 +92,30 @@ struct HomeView: View {
             onStats: { present(.stats(nil)) },
             onSettings: { present(.settings) }
         )
+        .navigationDestination(for: SavedGamesRoute.self) { _ in
+            SavedGamesView(saves: savedGames.all ?? [], theme: theme, onResume: resume)
+                // Reread on every appearance (Back from a game, returning to
+                // the tab) and let go when it leaves, so the list is current
+                // and costs nothing while closed.
+                .onAppear { savedGames.loadAll() }
+                .onDisappear { savedGames.releaseAll() }
+        }
+    }
+
+    /// Resume a save with no prompt (D-07).
+    private func resume(_ saved: SavedFace) {
+        guard let route = saved.route else { return }
+        launch(GameLaunch(route: route, entry: .resume))
     }
 
     // MARK: - Lead
 
     @ViewBuilder
-    private var leadPiece: some View {
-        switch HomeContent.lead(from: savedGames.snapshot.newest) {
+    private func leadPiece(_ lead: HomeLead) -> some View {
+        switch lead {
         case .resume(let saved):
             if let route = saved.route {
-                let label = Self.title(for: route)
+                let label = HomeContent.title(for: route)
                 HomePiece(
                     face: TileFace(face: saved.face, isSaved: true),
                     kind: saved.slot.kind,
@@ -83,7 +129,7 @@ struct HomeView: View {
                 }
             }
         case .featured(let route):
-            let label = Self.title(for: route)
+            let label = HomeContent.title(for: route)
             HomePiece(
                 face: TileFace(face: route.kind.faceScript.opening, isSaved: false),
                 kind: route.kind,
@@ -96,12 +142,5 @@ struct HomeView: View {
                 launch(GameLaunch(route: route))
             }
         }
-    }
-
-    /// "Sudoku · Free · Easy"; the game's title when the route names no mode.
-    private static func title(for route: GameRoute) -> String {
-        if let label = GameDescriptor.modeLabel(for: route) { return label }
-        let titleKey = GameDescriptor.all.first(where: { $0.kind == route.kind })?.titleKey ?? ""
-        return String(localized: String.LocalizationValue(titleKey))
     }
 }

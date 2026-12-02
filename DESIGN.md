@@ -1014,7 +1014,12 @@ if viewModel.board != nil {
 "No puzzles bundled yet"   — Nonogram / Sudoku style
 "No games played yet."     — Stats screens
 "No best times for Hard."  — Per-difficulty best-time cards
+"No unfinished games."     — Home's See all list, over the secondary line
+                             "Anything you leave mid-play will wait here."
 ```
+
+Home itself has no empty state: with nothing saved it leads with a first
+game and shows no Continue section at all (D-21).
 
 Spacer() above and below centered text, so it appears vertically centered
 in the available space. Never show an empty container.

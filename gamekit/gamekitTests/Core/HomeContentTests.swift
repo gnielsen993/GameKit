@@ -42,6 +42,81 @@ struct HomeContentTests {
         #expect(HomeContent.lead(from: [routeless, sudoku, mines]) == .resume(sudoku))
     }
 
+    // MARK: - make(snapshot:) — lead, Continue and See all (20-06)
+
+    private func content(_ saves: [SavedFace]) -> HomeContent {
+        HomeContent.make(snapshot: SavedGamesSnapshot(newest: saves))
+    }
+
+    private func sudoku(_ key: String, at seconds: TimeInterval) -> SavedFace {
+        saved(key, route: .sudoku(.easy, .free), at: seconds)
+    }
+
+    @Test("empty snapshot: the first game leads, no Continue, no See all")
+    func makeEmpty() {
+        let home = HomeContent.make(snapshot: .empty)
+        #expect(home.lead == .featured(HomeContent.featuredRoute))
+        #expect(home.continueRest.isEmpty)
+        #expect(!home.showsSeeAll)
+        #expect(HomeContent.continueShown == 3)
+        #expect(HomeContent.continueReadLimit == 4)
+    }
+
+    @Test("one save: it leads, Continue is empty, no See all")
+    func makeOneSave() {
+        let only = sudoku("a", at: 1)
+        let home = content([only])
+        #expect(home.lead == .resume(only))
+        #expect(home.continueRest.isEmpty)
+        #expect(!home.showsSeeAll)
+    }
+
+    @Test("three saves: Continue is the second and third, newest first, no See all")
+    func makeThreeSaves() {
+        let saves = [sudoku("a", at: 3), sudoku("b", at: 2), sudoku("c", at: 1)]
+        let home = content(saves)
+        #expect(home.lead == .resume(saves[0]))
+        #expect(home.continueRest == [saves[1], saves[2]])
+        #expect(!home.showsSeeAll)
+    }
+
+    @Test("four saves: Continue is the second and third, and See all shows")
+    func makeFourSaves() {
+        let saves = [sudoku("a", at: 4), sudoku("b", at: 3), sudoku("c", at: 2), sudoku("d", at: 1)]
+        let home = content(saves)
+        #expect(home.continueRest == [saves[1], saves[2]])
+        #expect(home.showsSeeAll)
+    }
+
+    @Test("a newest Math Crossword save leads; no Stack or Snake ever appears")
+    func makeMathCrosswordLeads() throws {
+        let math = saved("mathCrossword.saveState.easy", route: .mathCrossword("Easy"), at: 9)
+        let home = content([math, sudoku("b", at: 2), sudoku("c", at: 1)])
+        #expect(home.lead == .resume(math))
+        // The real slots: none belongs to Stack or Snake, so no snapshot can hold one.
+        let kinds = Set(SaveSlotCatalog.allDescriptors.map(\.kind))
+        #expect(!kinds.contains(.stack) && !kinds.contains(.snake))
+        #expect(!home.continueRest.contains { $0.slot.kind == .stack || $0.slot.kind == .snake })
+    }
+
+    @Test("a save with no route is skipped and the next takes its place")
+    func makeSkipsRouteless() {
+        let routeless = saved("a", route: nil, at: 5)
+        let saves = [routeless, sudoku("b", at: 4), sudoku("c", at: 3), sudoku("d", at: 2)]
+        let home = content(saves)
+        #expect(home.lead == .resume(saves[1]))
+        #expect(home.continueRest == [saves[2], saves[3]])
+        #expect(!home.showsSeeAll)
+    }
+
+    @Test("equal savedAt keeps the snapshot's order (ascending key) in lead and Continue")
+    func makeKeepsTieOrder() {
+        let saves = [sudoku("a", at: 7), sudoku("b", at: 7), sudoku("c", at: 7)]
+        let home = content(saves)
+        #expect(home.lead == .resume(saves[0]))
+        #expect(home.continueRest.map(\.slot.key) == ["b", "c"])
+    }
+
     // MARK: - GameRoute.modeKey
 
     @Test("modeKey for one route per game")

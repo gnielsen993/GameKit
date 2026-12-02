@@ -148,7 +148,8 @@ struct RootTabView: View {
                     launch: { homePath.append($0) },
                     isAtRoot: homePath.isEmpty,
                     present: { sheet = $0 },
-                    savedGames: savedGames
+                    savedGames: savedGames,
+                    openSavedGames: { homePath.append(SavedGamesRoute()) }
                 )
                 .gameDestinations()
             }

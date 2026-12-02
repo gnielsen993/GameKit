@@ -89,7 +89,6 @@ extension SaveSlotCatalogTests {
         #expect(snapshot.newest.map(\.slot.key) == Array(filled.keysNewestFirst.prefix(4)))
         #expect(snapshot.newestByGame.count == 9)
         #expect(elapsed < .milliseconds(250), "took \(elapsed)")
-        print("snapshot32: reads=\(filled.reads.count) elapsed=\(elapsed)")
     }
 
     @Test("snapshot: a pinned route whose slot is empty or not resumable is absent, and its bytes stay")

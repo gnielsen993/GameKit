@@ -85,10 +85,6 @@ final class SavedGames {
 
     @ObservationIgnored private let catalog: SaveSlotCatalog
 
-    /// How many of the newest saves a rescan reads in full. Task 2 moves
-    /// this to `HomeContent.continueReadLimit`.
-    static let continueLimit = 4
-
     init(catalog: SaveSlotCatalog = SaveSlotCatalog()) {
         self.catalog = catalog
     }
@@ -97,7 +93,7 @@ final class SavedGames {
     /// `savedGames.scan`. Assigns only what changed.
     func rescan(pinned: [GameRoute] = []) {
         let state = AppLog.signposter.beginInterval("savedGames.scan")
-        let next = catalog.snapshot(pinned: pinned, continueLimit: Self.continueLimit)
+        let next = catalog.snapshot(pinned: pinned, continueLimit: HomeContent.continueReadLimit)
         AppLog.signposter.endInterval("savedGames.scan", state)
         if next != snapshot { snapshot = next }
         if !hasScanned { hasScanned = true }
