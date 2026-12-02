@@ -39,19 +39,26 @@ struct StatsExportEnvelope: Sendable, Equatable {
     /// always emit the key — empty arrays serialize as `"bestScores": []`,
     /// which keeps v2 round-trips byte-deterministic under sortedKeys.
     let bestScores: [BestScoreEntry]
+    /// The player's pins, in order (Phase 20, 20-07; version unchanged at 3).
+    /// Same additive shape as `bestScores`, with one difference: absent
+    /// means "this file says nothing about pins" (nil, a 1.6 backup), while
+    /// empty means "no pins". Encoders always emit the key.
+    let pins: [PinID]?
 
     init(
         schemaVersion: Int,
         exportedAt: Date,
         gameRecords: [Record],
         bestTimes: [Best],
-        bestScores: [BestScoreEntry] = []
+        bestScores: [BestScoreEntry] = [],
+        pins: [PinID]? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.exportedAt = exportedAt
         self.gameRecords = gameRecords
         self.bestTimes = bestTimes
         self.bestScores = bestScores
+        self.pins = pins
     }
 
     /// Codable mirror of `@Model GameRecord` — JSON keys = Swift property
@@ -122,11 +129,11 @@ struct StatsExportEnvelope: Sendable, Equatable {
     }
 }
 
-// MARK: - Codable: tolerate v1 envelopes (no `bestScores` key)
+// MARK: - Codable: tolerate v1 envelopes (no `bestScores` key) and 1.6 (no `pins`)
 
 extension StatsExportEnvelope: Codable {
     private enum CodingKeys: String, CodingKey {
-        case schemaVersion, exportedAt, gameRecords, bestTimes, bestScores
+        case schemaVersion, exportedAt, gameRecords, bestTimes, bestScores, pins
     }
 
     init(from decoder: Decoder) throws {
@@ -139,6 +146,10 @@ extension StatsExportEnvelope: Codable {
         self.bestScores = try c.decodeIfPresent(
             [BestScoreEntry].self, forKey: .bestScores
         ) ?? []
+        // No `?? []`: an absent key stays nil so the current pins are kept.
+        // A pins list that does not decode reads as absent too, so a damaged
+        // pin never stops the stats import.
+        self.pins = try? c.decodeIfPresent([PinID].self, forKey: .pins)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -148,5 +159,6 @@ extension StatsExportEnvelope: Codable {
         try c.encode(gameRecords, forKey: .gameRecords)
         try c.encode(bestTimes, forKey: .bestTimes)
         try c.encode(bestScores, forKey: .bestScores)
+        try c.encode(pins ?? [], forKey: .pins)
     }
 }

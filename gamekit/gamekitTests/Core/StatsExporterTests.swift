@@ -144,12 +144,14 @@ struct StatsExporterTests {
         ctx.insert(GameRecord(difficulty: "easy", outcome: .win, durationSeconds: 30))
         try ctx.save()
 
-        // Hand-craft a future-schema envelope.
+        // Hand-craft a future-schema envelope. It carries pins (20-07): a
+        // rejected file returns none, so Settings changes no pins either.
         let future = StatsExportEnvelope(
             schemaVersion: 99,
             exportedAt: .now,
             gameRecords: [],
-            bestTimes: []
+            bestTimes: [],
+            pins: [PinID(kind: .stack)]
         )
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601

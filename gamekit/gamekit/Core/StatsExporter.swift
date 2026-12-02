@@ -3,7 +3,9 @@
 //  gamekit
 //
 //  JSON Export/Import sibling to `GameStats` (D-16). Public API:
-//  `export(modelContext:) throws -> Data` + `importing(_:modelContext:) throws`.
+//  `export(modelContext:pins:) throws -> Data` +
+//  `importing(_:modelContext:) throws -> [PinID]?` (pins added in 20-07; the
+//  envelope version stays 3, Gabe's call on 2026-12-02).
 //  Replace-on-import semantics per D-20 — simplest semantic that satisfies
 //  SC4's byte-for-byte round-trip guarantee. `enum`-namespace because there
 //  is no ivar state (matches the P2 engine namespace pattern).
@@ -64,7 +66,9 @@ enum StatsExporter {
     /// Encode the current store as a `StatsExportEnvelope` JSON `Data`.
     /// Encoder configuration is `.sortedKeys + .iso8601 + .prettyPrinted` —
     /// load-bearing for SC4 byte-for-byte determinism (RESEARCH Pitfall 7).
-    static func export(modelContext: ModelContext) throws -> Data {
+    /// `pins` is the player's pin list in order (Phase 20); always written,
+    /// empty when there are none.
+    static func export(modelContext: ModelContext, pins: [PinID] = []) throws -> Data {
         let records = try modelContext.fetch(FetchDescriptor<GameRecord>())
         let bests = try modelContext.fetch(FetchDescriptor<BestTime>())
         let bestScores = try modelContext.fetch(FetchDescriptor<BestScore>())
@@ -105,7 +109,8 @@ enum StatsExporter {
                     achievedAt: bs.achievedAt,
                     schemaVersion: bs.schemaVersion
                 )
-            }
+            },
+            pins: pins
         )
 
         let encoder = JSONEncoder()
@@ -125,7 +130,13 @@ enum StatsExporter {
     /// Throws `StatsImportError.decodeFailed` on malformed JSON,
     /// `StatsImportError.schemaVersionMismatch(found:expected:)` on a
     /// future-schema envelope. Both throw paths leave existing data intact.
-    static func importing(_ data: Data, modelContext: ModelContext) throws {
+    ///
+    /// Returns the file's pins, validated (known, distinct, at most six), or
+    /// nil when the file says nothing about pins (a 1.6 backup). It never
+    /// touches the pin store: the caller applies the pins after this returns,
+    /// so a failed import changes no pins.
+    @discardableResult
+    static func importing(_ data: Data, modelContext: ModelContext) throws -> [PinID]? {
         // Step 1: Decode FIRST. If the JSON is malformed, throw before
         //         touching SwiftData. RESEARCH Pitfall 6.
         let decoder = JSONDecoder()
@@ -151,7 +162,13 @@ enum StatsExporter {
             )
         }
 
-        // Step 3: Open replace-on-import transaction (D-20). Atomic.
+        // Step 3 (Phase 20): Validate the pins before anything is replaced.
+        //         Validation only drops entries, so a bad pins list can never
+        //         stop the stats import. Dropped entries are logged by count
+        //         through AppLog.storage inside `validated`.
+        let pins = envelope.pins.map(PinStore.validated)
+
+        // Step 4: Open replace-on-import transaction (D-20). Atomic.
         try modelContext.transaction {
             try modelContext.delete(model: GameRecord.self)
             try modelContext.delete(model: BestTime.self)
@@ -196,9 +213,10 @@ enum StatsExporter {
             }
         }
 
-        // Step 4: Synchronous save (RESEARCH Pitfall 10). Force-quit-after-import
+        // Step 5: Synchronous save (RESEARCH Pitfall 10). Force-quit-after-import
         //         must immediately persist the imported set.
         try modelContext.save()
+        return pins
     }
 
     // MARK: - Filename helper (D-19)

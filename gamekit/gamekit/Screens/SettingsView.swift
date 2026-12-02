@@ -63,6 +63,7 @@ struct SettingsView: View {
     @State private var exportDocument: StatsExportDocument?
 
     @Environment(\.settingsStore) private var settingsStore
+    @Environment(\.pinStore) private var pinStore
 
     private var theme: Theme { themeManager.theme(using: colorScheme) }
     private static let logger = Logger(
@@ -277,7 +278,7 @@ struct SettingsView: View {
 
     private func beginExport() {
         do {
-            let data = try StatsExporter.export(modelContext: modelContext)
+            let data = try StatsExporter.export(modelContext: modelContext, pins: pinStore.pins)
             exportDocument = StatsExportDocument(data: data)
             isExporterPresented = true
         } catch {
@@ -294,7 +295,11 @@ struct SettingsView: View {
             defer { if didStart { url.stopAccessingSecurityScopedResource() } }
             do {
                 let data = try Data(contentsOf: url)
-                try StatsExporter.importing(data, modelContext: modelContext)
+                // Pins change only after the stats import returned; a file
+                // with no pins key (1.6) leaves them as they are.
+                if let pins = try StatsExporter.importing(data, modelContext: modelContext) {
+                    pinStore.replace(with: pins)
+                }
                 // Success: silent. @Query refreshes StatsView automatically.
             } catch let importError as StatsImportError {
                 importErrorMessage = importError.errorDescription
