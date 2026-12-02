@@ -24,6 +24,8 @@ struct HomeContinueSection: View {
     let theme: Theme
     let onResume: (SavedFace) -> Void
     let onSeeAll: () -> Void
+    /// Each piece's long-press menu and VoiceOver actions (20-09, D-09).
+    var actions: (SavedFace) -> [PieceAction] = { _ in [] }
 
     /// Working size of a Continue piece, settled in 20-12.
     static let pieceSize: CGFloat = 88
@@ -48,7 +50,8 @@ struct HomeContinueSection: View {
                             caption: String(localized: "Resume"),
                             accessibilityText: String(localized: "Resume \(label)"),
                             size: Self.pieceSize,
-                            theme: theme
+                            theme: theme,
+                            actions: actions(saved)
                         ) {
                             onResume(saved)
                         }

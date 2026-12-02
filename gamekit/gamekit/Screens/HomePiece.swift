@@ -9,9 +9,73 @@
 //  The piece is one accessibility element named by `accessibilityText`; a
 //  saved face adds the value "In progress", as on a Library tile.
 //
+//  Actions (20-09, D-09): one list becomes both the long-press context menu
+//  on the piece and the element's VoiceOver actions. A disabled action is
+//  shown in the menu with its reason and left out for VoiceOver. No
+//  actions, no menu (Home passes none while Pinned is in Edit). Every
+//  action edits pins only; none reaches a saved game.
+//
 
 import SwiftUI
 import DesignKit
+
+/// One long-press menu item and VoiceOver action on a game piece.
+struct PieceAction: Identifiable {
+    let id: String
+    let title: String
+    let subtitle: String?
+    let systemImage: String
+    let isEnabled: Bool
+    let perform: () -> Void
+}
+
+extension PieceAction {
+    /// Pin or unpin `pin`. Unpin when it is pinned; otherwise Pin, shown
+    /// disabled with the reason when six pins are already set (D-09). Edits
+    /// the pin list only.
+    static func pinToggle(_ pin: PinID, pinTitle: String, unpinTitle: String, store: PinStore) -> PieceAction {
+        if store.contains(pin) {
+            return PieceAction(
+                id: "unpin", title: unpinTitle, subtitle: nil,
+                systemImage: "pin.slash", isEnabled: true
+            ) { store.unpin(pin) }
+        }
+        let full = store.isFull
+        return PieceAction(
+            id: "pin", title: pinTitle,
+            subtitle: full ? String(localized: "Six pins is the most") : nil,
+            systemImage: "pin", isEnabled: !full
+        ) { store.pin(pin) }
+    }
+}
+
+extension View {
+    /// The piece's context menu, lifted in the piece's own shape, and the
+    /// enabled actions for VoiceOver. Nothing when `actions` is empty.
+    func pieceActions(_ actions: [PieceAction], radius: CGFloat) -> some View {
+        modifier(PieceActionsModifier(actions: actions, radius: radius))
+    }
+}
+
+/// Attaches to the piece `Button`, after its `.buttonStyle(.piece(...))`.
+private struct PieceActionsModifier: ViewModifier {
+    let actions: [PieceAction]
+    let radius: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .contextMenu {
+                ForEach(actions) { item in
+                    Button(action: item.perform) {
+                        Label(item.title, systemImage: item.systemImage)
+                        if let subtitle = item.subtitle { Text(subtitle) }
+                    }
+                    .disabled(!item.isEnabled)
+                }
+            }
+    }
+}
 
 struct HomePiece: View {
     let face: TileFace
@@ -21,6 +85,8 @@ struct HomePiece: View {
     let accessibilityText: String
     let size: CGFloat
     let theme: Theme
+    /// Long-press menu and VoiceOver actions; none by default.
+    var actions: [PieceAction] = []
     let action: () -> Void
 
     private var tint: Color { kind.accentColor(theme: theme) }
@@ -43,6 +109,7 @@ struct HomePiece: View {
                 shape: .rounded(theme.radii.card),
                 size: .large
             ))
+            .pieceActions(actions, radius: theme.radii.card)
 
             VStack(spacing: theme.spacing.xs) {
                 Text(caption)
@@ -61,5 +128,10 @@ struct HomePiece: View {
         .accessibilityValue(face.isSaved ? Text("In progress") : Text(verbatim: ""))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { action() }
+        .accessibilityActions {
+            ForEach(actions.filter(\.isEnabled)) { item in
+                Button(item.title, action: item.perform)
+            }
+        }
     }
 }

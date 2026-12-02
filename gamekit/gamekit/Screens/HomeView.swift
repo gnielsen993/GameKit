@@ -28,6 +28,10 @@
 //  Edit (20-09, D-10): Home owns whether Pinned is being edited; a drop or
 //  a VoiceOver move calls `PinStore.move`, a remove calls `unpin`, and
 //  removing the last pin leaves Edit with the section.
+//  Long-press menus (20-09, D-09): the resumed lead and each Continue piece
+//  offer Pin or Unpin for their mode, a pin offers Unpin, the first-game
+//  lead offers Pin game or Unpin game; the same items are VoiceOver
+//  actions. None while Pinned is in Edit. They edit pins only.
 //
 //  The first time Home draws content after the first rescan it emits the
 //  signpost event `home.firstContent` (AppLog.signposter), so 20-14 can time
@@ -84,7 +88,8 @@ struct HomeView: View {
                             isEditing: isEditingPins,
                             onToggleEdit: { isEditingPins.toggle() },
                             onRemove: { pinStore.unpin($0) },
-                            onMove: { pinStore.move(from: $0, to: $1) }
+                            onMove: { pinStore.move(from: $0, to: $1) },
+                            actions: pinActions
                         )
                     }
                     if !content.continueRest.isEmpty {
@@ -96,7 +101,8 @@ struct HomeView: View {
                             onSeeAll: {
                                 savedGames.loadAll()
                                 openSavedGames()
-                            }
+                            },
+                            actions: { $0.route.map(modeActions) ?? [] }
                         )
                     }
                 }
@@ -155,6 +161,39 @@ struct HomeView: View {
         }
     }
 
+    // MARK: - Menus (D-09)
+
+    /// Pin or Unpin a saved game's mode (a game with no modes pins whole).
+    private func modeActions(_ route: GameRoute) -> [PieceAction] {
+        guard !isEditingPins else { return [] }
+        let label = HomeContent.title(for: route)
+        return [PieceAction.pinToggle(
+            PinID(route: route) ?? PinID(kind: route.kind),
+            pinTitle: String(localized: "Pin \(label)"),
+            unpinTitle: String(localized: "Unpin \(label)"),
+            store: pinStore
+        )]
+    }
+
+    /// Pin game or Unpin game, for the first-game lead.
+    private func gameActions(_ kind: GameKind) -> [PieceAction] {
+        guard !isEditingPins else { return [] }
+        return [PieceAction.pinToggle(
+            PinID(kind: kind),
+            pinTitle: String(localized: "Pin game"),
+            unpinTitle: String(localized: "Unpin game"),
+            store: pinStore
+        )]
+    }
+
+    private func pinActions(_ piece: PinnedPiece) -> [PieceAction] {
+        guard !isEditingPins else { return [] }
+        return [PieceAction(
+            id: "unpin", title: String(localized: "Unpin"), subtitle: nil,
+            systemImage: "pin.slash", isEnabled: true
+        ) { pinStore.unpin(piece.pin) }]
+    }
+
     // MARK: - Lead
 
     @ViewBuilder
@@ -170,7 +209,8 @@ struct HomeView: View {
                     caption: String(localized: "Resume"),
                     accessibilityText: String(localized: "Resume \(label)"),
                     size: Self.leadSize,
-                    theme: theme
+                    theme: theme,
+                    actions: modeActions(route)
                 ) {
                     launch(GameLaunch(route: route, entry: .resume))
                 }
@@ -184,7 +224,8 @@ struct HomeView: View {
                 caption: String(localized: "A good place to start"),
                 accessibilityText: String(localized: "Play \(label)"),
                 size: Self.leadSize,
-                theme: theme
+                theme: theme,
+                actions: gameActions(route.kind)
             ) {
                 launch(GameLaunch(route: route))
             }

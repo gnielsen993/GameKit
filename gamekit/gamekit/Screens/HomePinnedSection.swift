@@ -42,6 +42,9 @@ struct HomePinnedSection: View {
     /// Moves the pin at the first index so it ends at the second
     /// (`PinStore.move(from:to:)`).
     let onMove: (Int, Int) -> Void
+    /// Each pin's long-press menu and VoiceOver actions (Unpin); Home passes
+    /// none in Edit, where a pin carries no menu.
+    var actions: (PinnedPiece) -> [PieceAction] = { _ in [] }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -132,7 +135,8 @@ struct HomePinnedSection: View {
             caption: piece.caption,
             accessibilityText: piece.accessibilityText,
             size: Self.pieceSize,
-            theme: theme
+            theme: theme,
+            actions: actions(piece)
         ) {
             // In Edit a pin does not launch (D-10).
             if !isEditing { onTap(piece) }

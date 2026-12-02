@@ -16,6 +16,9 @@
 //  horizontal ScrollView strip; HomeDetailPanel appears below, wearing the
 //  tile's face and the pin controls (20-08, D-09); pins go straight to the
 //  environment's `PinStore`. Tapping the background collapses either.
+//  Every tile's long-press menu (and VoiceOver) offers Pin game or Unpin
+//  game (20-09); it is the only way to pin Stack and Snake, which have no
+//  panel (D-06).
 //
 //  The top chrome is the shared `appChrome`. This view owns no sheet: Stats
 //  (focused on the panel's game), Settings and Video Mode go up through
@@ -197,7 +200,13 @@ struct LibraryView: View {
             tileFace: faces.tileFace(for: descriptor.kind),
             tileSize: tileSize,
             showLabel: showLabel,
-            theme: theme
+            theme: theme,
+            actions: [PieceAction.pinToggle(
+                PinID(kind: descriptor.kind),
+                pinTitle: String(localized: "Pin game"),
+                unpinTitle: String(localized: "Unpin game"),
+                store: pinStore
+            )]
         ) {
             // Modeless games (endless arcade — Stack / Snake, captioned "Tap to play")
             // have no mode/difficulty picker, so a tap navigates straight to the game

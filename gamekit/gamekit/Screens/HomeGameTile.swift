@@ -9,6 +9,10 @@
 //  A saved face carries no timestamp, badge or dot. The only added signal is
 //  the VoiceOver value "In progress".
 //
+//  Actions (20-09, D-09): Library hands each tile Pin game or Unpin game,
+//  shown as the piece's long-press menu and as VoiceOver actions on it.
+//  The title below keeps no menu.
+//
 
 import SwiftUI
 import DesignKit
@@ -19,6 +23,8 @@ struct HomeGameTile: View {
     let tileSize: CGFloat
     let showLabel: Bool
     let theme: Theme
+    /// Long-press menu and VoiceOver actions on the piece; none by default.
+    var actions: [PieceAction] = []
     let action: () -> Void
 
     /// Tiles this size and up are large pieces with card corners.
@@ -44,8 +50,14 @@ struct HomeGameTile: View {
                 shape: .rounded(isLarge ? theme.radii.card : theme.radii.chip),
                 size: isLarge ? .large : .regular
             ))
+            .pieceActions(actions, radius: isLarge ? theme.radii.card : theme.radii.chip)
             .accessibilityLabel(Text(descriptor.titleKey))
             .accessibilityValue(tileFace.isSaved ? Text("In progress") : Text(verbatim: ""))
+            .accessibilityActions {
+                ForEach(actions.filter(\.isEnabled)) { item in
+                    Button(item.title, action: item.perform)
+                }
+            }
 
             if showLabel {
                 Text(title)
