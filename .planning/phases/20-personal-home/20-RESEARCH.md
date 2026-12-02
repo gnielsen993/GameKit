@@ -764,24 +764,37 @@ enum HomePieceID: Hashable, Sendable { case pin(PinID), featured(GameKind), sugg
 | A15 | Featured is Minesweeper Easy, as the sketch has it (`index.html:227`) | Q1 | A one-line data change |
 | A16 | `v1.6` may not build against current DesignKit, so the baseline pins DesignKit at `4ab0447` | Q3 | If it builds, the pin is harmless extra setup |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+Resolved for planning on 2026-12-01: every question names the plan or checkpoint that settles it (plan numbers as renumbered after the plan check). The six that need Gabe are decided under Claude's discretion or by a checkpoint; each stays his call at the checkpoint named, where he can overrule it.
 
 **Needs exploring with Gabe (one at a time, with the evidence above; none is a gap the plan can close alone):**
 
 1. **Which games are Best While Watching.** No rule derives it: all eleven adopt Video Mode. Recommendation: start from the sketch's four, decide on device with the arrangement.
+   **Owner:** 20-10 sets Merge, Nonogram, Sudoku and FreeCell under discretion (one `watchFriendly` field); Gabe confirms or changes it at the 20-12 checkpoint.
 2. **Envelope version and pin identity format (one-way).** Recommendation: version stays 3; identity is game raw value plus save-slot suffix, dotted for Sudoku and Nonogram, plus one literal for FreeCell's Deal #. Put a confirmation checkpoint before the first plan that writes an export.
+   **Owner:** the 20-07 checkpoint (Task 1), where Gabe confirms the format and version before any pin is stored or exported.
 3. **Yesterday's unfinished Five Letter Daily in Continue.** The game resumes it today, so mirroring the game shows it. Recommendation: mirror now; Phase 22 owns what Today means.
+   **Owner:** implemented in 20-05 (mirror the game, with a test that a complete Daily leaves the save's bytes untouched); shown to Gabe at the 20-12 checkpoint.
 4. **Drag below iOS 27.** Recommendation: custom drag everywhere, confirmed by the touch spike; the fallback changes D-10 on older systems.
+   **Owner:** decided in 20-09 (one custom drag on every system), with a stop condition: if the drag fails on iOS 18.5 or 27.2, 20-09 stops and returns the fallback to Gabe.
 5. **Home tab title and the back label.** The sketch titles Home "The Drawer" and the second tab "Library"; eleven back buttons say "Back to The Drawer". Recommendation: bring both titles with the arrangement candidates, and change the back label to the tab it returns to, or to plain "Back".
+   **Owner:** titles "Home" and "Library" are set in 20-01; the plain "Back" label is set in 20-03; both are on the call list Gabe answers at the 20-12 checkpoint.
 6. **A whole-game pin's face.** D-11 covers mode pins only. Recommendation: the game's newest saved face, still, with "In progress", as on the Library tile.
+   **Owner:** 20-08 follows the recommendation under discretion; shown to Gabe at the 20-12 checkpoint.
 
 **Needs building (closed inside the plan):**
 
 7. **The touch spike** for Q6: quick-tap press on a piece in a scroll view, context menu preview, custom drag against scrolling, on iOS 18.5 and 27.2 simulators. Before the Edit plan.
+   **Owner:** 20-09: the drag UI test on iOS 27.2 and 18.5 (Task 1, under the stop condition above, which also covers a press style that swallows the gesture) and the context-menu tests on pieces and tiles (Task 2) are the spike.
 8. **The 1.6 and current-`2.0` cold-start numbers**, Release, DesignKit pinned for the tag. Before the root changes.
+   **Owner:** 20-14 Task 2 builds v1.6 (DesignKit `4ab0447`) and the pre-phase head from worktrees at their own commits, so the baseline is the code before the root changed even though it is timed at the end.
 9. **Slot routes and the snapshot method** in the catalog, with per-slot tests.
+   **Owner:** slot routes in 20-01 (Sudoku), 20-04 and 20-05 (all 32, with the all-slot test); the snapshot in 20-06.
 10. **iOS 17 verification.** No iOS 17 runtime is installed; verify on 18.4 as the floor and say so, or install one (Gabe's call).
+   **Owner:** 20-14 verifies on iOS 18.5 (the iPhone SE simulator) as the floor and records that iOS 17 is not verified; installing a 17 runtime stays Gabe's call.
 11. **Stale-document corrections:** `PRODUCT.md:29`, CLAUDE.md §0.5 counts, `DESIGN.md:855` back label and §6 root rules, and removal of `UpcomingGamesView`. `REQUIREMENTS.md:9` (LANG-20) is the orchestrator's, from 19.2's UAT.
+   **Owner:** `PRODUCT.md` in 20-10; `DESIGN.md:855`, §6 and `UpcomingGamesView` in 20-03; CLAUDE.md §0.5 in 20-15; LANG-20 was closed by the orchestrator (commit 26de116).
 
 ## Environment Availability
 

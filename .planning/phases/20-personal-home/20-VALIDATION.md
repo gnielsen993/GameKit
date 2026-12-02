@@ -55,6 +55,41 @@ Filled by the planner per task. Requirement map from research:
 | Reorder target index | HOME-20 | unit | `PinReorderTests` | W0 |
 | Root tabs, Continue opens without dialog, pins survive relaunch | HOME-20 | UI | `PersonalHomeTests` | W0 |
 
+Per task (planner, 2026-12-01; renumbered after the plan check split 20-01 and 20-13). Status is set by 20-15.
+
+| Plan-Task | Wave | Automated proof | Status |
+|-----------|------|-----------------|--------|
+| 01-1 | 1 | `SaveResumableTests`, `SaveSlotCatalogTests`, `HomeContentTests`, `FaceGalleryFixturesTests`; UI `PersonalHomeTests`; root/switch grep gate | pending |
+| 02-1 | 2 | UI Release16 Sudoku, FreeCell, Stack and deep Profile, `MiniBoardFaceTests`, `MathCrosswordJourneyTests` from Library; `--start-tab` grep gate | pending |
+| 02-2 | 2 | UI: root-pinned assertions; every migrated class by name; "The Drawer" grep gate | pending |
+| 03-1 | 3 | UI `PersonalHomeTests`, `MiniBoardFaceTests/testEveryGameTileIsAButtonNamedByItsTitle`, `Release16ClosureTests/testDeepProfileSettings`; sheet-ownership grep gate | pending |
+| 03-2 | 3 | Back-label and DESIGN.md §6 grep gate; UI `testStack`, `MathCrosswordJourneyTests` | pending |
+| 04-1 | 4 | `SaveResumableTests`, `SaveSlotCatalogTests`, three face suites; UI Release16 Minesweeper, Merge, Nonogram | pending |
+| 04-2 | 4 | `SaveResumableTests`, `SaveSlotCatalogTests`, Solitaire and FreeCell face suites; UI Release16 Klondike and FreeCell; capped-file gate | pending |
+| 05-1 | 5 | `SaveResumableTests`, `SaveSlotCatalogTests`, Five Letter and Word Grid suites; UI Release16 Five Letter, Word Grid | pending |
+| 05-2 | 5 | `SaveResumableTests`, all-32 route test, Math Crossword suites; UI `testContinueResumesMathCrosswordWithoutPrompt`; entry and size gate | pending |
+| 06-1 | 6 | `SaveSlotCatalogTests` (snapshot, read budget), `FacePlaybackTests`; UI `MiniBoardFaceTests`, `testResetStatsClearsSavedFaces`; read-only grep gate | pending |
+| 06-2 | 6 | `HomeContentTests`; UI Continue, See all, empty state | pending |
+| 07-1 | 7 | Human decision: pin format and envelope version | pending |
+| 07-2 | 7 | `PinIdentityTests`, `PinStoreTests` | pending |
+| 07-3 | 7 | `StatsExporterTests`, `MathCrosswordStatsTests` | pending |
+| 08-1 | 8 | UI panel pin toggle, seventh pin; panel regressions | pending |
+| 08-2 | 8 | `HomeContentTests` (pinned); UI pins on Home, sheet, order after relaunch | pending |
+| 09-1 | 9 | `PinReorderTests`; UI drag on iOS 27.2 and 18.5, remove, no launch in Edit | pending |
+| 09-2 | 9 | UI menus on tiles and pieces; Accessibility Inspector human check | pending |
+| 10-1 | 10 | `HomeContentTests` (suggestions, watching); UI first visit | pending |
+| 10-2 | 10 | `HomeFacesTests`; UI playback stops and holds still | pending |
+| 11-1 | 11 | `HomeFixturesTests` (never touches standard defaults) | pending |
+| 11-2 | 11 | UI `HomeMatrixTests` on iPhone 17 and SE | pending |
+| 12-1 | 12 | Full unit suite; UI classes; Release `strings` check | pending |
+| 12-2 | 12 | Human decision: arrangement and calls | pending |
+| 13-1 | 13 | Home suites; UI matrix; switch grep; Release `strings` check | pending |
+| 13-2 | 13 | DESIGN.md grep gate | pending |
+| 14-1 | 14 | Full unit suite; every UI class; SE and iPad; upgrade and Reduce Motion runs | pending |
+| 14-2 | 14 | `ColdStartTimingTests` A/B in Release; worktree gate; cold start on Gabe's iPhone (human check) | pending |
+| 15-1 | 15 | Validation and release-notes gate | pending |
+| 15-2 | 15 | Fence gate; CLAUDE.md §0.5 gate on main | pending |
+
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
 ---
@@ -62,8 +97,8 @@ Filled by the planner per task. Requirement map from research:
 ## Wave 0 Requirements
 
 - [ ] `SaveResumableTests`, `PinStoreTests`, `PinIdentityTests`, `HomeContentTests`, `PinReorderTests`, `PersonalHomeTests` (UI)
-- [ ] Extend `gamekitTests/Helpers/SaveFixtures.swift` to fill all 32 slots plus pins
-- [ ] DEBUG starting-tab launch argument and UI helper edits
+- [ ] All 32 slots filled: `AllSlotsFilled` already exists in `SaveSlotCatalogTests` (line 352 at PB); the snapshot cases sit beside it (20-06) and pin cases use `SaveFixtures.isolatedDefaults()` (20-07), so `SaveFixtures.swift` needs no change
+- [ ] DEBUG starting-tab launch argument and UI helper edits (20-02)
 - [ ] DEBUG Home fixture suite (first visit, returning, heavy), separate from standard defaults
 - [ ] Cold-start baseline: `v1.6` (DesignKit `4ab0447`) and current `2.0`, Release builds
 - [ ] Klondike and FreeCell defaults injection decision for resume tests

@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.0",
+  "milestone": "v2.0 — Personal Home",
   "phases": [
     {
       "number": "1",
@@ -41,8 +41,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan)",
-    "reason": "Phase 20 of 27 · ready to plan"
+    "label": "Advance to the next step",
+    "reason": "Phase 11 of 15 · 100% · executing"
   },
-  "updated_at": "2026-12-01T21:01:43.836Z"
+  "updated_at": "2026-12-02T02:08:05.852Z"
 }
