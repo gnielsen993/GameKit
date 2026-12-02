@@ -41,3 +41,9 @@ Out-of-scope findings logged while executing plans. Each names who found it, the
 - Continue (20-06): at AX XXXL, "Solitaire · Easy" and "FreeCell · Easy" wrap as "Solitaire" / "· Easy", starting a line with the dot. Pinned binds each " · " to the word before it (`HomePinnedSection.wrappable`); Continue and the lead were not changed in 20-08 because they belong to 20-06's files and their sizes are settled in 20-12. Even Pinned breaks "Minesweeper · Hard" as "Minesweeper" / "· Hard" in a two-column row at AX XXXL, because the whole unit does not fit.
 - The mode panel's "Pin game" control and its "Stats" link use the game's accent color as text. On Dracula, Math Crossword's purple on the dark surface is low contrast (screenshot `panel-Math Crossword-dracula-xxxl`). Same treatment as the 1.6 Stats link; not measured against a contrast ratio.
 - Suggested owner: 20-12, with the arrangement and sizes Gabe settles on device.
+
+## Long-press menu titles wrap before the middle dot (found in 20-09)
+
+- Found during: 20-09 Task 2, menu screenshots on iPhone 17 (iOS 27.2), Classic and Dracula (`menu-home-lead-*`).
+- What: the menu item "Pin Sudoku · Free · Easy" wraps as "Pin Sudoku · Free" / "· Easy", starting its second line with the dot. Same family as the 20-08 item above. Binding the dot with a no-break space would change the item's accessibility name, which the UI tests and VoiceOver users match on, so it was left alone.
+- Suggested owner: 20-12, with the other title-wrapping calls.
