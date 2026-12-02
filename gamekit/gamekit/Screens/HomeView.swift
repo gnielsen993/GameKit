@@ -7,11 +7,13 @@
 //  (D-07), or a first game when nothing is saved. There is no empty section
 //  and no placeholder (D-21).
 //
-//  Home only reads saves. It asks the catalog for the resumable ones on
-//  first appearance, on returning from a game and when the app becomes
-//  active; nothing here stores or removes a slot. The root owns the stack
-//  and its path; this view hands launches up through `launch`, and sheet
-//  requests from the shared chrome (`appChrome`) up through `present`.
+//  Home only reads saves, from the root's snapshot (`SavedGames`), which
+//  the root rescans; nothing here reads a slot itself or stores or removes
+//  one. Until the first rescan finishes Home draws only its background, so
+//  a returning player never sees the first-game lead flash before their
+//  save. The root owns the stack and its path; this view hands launches up
+//  through `launch`, and sheet requests from the shared chrome
+//  (`appChrome`) up through `present`.
 //
 //  The lead's size is a working value; the arrangement and sizes are chosen
 //  with Gabe on device in 20-12.
@@ -27,12 +29,11 @@ struct HomeView: View {
     let isAtRoot: Bool
     /// Asks the root to present a sheet; the root is its one owner.
     let present: (RootSheet) -> Void
+    /// The root's saved games, rescanned by the root.
+    let savedGames: SavedGames
 
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.scenePhase) private var scenePhase
-
-    @State private var saves: [SavedFace] = []
 
     /// Working size of the lead piece, settled in 20-12.
     private static let leadSize: CGFloat = 120
@@ -42,7 +43,9 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: theme.spacing.m) {
-                leadPiece
+                if savedGames.hasScanned {
+                    leadPiece
+                }
             }
             .padding(.horizontal, theme.spacing.m)
             .padding(.top, theme.spacing.l)
@@ -57,20 +60,13 @@ struct HomeView: View {
             onStats: { present(.stats(nil)) },
             onSettings: { present(.settings) }
         )
-        .task { rescan() }
-        .onChange(of: isAtRoot) { _, atRoot in
-            if atRoot { rescan() }
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { rescan() }
-        }
     }
 
     // MARK: - Lead
 
     @ViewBuilder
     private var leadPiece: some View {
-        switch HomeContent.lead(from: saves) {
+        switch HomeContent.lead(from: savedGames.snapshot.newest) {
         case .resume(let saved):
             if let route = saved.route {
                 let label = Self.title(for: route)
@@ -107,13 +103,5 @@ struct HomeView: View {
         if let label = GameDescriptor.modeLabel(for: route) { return label }
         let titleKey = GameDescriptor.all.first(where: { $0.kind == route.kind })?.titleKey ?? ""
         return String(localized: String.LocalizationValue(titleKey))
-    }
-
-    /// Reread the resumable saves; keep only those whose slot knows its
-    /// route, so every piece can open its board. A full read: 20-06
-    /// replaces it with the shared snapshot and its read budget.
-    private func rescan() {
-        let next = SaveSlotCatalog().resumable().filter { $0.route != nil }
-        if next != saves { saves = next }
     }
 }

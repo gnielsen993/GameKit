@@ -10,6 +10,8 @@
 //
 //  Closed state: 3-column grid of game tiles (HomeGameTile), then the quiet
 //  Upcoming row (LibraryUpcoming, D-17) whose list opens in place below it.
+//  Saved faces come from the root's snapshot (`SavedGames`); this view never
+//  reads a save slot itself.
 //  Open state: selected tile at 96pt; all others shrink to 44pt in a
 //  horizontal ScrollView strip; HomeDetailPanel appears below. Tapping the
 //  background collapses either.
@@ -33,6 +35,8 @@ struct LibraryView: View {
     let sheetUp: Bool
     /// Asks the root to present a sheet; the root is its one owner.
     let present: (RootSheet) -> Void
+    /// The root's saved games; their snapshot feeds the tiles' saved faces.
+    let savedGames: SavedGames
 
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
@@ -97,7 +101,10 @@ struct LibraryView: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .gridFaces(faces, isAtRoot: isAtRoot, isVisible: facesVisible)
+        .gridFaces(faces, isVisible: facesVisible)
+        .onChange(of: savedGames.snapshot, initial: true) { _, snapshot in
+            faces.apply(saved: snapshot.newestByGame.mapValues(\.face))
+        }
         .background(theme.colors.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Library"))
         .appChrome(

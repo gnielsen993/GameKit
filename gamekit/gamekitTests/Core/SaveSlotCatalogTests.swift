@@ -383,15 +383,18 @@ extension SaveSlotCatalogTests {
 
 /// An isolated store with each game's valid fixture under every one of that
 /// game's keys, each with its own `savedAt` (later descriptors are newer),
-/// read through counting wrappers around the real descriptors.
+/// read through counting wrappers around the real descriptors (which keep
+/// each slot's routes). Shared with SaveSlotCatalogSnapshotTests.swift.
 @MainActor
-private final class AllSlotsFilled {
+final class AllSlotsFilled {
     private(set) var reads: [String] = []
     private(set) var catalog = SaveSlotCatalog(userDefaults: .standard, descriptors: [])
     let keysNewestFirst: [String]
+    let defaults: UserDefaults
 
     init() {
         let defaults = SaveFixtures.isolatedDefaults()
+        self.defaults = defaults
         let descriptors = SaveSlotCatalog.allDescriptors
         for (index, descriptor) in descriptors.enumerated() {
             let stamp = Date(timeIntervalSince1970: 10_000 + Double(index) * 60)
@@ -399,7 +402,9 @@ private final class AllSlotsFilled {
         }
         keysNewestFirst = descriptors.map(\.key).reversed()
         let counted = descriptors.map { real in
-            SaveSlotDescriptor(kind: real.kind, key: real.key) { [unowned self] data in
+            SaveSlotDescriptor(
+                kind: real.kind, key: real.key, opens: real.opens, launchRoute: real.launchRoute
+            ) { [unowned self] data in
                 self.reads.append(real.key)
                 return real.read(data)
             }

@@ -13,6 +13,10 @@
 //  was. A skipped slot is logged by its key and one reason word, never by
 //  anything decoded from it.
 //
+//  Phase 20: `snapshot(pinned:continueLimit:)` (SavedGames.swift) is the one
+//  pass both tabs use, a single header pass that reads each slot in full at
+//  most once. It is built from the read calls below and adds no write path.
+//
 
 import Foundation
 import os
@@ -90,7 +94,7 @@ struct SaveSlotDescriptor {
     }
 }
 
-struct SavedFace: Equatable {
+struct SavedFace: Equatable, Sendable {
     let slot: SavedSlot
     let face: BoardFace
     /// The route that resumes this save, when its slot has one (Phase 20).
@@ -171,9 +175,15 @@ struct SaveSlotCatalog {
         return result
     }
 
+    /// The key of the slot `route` opens, or nil when no slot opens it.
+    func key(opening route: GameRoute) -> String? {
+        descriptors.first { $0.opens.contains(route) }?.key
+    }
+
     /// The slot's face and its resume route, from one read of its bytes, or
-    /// nil when the slot is absent or does not read as a face.
-    private func savedFace(for slot: SavedSlot) -> SavedFace? {
+    /// nil when the slot is absent or does not read as a face. It never
+    /// writes: a skip is logged and the bytes are left as they were.
+    func savedFace(for slot: SavedSlot) -> SavedFace? {
         guard let descriptor = descriptors.first(where: { $0.key == slot.key }),
               let data = userDefaults.data(forKey: slot.key) else { return nil }
         let reading = descriptor.read(data)

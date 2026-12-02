@@ -183,13 +183,13 @@ nonisolated struct FacePlaybackTests {
         #expect(reduced != playing)
     }
 
-    @Test("GridFaces: a rescan between ticks keeps Sudoku mid-script, then drops it once it has a save")
+    @Test("GridFaces: applying saves between ticks keeps Sudoku mid-script, then drops it once it has a save")
     @MainActor
     func rescanInterleavedWithTicks() throws {
         let defaults = SaveFixtures.isolatedDefaults()
         let catalog = SaveSlotCatalog(userDefaults: defaults)
         let faces = GridFaces()
-        faces.rescan(catalog: catalog)
+        faces.apply(saved: catalog.newestFaceByGame().mapValues(\.face))
 
         var waited = 0
         while faces.playback.activeID != .sudoku {
@@ -200,13 +200,13 @@ nonisolated struct FacePlaybackTests {
         faces.tick()
         #expect(faces.playback.frameIndex(for: .sudoku) == 1)
 
-        faces.rescan(catalog: catalog)
+        faces.apply(saved: catalog.newestFaceByGame().mapValues(\.face))
         #expect(faces.playback.activeID == .sudoku)
         #expect(faces.playback.frameIndex(for: .sudoku) == 1)
 
         let descriptor = try #require(SaveSlotCatalog.allDescriptors.first { $0.kind == .sudoku })
         SaveFixtures.store(SaveFixtures.sudokuValid(), key: descriptor.key, in: defaults)
-        faces.rescan(catalog: catalog)
+        faces.apply(saved: catalog.newestFaceByGame().mapValues(\.face))
         #expect(faces.saved[.sudoku] != nil)
         #expect(faces.playback.activeID != .sudoku)
         #expect(faces.playback.frameIndex(for: .sudoku) == 0)

@@ -22,6 +22,13 @@
 //  and `--fresh-launch` in GameKitApp, it is parsed inside `#if DEBUG` only;
 //  a Release build always opens on Home (D-15).
 //
+//  Saved games (20-06): the root owns the one `SavedGames` both tabs read
+//  and is the only place that rescans it: on first appearance of the tabs,
+//  when either stack returns to its root, when the app becomes active and
+//  when a sheet closes (Reset all stats and account deletion clear saves
+//  from Settings). Home's path is a `NavigationPath`, since it carries both
+//  game launches and the See all list.
+//
 //  RootTabView retains the IntroFlow + scenePhase + AuthStore wiring on its
 //  outer Group so those side effects keep firing exactly once at the scene
 //  root; no tab content carries a scenePhase side effect.
@@ -74,9 +81,10 @@ struct RootTabView: View {
     /// Always Home on a cold launch (D-15); never persisted. DEBUG builds
     /// honor `--start-tab library` for UI tests.
     @State private var selection: AppTab = RootTabView.initialTab
-    @State private var homePath: [GameLaunch] = []
+    @State private var homePath = NavigationPath()
     @State private var libraryPath: [GameLaunch] = []
     @State private var sheet: RootSheet?
+    @State private var savedGames = SavedGames()
 
     private static var initialTab: AppTab {
         #if DEBUG
@@ -114,6 +122,7 @@ struct RootTabView: View {
             // AuthStore.validateOnSceneActive early-returns when not signed in
             // (Pitfall G mitigation — no network call without stored userID).
             if newPhase == .active {
+                savedGames.rescan()
                 Task {
                     await authStore.validateOnSceneActive()
                 }
@@ -138,7 +147,8 @@ struct RootTabView: View {
                 HomeView(
                     launch: { homePath.append($0) },
                     isAtRoot: homePath.isEmpty,
-                    present: { sheet = $0 }
+                    present: { sheet = $0 },
+                    savedGames: savedGames
                 )
                 .gameDestinations()
             }
@@ -151,12 +161,23 @@ struct RootTabView: View {
                     isAtRoot: libraryPath.isEmpty,
                     isSelected: selection == .library,
                     sheetUp: sheet != nil,
-                    present: { sheet = $0 }
+                    present: { sheet = $0 },
+                    savedGames: savedGames
                 )
                 .gameDestinations()
             }
             .tabItem { Label(String(localized: "Library"), systemImage: "square.grid.2x2") }
             .tag(AppTab.library)
+        }
+        .task { savedGames.rescan() }
+        .onChange(of: homePath.isEmpty) { _, atRoot in
+            if atRoot { savedGames.rescan() }
+        }
+        .onChange(of: libraryPath.isEmpty) { _, atRoot in
+            if atRoot { savedGames.rescan() }
+        }
+        .onChange(of: sheet) { _, presented in
+            if presented == nil { savedGames.rescan() }
         }
         .sheet(item: $sheet) { item in
             switch item {

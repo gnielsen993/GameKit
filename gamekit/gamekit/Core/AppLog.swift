@@ -30,4 +30,10 @@ enum AppLog {
     static let puzzles = Logger(subsystem: subsystem, category: "puzzles")
     /// Haptic engine lifecycle.
     static let haptics = Logger(subsystem: subsystem, category: "haptics")
+
+    /// Timing marks read in Instruments or `log stream` (storage category):
+    /// the `savedGames.scan` interval around every saved-games rescan and the
+    /// `home.firstContent` event when Home first draws its content. Names
+    /// only; no values ride along.
+    static let signposter = OSSignposter(logger: storage)
 }
