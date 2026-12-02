@@ -741,7 +741,7 @@ Plans:
   5. A first-time Home shows Featured and suggestions with no empty Pinned or Continue placeholders; Best While Watching appears; Upcoming is a quiet row at the bottom of Library.
   6. Passes fresh install, upgrade from 1.6 with saves, replaced and completed boards, returning from a game, small phone, iPad, accessibility text, Classic and a Loud or Moody preset. Cold start is compared with 1.6 and not materially worse.
   7. Gabe picks the arrangement of Home on device from real SwiftUI candidates.
-**Plans:** 8/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
+**Plans:** 9/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
 
 Plans:
 **Wave 1**
@@ -769,7 +769,7 @@ Plans:
 - [x] 20-08-PLAN.md — Pin from the mode panel; Pinned on Home; whole-game pins raise the panel as a sheet
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 20-09-PLAN.md — Edit with drag and remove; long-press menus and matching VoiceOver actions
+- [x] 20-09-PLAN.md — Edit with drag and remove; long-press menus and matching VoiceOver actions
 
 **Wave 10** *(blocked on Wave 9 completion)*
 - [ ] 20-10-PLAN.md — Featured, suggestions and Best While Watching; Home's faces play one at a time
