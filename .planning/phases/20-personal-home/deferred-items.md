@@ -26,6 +26,7 @@ Out-of-scope findings logged while executing plans. Each names who found it, the
 - Why it matters: CLAUDE.md §1 says never delete user data automatically, and from 20-05 on Continue offers Word Grid saves, so the loss is easier to notice. Five Letter's `setMode` resets its state without clearing a save and rereads the slot. Follow that shape.
 - Not caused by Phase 20: the code is unchanged since 1.6. 20-05 adds only `entry` to `init`. The 20-05 test asserts only what holds today: the prompt keeps asking and nothing is restored.
 - Suggested fix (small, its own `fix/` commit with a test): in `setMode`, reset the board the way `restart()` does but without `clearSave()`, set `pendingSaveState = nil`, then `loadPendingSave()`. Owner: Gabe's call. It could ride with 20-12 or be a hotfix on the line.
+- **Resolved 2026-12-02** on `feat/personal-home`, shipping with 2.0 (Gabe chose no 1.6.1 hotfix). `setMode` now resets the board through a private `resetBoard()` without `clearSave()`, clears `pendingSaveState`, then rereads the slot. New test `wordGridModeSwitchKeepsDestinationSave` failed on the old code and passes; `wordGridAskAndModeSwitch` now also asserts the stored bytes survive (it had passed only because the stale pending save was never cleared).
 
 ## MathCrosswordJourneyTests depends on the Easy save left by earlier runs (pre-existing, test only)
 

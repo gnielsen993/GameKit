@@ -172,6 +172,25 @@ extension SaveResumableTests {
         viewModel.setMode(.relaxed)
         #expect(viewModel.pendingSaveState != nil)
         #expect(viewModel.foundWords.isEmpty)
+        #expect(defaults.data(forKey: Self.wordGridRelaxedKey) != nil)
+    }
+
+    @Test("Word Grid: switching into a mode keeps that mode's save and offers it")
+    func wordGridModeSwitchKeepsDestinationSave() throws {
+        let defaults = SaveFixtures.isolatedDefaults()
+        let save = SaveFixtures.wordGridValid()
+        SaveFixtures.store(save, key: Self.wordGridRelaxedKey, in: defaults)
+        let stored = try #require(defaults.data(forKey: Self.wordGridRelaxedKey))
+
+        let viewModel = WordGridViewModel(mode: .timed, userDefaults: defaults, entry: .ask)
+        #expect(viewModel.pendingSaveState == nil)
+
+        viewModel.setMode(.relaxed)
+
+        #expect(defaults.data(forKey: Self.wordGridRelaxedKey) == stored)
+        let pending = try #require(viewModel.pendingSaveState)
+        #expect(try saveBytes(pending) == saveBytes(save))
+        #expect(viewModel.foundWords.isEmpty)
     }
 
     @Test("Word Grid: a malformed save is never offered, and .resume leaves its bytes alone")

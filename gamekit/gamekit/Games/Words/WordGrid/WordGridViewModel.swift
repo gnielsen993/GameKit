@@ -191,6 +191,24 @@ final class WordGridViewModel {
     }
 
     func restart() {
+        resetBoard()
+        clearSave()
+        startTimerIfNeeded()
+    }
+
+    /// Switching mode never removes a save: the destination mode's unfinished
+    /// board stays stored and is offered again (CLAUDE.md §1, never delete user
+    /// data automatically). Mirrors `FiveLetterViewModel.setMode`.
+    func setMode(_ newMode: WordGridMode) {
+        mode = newMode
+        userDefaults.set(newMode.rawValue, forKey: Self.lastModeKey)
+        resetBoard()
+        pendingSaveState = nil
+        startTimerIfNeeded()
+        loadPendingSave()
+    }
+
+    private func resetBoard() {
         board = WordGridEngine.makeBoard()
         selectedPath = []
         foundWords = []
@@ -203,15 +221,6 @@ final class WordGridViewModel {
         state = .playing
         message = nil
         remainingSeconds = mode == .timed ? WordGridEngine.timedDuration : 0
-        clearSave()
-        startTimerIfNeeded()
-    }
-
-    func setMode(_ newMode: WordGridMode) {
-        mode = newMode
-        userDefaults.set(newMode.rawValue, forKey: Self.lastModeKey)
-        restart()
-        loadPendingSave()
     }
 
     func restoreState(_ saved: WordGridSaveState) {
