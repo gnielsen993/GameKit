@@ -35,6 +35,13 @@
 //  (D-13), raised as a sheet; choosing a chip closes it and pushes the game
 //  on Home's stack, so Back returns to Home.
 //
+//  Fixture states (20-11, DEBUG only): when `HomeFixtures.current` is not
+//  Real, Home reads saves and pins from that state's own suite, its launches
+//  do nothing and it cannot raise a mode panel, so no tap reaches a real save.
+//  Library keeps the real store and launches. The state is reread when a
+//  sheet closes (the DEBUG Settings section sets it). In Release the branch
+//  does not exist and Home receives the real objects.
+//
 //  RootTabView retains the IntroFlow + scenePhase + AuthStore wiring on its
 //  outer Group so those side effects keep firing exactly once at the scene
 //  root; no tab content carries a scenePhase side effect.
@@ -94,6 +101,9 @@ struct RootTabView: View {
     @State private var libraryPath: [GameLaunch] = []
     @State private var sheet: RootSheet?
     @State private var savedGames = SavedGames()
+    #if DEBUG
+    @State private var fixture = HomeFixtures.source(for: HomeFixtures.current)
+    #endif
 
     private static var initialTab: AppTab {
         #if DEBUG
@@ -154,15 +164,18 @@ struct RootTabView: View {
         TabView(selection: $selection) {
             NavigationStack(path: $homePath) {
                 HomeView(
-                    launch: { homePath.append($0) },
+                    launch: { if !isFixture { homePath.append($0) } },
                     isAtRoot: homePath.isEmpty,
-                    present: { sheet = $0 },
-                    savedGames: savedGames,
+                    present: presentFromHome,
+                    savedGames: homeSavedGames,
                     openSavedGames: { homePath.append(SavedGamesRoute()) },
-                    pinStore: pinStore,
+                    pinStore: homePinStore,
                     isSelected: selection == .home,
                     sheetUp: sheet != nil
                 )
+                #if DEBUG
+                .environment(\.homeFixtureState, fixture?.state ?? .real)
+                #endif
                 .gameDestinations()
             }
             .tabItem { Label(String(localized: "Home"), systemImage: "house") }
@@ -190,9 +203,17 @@ struct RootTabView: View {
             if atRoot { rescan() }
         }
         .onChange(of: sheet) { _, presented in
-            if presented == nil { rescan() }
+            guard presented == nil else { return }
+            #if DEBUG
+            let state = HomeFixtures.current
+            if state != (fixture?.state ?? .real) { fixture = HomeFixtures.source(for: state) }
+            #endif
+            rescan()
         }
         .onChange(of: pinStore.pins) { _, _ in rescan() }
+        #if DEBUG
+        .onChange(of: fixture?.pinStore.pins) { _, _ in fixture?.rescan() }
+        #endif
         .sheet(item: $sheet) { item in
             switch item {
             case .settings:
@@ -210,6 +231,40 @@ struct RootTabView: View {
     /// Rescan the saves, including the slots of pinned modes.
     private func rescan() {
         savedGames.rescan(pinned: pinStore.pins.filter { !$0.isWholeGame }.compactMap(\.route))
+        #if DEBUG
+        fixture?.rescan()
+        #endif
+    }
+
+    // MARK: - What Home reads (real, or a DEBUG fixture state)
+
+    private var isFixture: Bool {
+        #if DEBUG
+        return fixture != nil
+        #else
+        return false
+        #endif
+    }
+
+    private var homeSavedGames: SavedGames {
+        #if DEBUG
+        if let fixture { return fixture.savedGames }
+        #endif
+        return savedGames
+    }
+
+    private var homePinStore: PinStore {
+        #if DEBUG
+        if let fixture { return fixture.pinStore }
+        #endif
+        return pinStore
+    }
+
+    /// Home's sheet requests; in a fixture state a mode panel is not raised,
+    /// since choosing a mode there would launch against the real slots.
+    private func presentFromHome(_ request: RootSheet) {
+        if isFixture, case .modePanel = request { return }
+        sheet = request
     }
 
     // MARK: - Mode panel sheet (D-13)

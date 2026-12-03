@@ -76,6 +76,9 @@ struct HomeView: View {
 
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
+    #if DEBUG
+    @Environment(\.homeFixtureState) private var fixtureState
+    #endif
 
     @State private var markedFirstContent = false
     @State private var isEditingPins = false
@@ -104,6 +107,9 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: theme.spacing.xl) {
+                #if DEBUG
+                fixtureBanner
+                #endif
                 if let content {
                     leadPiece(content.lead)
                     if !content.pinned.isEmpty {
@@ -198,6 +204,18 @@ struct HomeView: View {
 
     // DEBUG only: a one-point element UI tests read, the playing piece and tick count.
     #if DEBUG
+    /// One line saying Home is drawing a fixture state (20-11).
+    @ViewBuilder
+    private var fixtureBanner: some View {
+        if fixtureState != .real {
+            Text(verbatim: "Fixture: \(fixtureState.title). Taps do nothing.")
+                .font(theme.typography.caption)
+                .foregroundStyle(theme.colors.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("home.fixtureBanner")
+        }
+    }
+
     private var playingProbe: some View {
         Color.clear.frame(width: 1, height: 1).allowsHitTesting(false).accessibilityElement()
             .accessibilityIdentifier("homeFaces.playing")
