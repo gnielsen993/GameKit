@@ -48,6 +48,8 @@ struct HomePinnedSection: View {
     /// Each pin's long-press menu and VoiceOver actions (Unpin); Home passes
     /// none in Edit, where a pin carries no menu.
     var actions: (PinnedPiece) -> [PieceAction] = { _ in [] }
+    /// Piece size, columns and heading (20-11 arrangements).
+    var style: HomeSectionStyle = .standard
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -71,7 +73,7 @@ struct HomePinnedSection: View {
 
     /// Three to a row; two at accessibility text sizes, where a third
     /// column would break a game's name across lines.
-    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 2 : 3 }
+    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 2 : (style.columns ?? 3) }
 
     private var motion: Bool { settingsStore.animationsEnabled && !reduceMotion }
 
@@ -82,7 +84,7 @@ struct HomePinnedSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.m) {
-            header
+            if style.header != .hidden { header }
 
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: theme.spacing.m, alignment: .top), count: columnCount),
@@ -110,13 +112,14 @@ struct HomePinnedSection: View {
     private var header: some View {
         HStack {
             Text(String(localized: "Pinned"))
-                .font(theme.typography.headline)
-                .foregroundStyle(theme.colors.textPrimary)
+                .font(style.header == .sublabel ? theme.typography.caption.weight(.semibold) : theme.typography.headline)
+                .foregroundStyle(style.header == .sublabel ? theme.colors.textSecondary : theme.colors.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: theme.spacing.m)
             Button(action: onToggleEdit) {
                 Text(isEditing ? String(localized: "Done") : String(localized: "Edit"))
-                    .font(theme.typography.body.weight(isEditing ? .semibold : .regular))
+                    .font((style.header == .sublabel ? theme.typography.caption : theme.typography.body)
+                        .weight(isEditing ? .semibold : .regular))
                     .foregroundStyle(theme.colors.accentPrimary)
                     .frame(minWidth: Self.minTarget, minHeight: Self.minTarget, alignment: .trailing)
                     .contentShape(Rectangle())
@@ -137,9 +140,10 @@ struct HomePinnedSection: View {
             title: Self.wrappable(piece.title),
             caption: piece.caption,
             accessibilityText: piece.accessibilityText,
-            size: Self.pieceSize,
+            size: style.pieceSize,
             theme: theme,
-            actions: actions(piece)
+            actions: actions(piece),
+            compactTitle: style.compactTitles
         ) {
             // In Edit a pin does not launch (D-10).
             if !isEditing { onTap(piece) }
@@ -188,7 +192,7 @@ struct HomePinnedSection: View {
             .offset(x: -Self.minTarget / 2, y: -Self.minTarget / 2)
             Spacer(minLength: 0)
         }
-        .frame(width: Self.pieceSize)
+        .frame(width: style.pieceSize)
     }
 
     // MARK: - Drag

@@ -117,3 +117,29 @@ final class HomeFaces {
         return ids
     }
 }
+
+#if DEBUG
+extension HomeFaces {
+    /// Home's unsaved pieces in the on-screen order of `arrangement` (20-11).
+    /// Each case spells out its own reading order, so moving a section in one
+    /// arrangement moves its turn with it.
+    static func order(for content: HomeContent, arrangement: HomeArrangement) -> [HomePieceID] {
+        var featured: [HomePieceID] = []
+        if case .featured(let route) = content.lead { featured = [.featured(route.kind)] }
+        let pins: [HomePieceID] = content.pinned.filter { $0.savedFace == nil }.map { .pin($0.pin) }
+        let suggestions: [HomePieceID] = content.suggestions.map { .suggestion($0) }
+        let watching: [HomePieceID] = content.watching.map { .watching($0) }
+        switch arrangement {
+        case .stacked:
+            return order(for: content)
+        case .shelf:
+            // The lead; Jump back in (Continue's saves never play, then
+            // Pinned); Discover's one grid, suggestions before Best While Watching.
+            return featured + pins + suggestions + watching
+        case .pinsFirst:
+            // The lead row (Continue's saves never play); Pinned; the shelves.
+            return featured + pins + suggestions + watching
+        }
+    }
+}
+#endif

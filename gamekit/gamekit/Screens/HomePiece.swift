@@ -77,6 +77,30 @@ private struct PieceActionsModifier: ViewModifier {
     }
 }
 
+/// How a Home section draws its pieces and its heading. `.standard` is the
+/// Stacked arrangement built through 20-10; the DEBUG arrangements (20-11)
+/// pass their own, and 20-12 settles which one ships.
+struct HomeSectionStyle: Equatable {
+    enum Header: Equatable {
+        /// A headline above the section.
+        case section
+        /// A small label, for a row inside a larger block.
+        case sublabel
+        /// No heading: the arrangement labels the row.
+        case hidden
+    }
+
+    var pieceSize: CGFloat = 88
+    /// Columns at standard text sizes (two at accessibility sizes). Nil
+    /// keeps the section's own layout: three across, or one row for Continue.
+    var columns: Int?
+    var header: Header = .section
+    /// Footnote-size titles, for pieces narrower than a headline title.
+    var compactTitles = false
+
+    static let standard = HomeSectionStyle()
+}
+
 struct HomePiece: View {
     let face: TileFace
     let kind: GameKind
@@ -87,6 +111,8 @@ struct HomePiece: View {
     let theme: Theme
     /// Long-press menu and VoiceOver actions; none by default.
     var actions: [PieceAction] = []
+    /// Footnote-size words, for a compact piece (`HomeSectionStyle`).
+    var compactTitle = false
     let action: () -> Void
 
     private var tint: Color { kind.accentColor(theme: theme) }
@@ -113,10 +139,10 @@ struct HomePiece: View {
 
             VStack(spacing: theme.spacing.xs) {
                 Text(caption)
-                    .font(RoundedType.font(.caption, weight: .semibold))
+                    .font(RoundedType.font(compactTitle ? .caption2 : .caption, weight: .semibold))
                     .foregroundStyle(theme.colors.textSecondary)
                 Text(title)
-                    .font(RoundedType.font(.headline, weight: .semibold))
+                    .font(RoundedType.font(compactTitle ? .footnote : .headline, weight: .semibold))
                     .foregroundStyle(theme.colors.textPrimary)
             }
             .multilineTextAlignment(.center)
