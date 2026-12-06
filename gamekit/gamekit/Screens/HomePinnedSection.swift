@@ -28,8 +28,6 @@
 //  Faces (20-10): Home's `face` closure gives a saved pin its still board
 //  and an unsaved pin its turn in Home's one-at-a-time playback (D-04, D-05).
 //
-//  The piece size is a working value, settled with Gabe in 20-12.
-//
 
 import SwiftUI
 import DesignKit
@@ -48,8 +46,6 @@ struct HomePinnedSection: View {
     /// Each pin's long-press menu and VoiceOver actions (Unpin); Home passes
     /// none in Edit, where a pin carries no menu.
     var actions: (PinnedPiece) -> [PieceAction] = { _ in [] }
-    /// Piece size, columns and heading (20-11 arrangements).
-    var style: HomeSectionStyle = .standard
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -65,15 +61,15 @@ struct HomePinnedSection: View {
     /// Counts completed drops that moved a pin; drives the drop haptic.
     @State private var drops = 0
 
-    /// Working size of a pinned piece, settled in 20-12. Three fit across
-    /// a 375 pt screen with Home's margins.
+    /// A pinned piece's size (Stacked, 20-12). Three fit across a 375 pt
+    /// screen with Home's margins.
     static let pieceSize: CGFloat = 88
     /// HIG minimum touch target, for Edit, Done and the remove control.
     static let minTarget: CGFloat = 44
 
     /// Three to a row; two at accessibility text sizes, where a third
     /// column would break a game's name across lines.
-    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 2 : (style.columns ?? 3) }
+    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 2 : 3 }
 
     private var motion: Bool { settingsStore.animationsEnabled && !reduceMotion }
 
@@ -84,7 +80,7 @@ struct HomePinnedSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.m) {
-            if style.header != .hidden { header }
+            header
 
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: theme.spacing.m, alignment: .top), count: columnCount),
@@ -112,14 +108,13 @@ struct HomePinnedSection: View {
     private var header: some View {
         HStack {
             Text(String(localized: "Pinned"))
-                .font(style.header == .sublabel ? theme.typography.caption.weight(.semibold) : theme.typography.headline)
-                .foregroundStyle(style.header == .sublabel ? theme.colors.textSecondary : theme.colors.textPrimary)
+                .font(theme.typography.headline)
+                .foregroundStyle(theme.colors.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: theme.spacing.m)
             Button(action: onToggleEdit) {
                 Text(isEditing ? String(localized: "Done") : String(localized: "Edit"))
-                    .font((style.header == .sublabel ? theme.typography.caption : theme.typography.body)
-                        .weight(isEditing ? .semibold : .regular))
+                    .font(theme.typography.body.weight(isEditing ? .semibold : .regular))
                     .foregroundStyle(theme.colors.accentPrimary)
                     .frame(minWidth: Self.minTarget, minHeight: Self.minTarget, alignment: .trailing)
                     .contentShape(Rectangle())
@@ -140,10 +135,9 @@ struct HomePinnedSection: View {
             title: Self.wrappable(piece.title),
             caption: piece.caption,
             accessibilityText: piece.accessibilityText,
-            size: style.pieceSize,
+            size: Self.pieceSize,
             theme: theme,
-            actions: actions(piece),
-            compactTitle: style.compactTitles
+            actions: actions(piece)
         ) {
             // In Edit a pin does not launch (D-10).
             if !isEditing { onTap(piece) }
@@ -192,7 +186,7 @@ struct HomePinnedSection: View {
             .offset(x: -Self.minTarget / 2, y: -Self.minTarget / 2)
             Spacer(minLength: 0)
         }
-        .frame(width: style.pieceSize)
+        .frame(width: Self.pieceSize)
     }
 
     // MARK: - Drag

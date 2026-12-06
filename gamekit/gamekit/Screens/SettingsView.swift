@@ -83,7 +83,6 @@ struct SettingsView: View {
                     SettingsAboutSection(theme: theme)
                     #if DEBUG
                     SettingsFaceGallerySection(theme: theme)
-                    SettingsHomeArrangementSection(theme: theme)
                     #endif
                 }
                 .padding(theme.spacing.l)

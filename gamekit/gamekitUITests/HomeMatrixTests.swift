@@ -1,18 +1,17 @@
 import XCTest
 
-/// Phase 20 plan 11: Home's DEBUG fixture states and arrangements. A
+/// Phase 20 plan 11, locked in 20-13: Home's DEBUG fixture states. A
 /// fixture state draws Home from its own suite and opens nothing; Library
-/// keeps the real saves. Every arrangement is captured in every fixture
-/// state on Classic and Dracula (`home-<arrangement>-<state>-<preset>-<page>`)
-/// and at the largest text size, and every piece must be reachable and
-/// inside the window. Screenshots are kept for human review; faces are held
-/// still (animations off) so each page shows the layout, not a move.
-/// Debug builds only: the fixture states and the arrangement switch do not
-/// exist in Release.
+/// keeps the real saves. Home (Stacked, the arrangement Gabe picked) is
+/// captured in every fixture state on Classic and Dracula
+/// (`home-<state>-<preset>-<page>`) and at the largest text size, and every
+/// piece must be reachable and inside the window. Screenshots are kept for
+/// human review; faces are held still (animations off) so each page shows
+/// the layout, not a move. Debug builds only: the fixture states do not
+/// exist in Release, and a state is chosen only by launch argument.
 @MainActor
 final class HomeMatrixTests: XCTestCase {
 
-    static let arrangements = ["stacked", "shelf", "pinsFirst"]
     static let states = ["firstVisit", "returning", "heavy"]
     static let presets = MiniBoardFaceMatrixTests.presets.prefix(2)
     private let xxxl = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
@@ -67,12 +66,11 @@ final class HomeMatrixTests: XCTestCase {
         wait(for: [closed], timeout: 5)
     }
 
-    /// Launches one arrangement in one fixture state, faces held still.
-    func launchHome(_ arrangement: String, _ state: String, _ extra: [String]) -> XCUIApplication {
-        let app = launch(["-gamekit.debug.homeArrangement", arrangement,
-                          "-gamekit.debug.homeFixtureState", state,
+    /// Launches Home in one fixture state, faces held still.
+    func launchHome(_ state: String, _ extra: [String]) -> XCUIApplication {
+        let app = launch(["-gamekit.debug.homeFixtureState", state,
                           "-gamekit.animationsEnabled", "<false/>"] + extra)
-        XCTAssertTrue(banner(app).waitForExistence(timeout: 30), "\(arrangement) \(state): Home in its fixture state")
+        XCTAssertTrue(banner(app).waitForExistence(timeout: 30), "\(state): Home in its fixture state")
         return app
     }
 
@@ -136,71 +134,25 @@ final class HomeMatrixTests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.6)
     }
 
-    // MARK: - Arrangements
+    // MARK: - Home across states
 
-    /// Each arrangement in each fixture state on Classic and Dracula.
-    func testArrangementsAcrossStates() {
+    /// Home in each fixture state on Classic and Dracula.
+    func testHomeAcrossStates() {
         for (preset, presetArgs) in Self.presets {
-            for arrangement in Self.arrangements {
-                for state in Self.states {
-                    let app = launchHome(arrangement, state, presetArgs)
-                    sweep(app, "home-\(arrangement)-\(state)-\(preset)")
-                    app.terminate()
-                }
+            for state in Self.states {
+                let app = launchHome(state, presetArgs)
+                sweep(app, "home-\(state)-\(preset)")
+                app.terminate()
             }
         }
     }
 
-    /// Heavy, the fullest Home, in each arrangement at AX XXXL.
+    /// Heavy, the fullest Home, at AX XXXL.
     func testLargestText() {
         let classic = MiniBoardFaceMatrixTests.presets[0].1
-        for arrangement in Self.arrangements {
-            let app = launchHome(arrangement, "heavy", classic + xxxl)
-            sweep(app, "home-\(arrangement)-heavy-xxxl")
-            app.terminate()
-        }
-    }
-
-    // MARK: - The Settings switch
-
-    /// Opens Settings, picks an arrangement and a data state, and closes it.
-    func choose(_ app: XCUIApplication, arrangement: String, data: String) {
-        app.navigationBars["Home"].buttons["Profile"].tap()
-        let settings = app.buttons["Settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 3), "the profile menu offers Settings")
-        settings.tap()
-        let settingsBar = app.navigationBars["Settings"]
-        XCTAssertTrue(settingsBar.waitForExistence(timeout: 5), "Settings opens")
-        let arrangements = app.segmentedControls["settings.debug.homeArrangement"]
-        for _ in 0..<10 where !(arrangements.exists && arrangements.isHittable) { app.swipeUp() }
-        arrangements.buttons[arrangement].tap()
-        let states = app.segmentedControls["settings.debug.homeFixtureState"]
-        for _ in 0..<3 where !(states.exists && states.isHittable) { app.swipeUp() }
-        states.buttons[data].tap()
-        keep(app, "settings-home-\(arrangement)-\(data)")
-        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09))
-        top.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)))
-        let closed = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: settingsBar)
-        wait(for: [closed], timeout: 5)
-    }
-
-    /// The DEBUG section switches Home when Settings closes, and switching
-    /// back gives the real Home. Restores Stacked and Real, which it stores
-    /// in the simulator's defaults.
-    func testSettingsSwitchesHome() {
-        let app = launch(["--reset-pins"])
-        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 30), "Home is showing")
-        choose(app, arrangement: "Shelf", data: "Heavy")
-        XCTAssertTrue(banner(app).waitForExistence(timeout: 5), "the fixture banner after Settings closes")
-        XCTAssertEqual(banner(app).label, "Fixture: Heavy. Taps do nothing.")
-        XCTAssertTrue(app.staticTexts["Jump back in"].waitForExistence(timeout: 5), "the Shelf arrangement")
-        keep(app, "settings-switched-shelf-heavy")
-
-        choose(app, arrangement: "Stacked", data: "Real")
-        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: banner(app))
-        wait(for: [gone], timeout: 5)
-        XCTAssertFalse(app.staticTexts["Jump back in"].exists, "back to Stacked")
-        keep(app, "settings-switched-back")
+        let app = launchHome("heavy", classic + xxxl)
+        sweep(app, "home-heavy-xxxl")
+        app.terminate()
     }
 
     // MARK: - Fixture states

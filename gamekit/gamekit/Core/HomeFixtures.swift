@@ -3,8 +3,8 @@
 //  HomeFixtures.swift
 //  gamekit
 //
-//  DEBUG-only Home states (Phase 20, plan 11), so each arrangement of Home
-//  can be judged with no saves, a few, and as many as Home can hold:
+//  DEBUG-only Home states (Phase 20, plan 11), so Home can be judged with
+//  no saves, a few, and as many as Home can hold:
 //
 //  - First visit: no saves, no pins.
 //  - Returning: five saves and three pins (a mode pin with a save, a mode

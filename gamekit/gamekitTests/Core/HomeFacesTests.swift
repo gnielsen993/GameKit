@@ -123,38 +123,4 @@ struct HomeFacesTests {
         #expect(HomePieceID.pin(PinID(kind: .stack)).shortName == "pin.stack")
         #expect(HomePieceID.pin(sudokuFreeEasy).shortName == "pin.sudoku.easy.free")
     }
-
-    #if DEBUG
-    // MARK: - Arrangements (20-11)
-
-    @Test("Stacked's arrangement order is the built order")
-    func stackedArrangementOrder() {
-        let content = HomeContent.make(snapshot: .empty, pins: [sudokuFreeEasy, PinID(kind: .stack)])
-        #expect(HomeFaces.order(for: content, arrangement: .stacked) == HomeFaces.order(for: content))
-    }
-
-    @Test("Shelf plays the lead, Jump back in's unsaved pins, then Discover's grid, suggestions first")
-    func shelfArrangementOrder() {
-        let stack = PinID(kind: .stack)
-        let content = HomeContent.make(snapshot: .empty, pins: [sudokuFreeEasy, stack])
-        #expect(HomeFaces.order(for: content, arrangement: .shelf) == [
-            .featured(.minesweeper), .pin(sudokuFreeEasy), .pin(stack),
-            .suggestion(.mathCrossword), .suggestion(.klondike), .suggestion(.fiveLetter),
-            .watching(.merge), .watching(.nonogram), .watching(.freeCell),
-        ])
-    }
-
-    @Test("Pins first plays the lead, Pinned, then the shelves; a saved lead and saved pins never play")
-    func pinsFirstArrangementOrder() {
-        let save = savedSudoku()
-        let snapshot = SavedGamesSnapshot(newestByGame: [.sudoku: save], newest: [save], pinned: [.sudoku(.easy, .free): save])
-        let stack = PinID(kind: .stack)
-        let content = HomeContent.make(snapshot: snapshot, pins: [sudokuFreeEasy, stack])
-        let order = HomeFaces.order(for: content, arrangement: .pinsFirst)
-        #expect(order.first == .pin(stack))
-        #expect(!order.contains(.pin(sudokuFreeEasy)))
-        #expect(!order.contains { if case .featured = $0 { return true } else { return false } })
-        #expect(order == [.pin(stack)] + content.suggestions.map { .suggestion($0) } + content.watching.map { .watching($0) })
-    }
-    #endif
 }

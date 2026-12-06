@@ -38,9 +38,10 @@
 //  Fixture states (20-11, DEBUG only): when `HomeFixtures.current` is not
 //  Real, Home reads saves and pins from that state's own suite, its launches
 //  do nothing and it cannot raise a mode panel, so no tap reaches a real save.
-//  Library keeps the real store and launches. The state is reread when a
-//  sheet closes (the DEBUG Settings section sets it). In Release the branch
-//  does not exist and Home receives the real objects.
+//  Library keeps the real store and launches. The state is read once at
+//  launch, from the launch-argument domain (a UI test passes
+//  `-gamekit.debug.homeFixtureState`). In Release the branch does not exist
+//  and Home receives the real objects.
 //
 //  RootTabView retains the IntroFlow + scenePhase + AuthStore wiring on its
 //  outer Group so those side effects keep firing exactly once at the scene
@@ -204,10 +205,6 @@ struct RootTabView: View {
         }
         .onChange(of: sheet) { _, presented in
             guard presented == nil else { return }
-            #if DEBUG
-            let state = HomeFixtures.current
-            if state != (fixture?.state ?? .real) { fixture = HomeFixtures.source(for: state) }
-            #endif
             rescan()
         }
         .onChange(of: pinStore.pins) { _, _ in rescan() }

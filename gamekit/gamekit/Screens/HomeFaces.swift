@@ -105,8 +105,9 @@ final class HomeFaces {
         return "\(id.shortName)|\(tickCount)"
     }
 
-    /// Home's unsaved pieces in on-screen order: the Featured lead, unsaved
-    /// pins, suggestions, then Best While Watching. A resumed lead, a saved
+    /// Home's unsaved pieces in Stacked's on-screen order (the arrangement
+    /// Gabe picked, 20-12): the Featured lead, unsaved pins, suggestions,
+    /// then Best While Watching. A resumed lead, a saved
     /// pin and Continue's saves are never listed (D-04).
     static func order(for content: HomeContent) -> [HomePieceID] {
         var ids: [HomePieceID] = []
@@ -117,29 +118,3 @@ final class HomeFaces {
         return ids
     }
 }
-
-#if DEBUG
-extension HomeFaces {
-    /// Home's unsaved pieces in the on-screen order of `arrangement` (20-11).
-    /// Each case spells out its own reading order, so moving a section in one
-    /// arrangement moves its turn with it.
-    static func order(for content: HomeContent, arrangement: HomeArrangement) -> [HomePieceID] {
-        var featured: [HomePieceID] = []
-        if case .featured(let route) = content.lead { featured = [.featured(route.kind)] }
-        let pins: [HomePieceID] = content.pinned.filter { $0.savedFace == nil }.map { .pin($0.pin) }
-        let suggestions: [HomePieceID] = content.suggestions.map { .suggestion($0) }
-        let watching: [HomePieceID] = content.watching.map { .watching($0) }
-        switch arrangement {
-        case .stacked:
-            return order(for: content)
-        case .shelf:
-            // The lead; Jump back in (Continue's saves never play, then
-            // Pinned); Discover's one grid, suggestions before Best While Watching.
-            return featured + pins + suggestions + watching
-        case .pinsFirst:
-            // The lead row (Continue's saves never play); Pinned; the shelves.
-            return featured + pins + suggestions + watching
-        }
-    }
-}
-#endif

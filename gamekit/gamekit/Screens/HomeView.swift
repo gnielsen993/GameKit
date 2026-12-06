@@ -48,12 +48,11 @@
 //  signpost event `home.firstContent` (AppLog.signposter), so 20-14 can time
 //  the scan against the first frame.
 //
-//  The lead's size is a working value; the arrangement and sizes are chosen
-//  with Gabe on device in 20-12. Arrangements (20-11): Release draws
-//  Stacked; a Debug build draws the one chosen in Settings
-//  (`HomeArrangement`, reread when a sheet closes), each composed from the
-//  same section builders below, and its playback follows that order. In a
-//  DEBUG fixture state a one-line banner says taps do nothing.
+//  The arrangement is Stacked: the lead, Pinned, Continue with See all, Try
+//  something new, Best while watching, one column of sections. Picked on
+//  device by Gabe on 2026-12-06 (20-12) from three built arrangements;
+//  recorded in DESIGN.md §3.10. In a DEBUG fixture state a one-line banner
+//  says taps do nothing.
 //
 
 import SwiftUI
@@ -87,15 +86,11 @@ struct HomeView: View {
     @State private var markedFirstContent = false
     @State private var isEditingPins = false
     @State private var faces = HomeFaces()
-    #if DEBUG
-    /// The DEBUG arrangement (20-11), reread when a sheet closes.
-    @State private var debugArrangement = HomeArrangement.current
-    #endif
 
     /// Whether Pinned is in its Edit state; playback stops while it is.
     var isEditing: Bool { isEditingPins }
 
-    /// Working size of the lead piece, settled in 20-12.
+    /// The lead piece's size (Stacked, 20-12).
     private static let leadSize: CGFloat = 120
 
     private var theme: Theme { themeManager.theme(using: colorScheme) }
@@ -119,7 +114,7 @@ struct HomeView: View {
                 fixtureBanner
                 #endif
                 if let content {
-                    arrangement(content)
+                    stacked(content)
                 }
             }
             .onChange(of: savedGames.hasScanned, initial: true) { _, scanned in
@@ -136,14 +131,9 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .onChange(of: content.map(playbackOrder) ?? [], initial: true) { _, order in
+        .onChange(of: content.map(HomeFaces.order(for:)) ?? [], initial: true) { _, order in
             faces.setOrder(order)
         }
-        #if DEBUG
-        .onChange(of: sheetUp) { _, up in
-            if !up { debugArrangement = HomeArrangement.current }
-        }
-        #endif
         .facePlaybackLoop(isVisible: facesVisible, onTick: { faces.tick() }, onStop: { faces.stop() })
         #if DEBUG
         .overlay(alignment: .topLeading) { playingProbe }
@@ -253,57 +243,21 @@ struct HomeView: View {
         ) { pinStore.unpin(piece.pin) }]
     }
 
-    // MARK: - Arrangement
-
-    /// Home's sections in the arrangement on screen: Stacked in Release; in
-    /// DEBUG the one chosen in Settings (20-11).
-    @ViewBuilder
-    private func arrangement(_ content: HomeContent) -> some View {
-        #if DEBUG
-        switch debugArrangement {
-        case .stacked: stacked(content)
-        case .shelf: HomeShelfArrangement(parts: parts(content))
-        case .pinsFirst: HomePinsFirstArrangement(parts: parts(content))
-        }
-        #else
-        stacked(content)
-        #endif
-    }
-
-    private func playbackOrder(_ content: HomeContent) -> [HomePieceID] {
-        #if DEBUG
-        return HomeFaces.order(for: content, arrangement: debugArrangement)
-        #else
-        return HomeFaces.order(for: content)
-        #endif
-    }
+    // MARK: - Sections
 
     /// DESIGN.md §0 rule 1 literally: the lead, Pinned, Continue with See all,
     /// Try something new, Best while watching, one column of sections.
     @ViewBuilder
     private func stacked(_ content: HomeContent) -> some View {
-        leadPiece(content.lead, size: Self.leadSize)
-        if !content.pinned.isEmpty { pinnedSection(content, style: .standard) }
+        leadPiece(content.lead)
+        if !content.pinned.isEmpty { pinnedSection(content) }
         if !content.continueRest.isEmpty {
-            continueSection(rest: content.continueRest, showsSeeAll: content.showsSeeAll, style: .standard)
+            continueSection(rest: content.continueRest, showsSeeAll: content.showsSeeAll)
         }
-        discoverSections(content, style: .standard)
+        discoverSections(content)
     }
 
-    #if DEBUG
-    private func parts(_ content: HomeContent) -> HomeParts {
-        HomeParts(
-            content: content,
-            theme: theme,
-            lead: { leadPiece(content.lead, size: $0) },
-            pinned: { pinnedSection(content, style: $0) },
-            continueRest: { continueSection(rest: $0, showsSeeAll: $1, style: $2) },
-            discover: { discoverSections(content, style: $0, sharesGrid: $1) }
-        )
-    }
-    #endif
-
-    private func pinnedSection(_ content: HomeContent, style: HomeSectionStyle) -> HomePinnedSection {
+    private func pinnedSection(_ content: HomeContent) -> HomePinnedSection {
         HomePinnedSection(
             pieces: content.pinned,
             theme: theme,
@@ -313,12 +267,11 @@ struct HomeView: View {
             onToggleEdit: { isEditingPins.toggle() },
             onRemove: { pinStore.unpin($0) },
             onMove: { pinStore.move(from: $0, to: $1) },
-            actions: pinActions,
-            style: style
+            actions: pinActions
         )
     }
 
-    private func continueSection(rest: [SavedFace], showsSeeAll: Bool, style: HomeSectionStyle) -> HomeContinueSection {
+    private func continueSection(rest: [SavedFace], showsSeeAll: Bool) -> HomeContinueSection {
         HomeContinueSection(
             rest: rest,
             showsSeeAll: showsSeeAll,
@@ -328,29 +281,26 @@ struct HomeView: View {
                 savedGames.loadAll()
                 openSavedGames()
             },
-            actions: { $0.route.map(modeActions) ?? [] },
-            style: style
+            actions: { $0.route.map(modeActions) ?? [] }
         )
     }
 
-    private func discoverSections(_ content: HomeContent, style: HomeSectionStyle, sharesGrid: Bool = false) -> HomeDiscoverSections {
+    private func discoverSections(_ content: HomeContent) -> HomeDiscoverSections {
         HomeDiscoverSections(
             suggestions: content.suggestions,
             watching: content.watching,
             theme: theme,
             face: { id, kind in TileFace(face: faces.face(for: id, kind: kind), isSaved: false) },
             actions: gameActions,
-            onTap: openGame,
-            style: style,
-            sharesGrid: sharesGrid
+            onTap: openGame
         )
     }
 
     // MARK: - Lead
 
-    /// The lead at `size`: the newest save, resumed with no prompt, or the
-    /// Featured first game. Nil only for a save with no route.
-    private func leadPiece(_ lead: HomeLead, size: CGFloat) -> HomePiece? {
+    /// The lead: the newest save, resumed with no prompt, or the Featured
+    /// first game. Nil only for a save with no route.
+    private func leadPiece(_ lead: HomeLead) -> HomePiece? {
         switch lead {
         case .resume(let saved):
             guard let route = saved.route else { return nil }
@@ -361,7 +311,7 @@ struct HomeView: View {
                 title: HomePinnedSection.wrappable(label),
                 caption: String(localized: "Resume"),
                 accessibilityText: String(localized: "Resume \(label)"),
-                size: size,
+                size: Self.leadSize,
                 theme: theme,
                 actions: modeActions(route)
             ) {
@@ -375,7 +325,7 @@ struct HomeView: View {
                 title: HomePinnedSection.wrappable(label),
                 caption: String(localized: "A good place to start"),
                 accessibilityText: String(localized: "Play \(label)"),
-                size: size,
+                size: Self.leadSize,
                 theme: theme,
                 actions: gameActions(route.kind)
             ) {

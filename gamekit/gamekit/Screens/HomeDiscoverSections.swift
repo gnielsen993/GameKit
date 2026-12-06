@@ -21,9 +21,6 @@
 //  A game with modes opens its mode panel; Stack and Snake launch directly
 //  (D-13). Every piece's long press offers Pin game or Unpin game (D-09).
 //
-//  The piece size and the arrangement are working values, settled with Gabe
-//  in 20-12.
-//
 
 import SwiftUI
 import DesignKit
@@ -37,18 +34,13 @@ struct HomeDiscoverSections: View {
     /// Each piece's long-press menu and VoiceOver actions.
     let actions: (GameKind) -> [PieceAction]
     let onTap: (GameKind) -> Void
-    /// Piece size and columns (20-11 arrangements).
-    var style: HomeSectionStyle = .standard
-    /// One fixed grid for both lists, Best While Watching under a sub-label,
-    /// instead of two sideways shelves (the Shelf arrangement, sketch 010 D).
-    var sharesGrid = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Working size of a discover piece, settled in 20-12 (Pinned's size).
+    /// A discover piece's size (Stacked, 20-12; Pinned's size).
     static let pieceSize: CGFloat = 88
 
-    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 2 : (style.columns ?? 3) }
+    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 2 : 3 }
 
     /// Share of a column the next piece shows when a shelf overflows.
     private static let peekFraction: CGFloat = 0.35
@@ -64,45 +56,12 @@ struct HomeDiscoverSections: View {
     }
 
     var body: some View {
-        if sharesGrid {
-            sharedGrid
-        } else {
-            shelves
-        }
-    }
-
-    private var shelves: some View {
         VStack(alignment: .leading, spacing: theme.spacing.xl) {
             if !suggestions.isEmpty {
                 section(String(localized: "Try something new"), kinds: suggestions, watching: false)
             }
             if !watching.isEmpty {
                 section(String(localized: "Best while watching"), kinds: watching, watching: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Suggestions, then Best While Watching under its sub-label, on one
-    /// set of columns, so the two lists line up.
-    private var sharedGrid: some View {
-        LazyVGrid(
-            columns: Array(repeating: GridItem(.flexible(), spacing: theme.spacing.m, alignment: .top), count: columnCount),
-            alignment: .center,
-            spacing: theme.spacing.l
-        ) {
-            ForEach(suggestions, id: \.self) { piece($0, watching: false) }
-            if !watching.isEmpty {
-                Section {
-                    ForEach(watching, id: \.self) { piece($0, watching: true) }
-                } header: {
-                    Text(String(localized: "Best while watching"))
-                        .font(theme.typography.caption.weight(.semibold))
-                        .foregroundStyle(theme.colors.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, suggestions.isEmpty ? 0 : theme.spacing.s)
-                        .accessibilityAddTraits(.isHeader)
-                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,10 +110,9 @@ struct HomeDiscoverSections: View {
             accessibilityText: watching
                 ? String(localized: "\(base), fits beside a video")
                 : base,
-            size: style.pieceSize,
+            size: Self.pieceSize,
             theme: theme,
-            actions: actions(kind),
-            compactTitle: style.compactTitles
+            actions: actions(kind)
         ) {
             onTap(kind)
         }
