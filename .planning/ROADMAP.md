@@ -741,7 +741,7 @@ Plans:
   5. A first-time Home shows Featured and suggestions with no empty Pinned or Continue placeholders; Best While Watching appears; Upcoming is a quiet row at the bottom of Library.
   6. Passes fresh install, upgrade from 1.6 with saves, replaced and completed boards, returning from a game, small phone, iPad, accessibility text, Classic and a Loud or Moody preset. Cold start is compared with 1.6 and not materially worse.
   7. Gabe picks the arrangement of Home on device from real SwiftUI candidates.
-**Plans:** 11/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
+**Plans:** 12/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
 
 Plans:
 **Wave 1**
@@ -778,7 +778,7 @@ Plans:
 - [x] 20-11-PLAN.md — DEBUG fixture states and three real Home arrangements behind a switch
 
 **Wave 12** *(blocked on Wave 11 completion)*
-- [ ] 20-12-PLAN.md — Gabe picks the arrangement on his iPhone and answers the calls made for him (checkpoint)
+- [x] 20-12-PLAN.md — Gabe picks the arrangement on his iPhone and answers the calls made for him (checkpoint)
 
 **Wave 13** *(blocked on Wave 12 completion)*
 - [ ] 20-13-PLAN.md — Lock the pick, delete the switch, record Home in DESIGN.md
