@@ -15,6 +15,11 @@
 //  removes a default. A rescan that finds nothing new writes no observable
 //  property, so views redraw only when a save actually changed.
 //
+//  Daily stays on its day (20-13, Gabe): Home's lists (`newest`, `pinned`,
+//  `offeredByGame` and See all's `all`) leave out a daily save from an
+//  earlier day, by `HomeContent.isOffered` against the clock's today.
+//  Library's `newestByGame` keeps every save. The save is never touched.
+//
 
 import Foundation
 import Observation
@@ -29,8 +34,12 @@ struct SavedGamesSnapshot: Equatable, Sendable {
     /// snapshot's `continueLimit` (Home's lead and Continue).
     var newest: [SavedFace] = []
     /// For each requested pinned route, the face of the slot it opens, when
-    /// that slot is present and reads as a face.
+    /// that slot is present, reads as a face and Home offers it.
     var pinned: [GameRoute: SavedFace] = [:]
+    /// Each game's newest save that Home offers (Home's whole-game pins and
+    /// Discover). The same as `newestByGame` unless a daily save is from an
+    /// earlier day.
+    var offeredByGame: [GameKind: SavedFace] = [:]
 
     static let empty = SavedGamesSnapshot()
 }
@@ -40,8 +49,10 @@ extension SaveSlotCatalog {
     /// newest first and reads a slot in full only when it can still supply
     /// `newest` or a game's first face; then reads each pinned route's slot,
     /// reusing a read already made. No slot is read twice in one call and
-    /// nothing is written.
-    func snapshot(pinned routes: [GameRoute], continueLimit: Int) -> SavedGamesSnapshot {
+    /// nothing is written. With `today`, Home's lists skip a daily save from
+    /// another day (`HomeContent.isOffered`); without it every save is
+    /// offered.
+    func snapshot(pinned routes: [GameRoute], continueLimit: Int, today: String? = nil) -> SavedGamesSnapshot {
         let slots = headers()
         var memo: [String: SavedFace?] = [:]
         func read(_ slot: SavedSlot) -> SavedFace? {
@@ -51,19 +62,27 @@ extension SaveSlotCatalog {
             return saved
         }
 
+        func offered(_ saved: SavedFace) -> Bool {
+            today.map { HomeContent.isOffered(saved, today: $0) } ?? true
+        }
+
         var result = SavedGamesSnapshot()
         for slot in slots {
             let wantsNewest = result.newest.count < continueLimit
             let wantsGame = result.newestByGame[slot.kind] == nil
-            guard wantsNewest || wantsGame, let saved = read(slot) else { continue }
-            if wantsNewest { result.newest.append(saved) }
+            let wantsOffered = result.offeredByGame[slot.kind] == nil
+            guard wantsNewest || wantsGame || wantsOffered, let saved = read(slot) else { continue }
             if wantsGame { result.newestByGame[slot.kind] = saved }
+            guard offered(saved) else { continue }
+            if wantsNewest { result.newest.append(saved) }
+            if wantsOffered { result.offeredByGame[slot.kind] = saved }
         }
 
         guard !routes.isEmpty else { return result }
         let byKey = Dictionary(slots.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
         for route in routes where result.pinned[route] == nil {
-            guard let key = key(opening: route), let slot = byKey[key], let saved = read(slot) else { continue }
+            guard let key = key(opening: route), let slot = byKey[key], let saved = read(slot),
+                  offered(saved) else { continue }
             result.pinned[route] = saved
         }
         return result
@@ -84,28 +103,41 @@ final class SavedGames {
     private(set) var all: [SavedFace]?
 
     @ObservationIgnored private let catalog: SaveSlotCatalog
+    /// The clock that says which day it is, for Home's daily rule; fixed in tests.
+    @ObservationIgnored private let now: () -> Date
 
-    init(catalog: SaveSlotCatalog = SaveSlotCatalog()) {
+    init(catalog: SaveSlotCatalog = SaveSlotCatalog(), now: @escaping () -> Date = { .now }) {
         self.catalog = catalog
+        self.now = now
+    }
+
+    /// Every resumable save Home offers today, newest first.
+    private func offeredAll() -> [SavedFace] {
+        let today = HomeContent.today(now: now())
+        return catalog.resumable().filter { HomeContent.isOffered($0, today: today) }
     }
 
     /// Rebuild the snapshot, inside the signposted interval
     /// `savedGames.scan`. Assigns only what changed.
     func rescan(pinned: [GameRoute] = []) {
         let state = AppLog.signposter.beginInterval("savedGames.scan")
-        let next = catalog.snapshot(pinned: pinned, continueLimit: HomeContent.continueReadLimit)
+        let next = catalog.snapshot(
+            pinned: pinned,
+            continueLimit: HomeContent.continueReadLimit,
+            today: HomeContent.today(now: now())
+        )
         AppLog.signposter.endInterval("savedGames.scan", state)
         if next != snapshot { snapshot = next }
         if !hasScanned { hasScanned = true }
         if all != nil {
-            let nextAll = catalog.resumable()
+            let nextAll = offeredAll()
             if nextAll != all { all = nextAll }
         }
     }
 
-    /// Read every resumable save, for See all.
+    /// Read every resumable save Home offers, for See all.
     func loadAll() {
-        let next = catalog.resumable()
+        let next = offeredAll()
         if next != all { all = next }
     }
 

@@ -34,6 +34,12 @@
 //  while it leads, the Featured game. Either section is empty, and Home
 //  leaves it out, when nothing is left to offer.
 //
+//  Daily stays on its day (20-13, Gabe): a daily save is offered only on
+//  its own day (`isOffered`). The snapshot applies the rule as it reads, so
+//  an earlier day's Five Letter Daily never leads, never sits in Continue
+//  or See all, and is never resumed from Home. Library still shows it, and
+//  the game itself handles it as before.
+//
 //  Foundation-only — no SwiftUI imports.
 //
 
@@ -170,6 +176,23 @@ struct HomeContent: Equatable {
     static func title(for route: GameRoute) -> String {
         if let label = GameDescriptor.modeLabel(for: route) { return label }
         return gameTitle(route.kind)
+    }
+
+    // MARK: - Daily stays on its day (20-13)
+
+    /// Today as a daily puzzle's day, the way Five Letter names it
+    /// ("yyyy-MM-dd" in the device's time zone).
+    static func today(now: Date) -> String {
+        FiveLetterViewModel.dailyPuzzleId(now: now)
+    }
+
+    /// Whether Home offers `saved`: a save tied to a day only on that day,
+    /// every other save always. Gabe, 2026-12-06: an unfinished Daily from
+    /// an earlier day is not carried over, because the product is moving
+    /// toward streaks, a reward for playing that day. Home only leaves it
+    /// out; the save stays exactly as it was (CLAUDE.md §1).
+    static func isOffered(_ saved: SavedFace, today: String) -> Bool {
+        saved.day.map { $0 == today } ?? true
     }
 
     /// The first save with a route, in the order given (newest first from

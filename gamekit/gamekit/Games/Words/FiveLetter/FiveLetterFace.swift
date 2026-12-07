@@ -77,6 +77,8 @@ enum FiveLetterFace {
     /// Every Five Letter save slot: one per mode, two in all, keyed by
     /// `FiveLetterSaveState.key` (never by hand). The finished-day record
     /// (`FiveLetterDailyResult.key`) is not a slot and is not registered.
+    /// The Daily slot names its puzzle's day, so Home offers it only on that
+    /// day (20-13); the save itself is never touched.
     static var slots: [SaveSlotDescriptor] {
         FiveLetterMode.allCases.map { mode in
             SaveSlotDescriptor.make(
@@ -84,6 +86,7 @@ enum FiveLetterFace {
                 key: FiveLetterSaveState.key(mode: mode),
                 as: FiveLetterSaveState.self,
                 opens: [.fiveLetter(mode)],
+                day: mode == .daily ? { $0.puzzleId } : nil,
                 isResumable: { $0.isResumable },
                 face: { FiveLetterFace.face(from: $0) }
             )

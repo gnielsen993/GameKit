@@ -46,6 +46,9 @@ struct SaveSlotDescriptor {
     /// The route that resumes the save these bytes hold, or nil. Total: bytes
     /// that do not decode give nil, never a trap.
     let launchRoute: (Data) -> GameRoute?
+    /// The one day the save belongs to ("yyyy-MM-dd"), for a slot that holds
+    /// a daily puzzle (Five Letter's Daily, 20-13); nil for every other slot.
+    let day: (Data) -> String?
     let read: (Data) -> SlotReading
 
     /// `read` is last so a trailing closure still binds to it.
@@ -54,12 +57,14 @@ struct SaveSlotDescriptor {
         key: String,
         opens: [GameRoute] = [],
         launchRoute: @escaping (Data) -> GameRoute? = { _ in nil },
+        day: @escaping (Data) -> String? = { _ in nil },
         read: @escaping (Data) -> SlotReading
     ) {
         self.kind = kind
         self.key = key
         self.opens = opens
         self.launchRoute = launchRoute
+        self.day = day
         self.read = read
     }
 
@@ -72,9 +77,14 @@ struct SaveSlotDescriptor {
         as type: S.Type,
         opens: [GameRoute] = [],
         launch: ((S) -> GameRoute)? = nil,
+        day: ((S) -> String?)? = nil,
         isResumable: @escaping (S) -> Bool,
         face: @escaping (S) -> BoardFace?
     ) -> SaveSlotDescriptor {
+        let readDay: (Data) -> String? = { data in
+            guard let day, let save = try? JSONDecoder().decode(S.self, from: data) else { return nil }
+            return day(save)
+        }
         let firstOpen = opens.first
         let launchRoute: (Data) -> GameRoute?
         if let launch {
@@ -85,7 +95,7 @@ struct SaveSlotDescriptor {
         } else {
             launchRoute = { _ in firstOpen }
         }
-        return SaveSlotDescriptor(kind: kind, key: key, opens: opens, launchRoute: launchRoute) { data in
+        return SaveSlotDescriptor(kind: kind, key: key, opens: opens, launchRoute: launchRoute, day: readDay) { data in
             guard let save = try? JSONDecoder().decode(S.self, from: data) else { return .undecodable }
             guard isResumable(save) else { return .notResumable }
             guard let board = face(save) else { return .noFace }
@@ -99,11 +109,16 @@ struct SavedFace: Equatable, Sendable {
     let face: BoardFace
     /// The route that resumes this save, when its slot has one (Phase 20).
     let route: GameRoute?
+    /// The day a daily save belongs to ("yyyy-MM-dd"); nil for a save that
+    /// is not tied to a day. Home offers a save with a day only on that day
+    /// (`HomeContent.isOffered`, 20-13).
+    let day: String?
 
-    init(slot: SavedSlot, face: BoardFace, route: GameRoute? = nil) {
+    init(slot: SavedSlot, face: BoardFace, route: GameRoute? = nil, day: String? = nil) {
         self.slot = slot
         self.face = face
         self.route = route
+        self.day = day
     }
 }
 
@@ -195,7 +210,7 @@ struct SaveSlotCatalog {
         let reading = descriptor.read(data)
         switch reading {
         case .face(let board):
-            return SavedFace(slot: slot, face: board, route: descriptor.launchRoute(data))
+            return SavedFace(slot: slot, face: board, route: descriptor.launchRoute(data), day: descriptor.day(data))
         case .undecodable: log(slot.key, "undecodable")
         case .notResumable: log(slot.key, "notResumable")
         case .noFace: log(slot.key, "noFace")
