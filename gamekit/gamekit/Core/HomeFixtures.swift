@@ -7,9 +7,13 @@
 //  no saves, a few, and as many as Home can hold:
 //
 //  - First visit: no saves, no pins.
-//  - Returning: five saves and three pins (a mode pin with a save, a mode
-//    pin without one, a whole-game pin).
-//  - Heavy: nine saves, one per saving game, and six pins.
+//  - Returning: five saves and three pins (a mode pin with a save, which
+//    Home hides while it is in progress, a mode pin without one, a
+//    whole-game pin).
+//  - Heavy: nine saves, one per saving game, and six pins Home shows: mode
+//    pins on unsaved modes with the longest titles, Stack and Snake (pins
+//    hide while in progress since 20-13, so a pin on a saved game would not
+//    show).
 //  - Real: the player's own data; no fixture is involved.
 //
 //  Each state lives in its own suite, `gamekit.debug.homeFixtures.<state>`.
@@ -49,7 +53,7 @@ enum HomeFixtures {
 
     /// Raised whenever a state's contents change, so a suite seeded by an
     /// older build is written again.
-    static let version = 1
+    static let version = 2
     static let versionKey = "homeFixtures.fixturesVersion"
 
     /// The chosen state; `.real` when none is set or the value is unknown.
@@ -124,6 +128,8 @@ enum HomeFixtures {
     private static let sudokuHardLives = SudokuSaveState.key(difficulty: .hard, gameMode: .lives)
     private static let minesweeperEasy = MinesweeperSaveState.key(difficulty: .easy)
     private static let minesweeperHard = MinesweeperSaveState.key(difficulty: .hard)
+    private static let nonogramSmallLives = NonogramSaveState.key(difficulty: .small, gameMode: .lives)
+    private static let mathCrosswordMedium = MathCrosswordSaveState.key(difficulty: .medium)
     private static let merge = MergeSaveState.key(mode: .winMode)
     private static let nonogramLarge = NonogramSaveState.key(difficulty: .large, gameMode: .free)
     private static let solitaire = SolitaireSaveState.key(difficulty: .easy)
@@ -155,8 +161,9 @@ enum HomeFixtures {
             // A mode with a save, a mode without one, a whole game.
             return [modePin(minesweeperEasy), modePin(sudokuHardLives), PinID(kind: .stack)].compactMap { $0 }
         case .heavy:
-            return [modePin(merge), modePin(solitaire), modePin(sudokuHardLives),
-                    PinID(kind: .wordGrid), PinID(kind: .stack), PinID(kind: .snake)].compactMap { $0 }
+            // Six pins that show: modes with no save, the longest titles.
+            return [modePin(sudokuHardLives), modePin(nonogramSmallLives), modePin(mathCrosswordMedium),
+                    modePin(minesweeperEasy), PinID(kind: .stack), PinID(kind: .snake)].compactMap { $0 }
         }
     }
 

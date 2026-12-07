@@ -15,15 +15,18 @@
 //  placeholder (D-21). Stack and Snake have no save slots, so they never
 //  appear here; Math Crossword does.
 //
-//  Pinned (20-08, D-06, D-11, D-12): the player's pins in their own order,
-//  each a piece with its own words. A mode pin launches its mode with entry
-//  `.ask`, so a saved mode still shows the game's prompt (D-08); it wears
-//  that mode's saved board when there is one, and the same save may also
-//  lead or sit in Continue (D-11). A whole-game pin of a game with modes
-//  opens that game's panel; it wears the game's newest saved board, else
-//  its opening (the Library tile's rule). Stack and Snake have no modes, so
-//  their whole-game pin launches the game. A pin the app no longer knows is
-//  skipped.
+//  Pinned (20-08, D-06, D-12): the player's pins in their own order, each a
+//  piece with its own words. A mode pin launches its mode with entry
+//  `.ask` (D-08). A whole-game pin of a game with modes opens that game's
+//  panel. Stack and Snake have no modes, so their whole-game pin launches
+//  the game. A pin the app no longer knows is skipped.
+//
+//  Pins hide while in progress (20-13, Gabe; supersedes 20-08's "In
+//  progress" pin, call 3): a pin is hidden from Home while a save it would
+//  open is offered, a mode pin for its mode's save, a whole-game pin for any
+//  of its game's saves, so an unfinished game shows once, through the lead,
+//  Continue or See all. `pinned` keeps every pin for Edit; `visiblePinned`
+//  is what Home draws. Hiding never changes the pins.
 //
 //  Discover (20-10, D-21): below the player's own pieces, up to three
 //  suggestions and up to four games that fit beside a video. Both come only
@@ -66,6 +69,10 @@ struct PinnedPiece: Equatable, Identifiable {
     let accessibilityText: String
     let savedFace: BoardFace?
     let tap: PinTap
+    /// A save this pin would open is in progress, so Home hides the pin
+    /// outside Edit (20-13); the save shows through the lead, Continue or
+    /// See all instead.
+    var isHidden: Bool = false
 
     var id: PinID { pin }
 }
@@ -76,7 +83,8 @@ struct HomeContent: Equatable {
     let continueRest: [SavedFace]
     /// A save exists beyond the lead and Continue.
     let showsSeeAll: Bool
-    /// The player's pins, in their order, unknown ones skipped.
+    /// The player's pins, in their order, unknown ones skipped, hidden ones
+    /// included: what Edit lists.
     let pinned: [PinnedPiece]
     /// Games to try, in Library order: no save, no pin, not watch-friendly
     /// and not the Featured lead. At most `suggestionLimit`.
@@ -84,6 +92,10 @@ struct HomeContent: Equatable {
     /// Best While Watching, in Library order: the watch-friendly games with
     /// no save and no pin. At most `watchingLimit`.
     let watching: [GameKind]
+
+    /// The pins Home shows outside Edit: those not hidden while in progress.
+    /// Empty means Home draws no Pinned section.
+    var visiblePinned: [PinnedPiece] { pinned.filter { !$0.isHidden } }
 
     /// The lead plus Continue's pieces: the newest three saves.
     static let continueShown = 3
@@ -122,7 +134,7 @@ struct HomeContent: Equatable {
         pins: [PinID],
         lead: HomeLead
     ) -> (suggestions: [GameKind], watching: [GameKind]) {
-        var taken = Set(snapshot.newestByGame.keys).union(pins.compactMap(\.kind))
+        var taken = Set(snapshot.offeredByGame.keys).union(pins.compactMap(\.kind))
         if case .featured(let route) = lead { taken.insert(route.kind) }
         let open = GameDescriptor.all.filter { !taken.contains($0.kind) }
         let watching = open.filter(\.watchFriendly).prefix(watchingLimit).map(\.kind)
@@ -144,11 +156,12 @@ struct HomeContent: Equatable {
                 caption: saved == nil ? "" : String(localized: "In progress"),
                 accessibilityText: String(localized: "Play \(title)"),
                 savedFace: saved,
-                tap: .launch(GameLaunch(route: route))
+                tap: .launch(GameLaunch(route: route)),
+                isHidden: saved != nil
             )
         }
         let title = gameTitle(kind)
-        let saved = snapshot.newestByGame[kind]?.face
+        let saved = snapshot.offeredByGame[kind]?.face
         let caption: String
         if saved != nil {
             caption = String(localized: "In progress")
@@ -162,7 +175,8 @@ struct HomeContent: Equatable {
                 ? String(localized: "Choose a mode for \(title)")
                 : String(localized: "Play \(title)"),
             savedFace: saved,
-            tap: route.map { .launch(GameLaunch(route: $0)) } ?? .openPanel(kind)
+            tap: route.map { .launch(GameLaunch(route: $0)) } ?? .openPanel(kind),
+            isHidden: saved != nil
         )
     }
 

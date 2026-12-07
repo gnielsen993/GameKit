@@ -24,22 +24,28 @@ extension PersonalHomeTests {
         home.tap()
     }
 
-    func testModePinWithSaveShowsInProgressAndAsks() {
+    /// A mode pin whose mode has a save is hidden from Home while that save
+    /// is in progress, so the game shows once, as the lead (20-13, Gabe).
+    /// Edit still lists it, with the value "In progress".
+    func testModePinWithSaveHidesWhileInProgress() {
         let app = launch(["--start-tab", "library", "--screenshots", "--reset-pins"])
         openPanel(app, "Sudoku")
         tapChoice(app, "Free")
         pin(app, "Sudoku · Free · Easy")
+        pin(app, "Sudoku · Free · Medium")
         showHome(app)
 
-        let piece = app.buttons["Play Sudoku · Free · Easy"]
-        XCTAssertTrue(piece.waitForExistence(timeout: 10), "the mode pin is on Home")
-        let inProgress = expectation(for: NSPredicate(format: "value == %@", "In progress"), evaluatedWith: piece)
-        wait(for: [inProgress], timeout: 5)
-        XCTAssertTrue(resumePiece(app).exists, "the same save still leads (D-11)")
-        keep(app, "home-pinned-mode-with-save")
+        let shown = app.buttons["Play Sudoku · Free · Medium"]
+        XCTAssertTrue(shown.waitForExistence(timeout: 10), "the pin on an unsaved mode shows")
+        let hidden = app.buttons["Play Sudoku · Free · Easy"]
+        XCTAssertFalse(hidden.exists, "the pin on the saved mode is hidden")
+        XCTAssertTrue(resumePiece(app).exists, "the save shows once, as the lead")
+        keep(app, "home-pinned-hidden-while-in-progress")
 
-        piece.tap()
-        XCTAssertTrue(resumePrompt(app).waitForExistence(timeout: 5), "a mode pin asks (D-08)")
+        tapEdit(app)
+        XCTAssertTrue(hidden.waitForExistence(timeout: 3), "Edit lists every pin")
+        XCTAssertEqual(hidden.value as? String, "In progress")
+        keep(app, "home-pinned-edit-lists-hidden")
     }
 
     func testWholeGamePinRaisesThePanel() {
@@ -102,8 +108,9 @@ extension PersonalHomeTests {
     }
 
     /// Home with four pins (a saved mode, an unsaved mode, a whole game with
-    /// a save and one without) on Classic and Dracula, at the default text
-    /// size and at AX XXXL, plus the panel raised as a sheet; kept for review.
+    /// a save and one without; the two on saved games hide while in
+    /// progress, 20-13) on Classic and Dracula, at the default text size and
+    /// at AX XXXL, plus the panel raised as a sheet; kept for review.
     func testPinnedLooksOnPresets() {
         let sizes: [(String, [String])] = [
             ("default", []),

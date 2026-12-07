@@ -1,8 +1,9 @@
 import XCTest
 
 /// Phase 20 (20-09): long-press menus. A Library tile pins its whole game
-/// (the only way to pin Stack and Snake); a Continue piece pins its mode and
-/// the pin unpins from its own menu; in Edit no piece carries a menu.
+/// (the only way to pin Stack and Snake); the lead pins its mode, the pin
+/// hides while that save is in progress (20-13), and the lead's menu unpins
+/// it; in Edit no piece carries a menu.
 extension PersonalHomeTests {
 
     /// Long-presses a piece on its board, above the title and caption.
@@ -39,16 +40,19 @@ extension PersonalHomeTests {
         keep(app, "home-lead-menu")
         menuItem(app, "Pin Sudoku · Free · Easy").tap()
 
-        let pin = app.buttons["Play Sudoku · Free · Easy"]
-        XCTAssertTrue(pin.waitForExistence(timeout: 5), "the mode is pinned")
-        let inProgress = expectation(for: NSPredicate(format: "value == %@", "In progress"), evaluatedWith: pin)
-        wait(for: [inProgress], timeout: 5)
+        // The new pin hides while its save is in progress (20-13), and with
+        // every pin hidden Home has no Pinned section.
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(app.buttons["Play Sudoku · Free · Easy"].exists, "the pin is hidden")
+        XCTAssertFalse(app.staticTexts["Pinned"].exists, "no Pinned section")
 
-        longPress(pin)
-        keep(app, "home-pin-menu")
-        menuItem(app, "Unpin").tap()
-        XCTAssertTrue(pin.waitForNonExistence(timeout: 5), "the pin is gone")
-        XCTAssertTrue(resumePiece(app).exists, "the save still leads; nothing but the pin changed")
+        longPress(lead)
+        keep(app, "home-lead-menu-pinned")
+        menuItem(app, "Unpin Sudoku · Free · Easy").tap()
+        Thread.sleep(forTimeInterval: 1)
+        longPress(lead)
+        XCTAssertTrue(menuItem(app, "Pin Sudoku · Free · Easy").exists, "unpinned; nothing but the pin changed")
+        XCTAssertTrue(resumePiece(app).exists, "the save still leads")
     }
 
     func testNoMenusInEdit() {

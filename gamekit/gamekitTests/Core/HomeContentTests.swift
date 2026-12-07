@@ -147,7 +147,7 @@ struct HomeContentTests {
         #expect(pinned.map(\.kind) == [.sudoku, .merge, .stack])
     }
 
-    @Test("a pinned mode with a save wears it, says In progress, and the same save can lead (D-11)")
+    @Test("a pinned mode with a save wears it, is hidden outside Edit, and the same save leads")
     func pinnedModeWithSave() {
         let save = saved("sudoku.saveState.easy.free", route: .sudoku(.easy, .free), at: 9)
         let snapshot = SavedGamesSnapshot(newest: [save], pinned: [.sudoku(.easy, .free): save])
@@ -157,18 +157,21 @@ struct HomeContentTests {
         #expect(piece?.savedFace == save.face)
         #expect(piece?.caption == "In progress")
         #expect(piece?.tap == .launch(GameLaunch(route: .sudoku(.easy, .free), entry: .ask)))
+        #expect(piece?.isHidden == true)
+        #expect(home.visiblePinned.isEmpty)
         #expect(home.lead == .resume(save))
     }
 
-    @Test("a whole-game pin wears the game's newest saved face")
+    @Test("a whole-game pin wears the game's newest offered save, and is hidden outside Edit")
     func pinnedWholeGameWithSave() {
         let save = saved("sudoku.saveState.hard.lives", route: .sudoku(.hard, .lives), at: 4)
-        let snapshot = SavedGamesSnapshot(newestByGame: [.sudoku: save])
+        let snapshot = SavedGamesSnapshot(newestByGame: [.sudoku: save], offeredByGame: [.sudoku: save])
         let piece = HomeContent.make(snapshot: snapshot, pins: [PinID(kind: .sudoku)]).pinned.first
         #expect(piece?.savedFace == save.face)
         #expect(piece?.caption == "In progress")
         #expect(piece?.tap == .openPanel(.sudoku))
         #expect(piece?.accessibilityText == "Choose a mode for Sudoku")
+        #expect(piece?.isHidden == true)
     }
 
     @Test("an unknown pin is skipped and the others keep their order")
@@ -204,7 +207,7 @@ struct HomeContentTests {
             byGame[kind] = save
             newest.append(save)
         }
-        return SavedGamesSnapshot(newestByGame: byGame, newest: newest)
+        return SavedGamesSnapshot(newestByGame: byGame, newest: newest, offeredByGame: byGame)
     }
 
     @Test("the catalog marks Merge, Nonogram, Sudoku and FreeCell watch-friendly, and features Minesweeper Easy")

@@ -157,7 +157,7 @@ final class HomeMatrixTests: XCTestCase {
 
     // MARK: - Fixture states
 
-    /// Heavy: six pins and Continue from the fixture suite, the banner says
+    /// Heavy: six showing pins and Continue from the fixture suite, the banner says
     /// taps do nothing, a tap opens nothing, and Library shows the player's
     /// own saves (none, after a reset), not the fixture's nine.
     func testHeavyFixtureOpensNothingAndLeavesLibraryReal() {
@@ -178,16 +178,15 @@ final class HomeMatrixTests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.exists, "no game opened: the tab bar is still showing")
         XCTAssertTrue(banner.exists, "still on Home")
 
-        let wholeGame = pieces(app, "Choose a mode for Word Grid").firstMatch
-        for _ in 0..<6 where !(wholeGame.exists && wholeGame.isHittable) { app.swipeUp() }
-        XCTAssertTrue(wholeGame.isHittable, "the whole-game pin")
+        let stackPin = pieces(app, "Play Stack").firstMatch
+        for _ in 0..<6 where !(stackPin.exists && stackPin.isHittable) { app.swipeUp() }
+        XCTAssertTrue(stackPin.isHittable, "the Stack pin")
         let pinCount = pieces(app, "Play ").count + pieces(app, "Choose a mode for ").count
-        XCTAssertGreaterThanOrEqual(pinCount, 6, "six pins")
+        XCTAssertGreaterThanOrEqual(pinCount, 6, "six pins show")
         keep(app, "fixture-heavy-pins")
-        wholeGame.tap()
+        stackPin.tap()
         Thread.sleep(forTimeInterval: 1.5)
-        XCTAssertFalse(app.buttons["Pin game"].exists, "no mode panel was raised")
-        XCTAssertFalse(app.buttons["Unpin game"].exists, "no mode panel was raised")
+        XCTAssertTrue(app.tabBars.firstMatch.exists, "no game opened")
 
         app.tabBars.firstMatch.buttons["Library"].tap()
         let sudoku = app.buttons["Sudoku"]

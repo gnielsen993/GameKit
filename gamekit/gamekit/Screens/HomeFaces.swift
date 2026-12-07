@@ -107,12 +107,12 @@ final class HomeFaces {
 
     /// Home's unsaved pieces in Stacked's on-screen order (the arrangement
     /// Gabe picked, 20-12): the Featured lead, unsaved pins, suggestions,
-    /// then Best While Watching. A resumed lead, a saved
-    /// pin and Continue's saves are never listed (D-04).
+    /// then Best While Watching. A resumed lead, a pin hidden while in
+    /// progress and Continue's saves are never listed (D-04, 20-13).
     static func order(for content: HomeContent) -> [HomePieceID] {
         var ids: [HomePieceID] = []
         if case .featured(let route) = content.lead { ids.append(.featured(route.kind)) }
-        ids += content.pinned.filter { $0.savedFace == nil }.map { .pin($0.pin) }
+        ids += content.visiblePinned.filter { $0.savedFace == nil }.map { .pin($0.pin) }
         ids += content.suggestions.map { .suggestion($0) }
         ids += content.watching.map { .watching($0) }
         return ids

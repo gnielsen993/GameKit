@@ -21,7 +21,9 @@
 //  list only while it is showing. With no saves there is no Continue at all.
 //
 //  Pinned (20-08, D-06, D-12): below the lead, the player's pins in their
-//  order, only when one exists. A mode pin launches its mode with entry
+//  order, only when one shows. A pin whose save is in progress is hidden
+//  until that game is finished (20-13); Edit lists every pin, hidden ones
+//  included, and with every pin hidden there is no section. A mode pin launches its mode with entry
 //  `.ask` (D-08); a whole-game pin of a game with modes asks the root for
 //  the game's panel as a sheet (D-13). Home takes the `PinStore` as a prop
 //  from the root, so 20-11's fixture states can hand it a separate store.
@@ -250,16 +252,22 @@ struct HomeView: View {
     @ViewBuilder
     private func stacked(_ content: HomeContent) -> some View {
         leadPiece(content.lead)
-        if !content.pinned.isEmpty { pinnedSection(content) }
+        if !shownPins(content).isEmpty { pinnedSection(content) }
         if !content.continueRest.isEmpty {
             continueSection(rest: content.continueRest, showsSeeAll: content.showsSeeAll)
         }
         discoverSections(content)
     }
 
+    /// Every pin in Edit, so a hidden one can be moved or removed; outside
+    /// Edit only the pins not hidden while in progress (20-13).
+    private func shownPins(_ content: HomeContent) -> [PinnedPiece] {
+        isEditingPins ? content.pinned : content.visiblePinned
+    }
+
     private func pinnedSection(_ content: HomeContent) -> HomePinnedSection {
         HomePinnedSection(
-            pieces: content.pinned,
+            pieces: shownPins(content),
             theme: theme,
             face: pinFace,
             onTap: tapPin,

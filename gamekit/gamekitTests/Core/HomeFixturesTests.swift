@@ -71,10 +71,12 @@ struct HomeFixturesTests {
             #expect(modePins.count == 2)
             #expect(withSave.count == 1, "one mode pin wears a save, the other does not")
             #expect(pins.filter(\.isWholeGame).count == 1)
+            let home = HomeContent.make(snapshot: snapshot, pins: pins)
+            #expect(home.visiblePinned.count == 2, "the pin on a saved mode hides (20-13)")
         }
     }
 
-    @Test("Heavy holds nine saves, one per saving game, and six pins")
+    @Test("Heavy holds nine saves, one per saving game, and six pins that all show")
     func heavyShape() {
         withCleanSuites {
             HomeFixtures.seed(.heavy, now: Self.now)
@@ -87,6 +89,10 @@ struct HomeFixturesTests {
             #expect(pins.count == PinStore.capacity)
             #expect(pins.contains { $0.isWholeGame })
             #expect(pins.contains(where: { !$0.isWholeGame }))
+            let catalog = SaveSlotCatalog(userDefaults: defaults)
+            let snapshot = catalog.snapshot(pinned: pins.compactMap { $0.isWholeGame ? nil : $0.route },
+                                            continueLimit: HomeContent.continueReadLimit)
+            #expect(HomeContent.make(snapshot: snapshot, pins: pins).visiblePinned.count == PinStore.capacity)
         }
     }
 
