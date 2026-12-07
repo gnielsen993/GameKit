@@ -8,7 +8,7 @@
 //    - .won              "Solved", difficulty (plus hint disclosure), the
 //                        time counting up, "Your best <difficulty> time"
 //                        only when GameStats says a best was set, then
-//                        Next puzzle and Back to the drawer as pieces.
+//                        Next puzzle and Back as pieces.
 //    - .gameOver         "Out of mistakes", "Keep solving" / "Retry".
 //    - .practiceComplete "Finished in practice", "Retry this puzzle".
 //  Actions are PieceCTAButton pieces; "View board" stays a quiet text button.
@@ -76,7 +76,9 @@ struct SudokuEndStateCard: View {
                 )
                 if outcome == .won, let onBack {
                     PieceCTAButton(
-                        String(localized: "Back to the drawer"),
+                        // "Back", not "Back to the drawer": the game returns to
+                        // the tab it was opened from, Home or Library (20-13).
+                        String(localized: "Back"),
                         theme: theme,
                         prominence: .secondary,
                         identifier: "sudoku.endCard.secondary",

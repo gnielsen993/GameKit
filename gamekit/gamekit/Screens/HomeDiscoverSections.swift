@@ -98,8 +98,11 @@ struct HomeDiscoverSections: View {
         let base = hasModes
             ? String(localized: "Choose a mode for \(title)")
             : String(localized: "Play \(title)")
+        // "Self-paced", not "Fits beside a video": short enough for one
+        // line on every shelf (20-13, Gabe's fix 5); the section's header
+        // already says watching, and VoiceOver keeps the full phrase.
         let caption = watching
-            ? String(localized: "Fits beside a video")
+            ? String(localized: "Self-paced")
             : String(localized: String.LocalizationValue(descriptor?.shortMeta ?? ""))
         let id: HomePieceID = watching ? .watching(kind) : .suggestion(kind)
         return HomePiece(
@@ -112,7 +115,8 @@ struct HomeDiscoverSections: View {
                 : base,
             size: Self.pieceSize,
             theme: theme,
-            actions: actions(kind)
+            actions: actions(kind),
+            oneLineTitle: true
         ) {
             onTap(kind)
         }

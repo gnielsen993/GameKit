@@ -142,12 +142,13 @@ struct HomeContentTests {
         #expect(pinned.map(\.accessibilityText) == [
             "Play Sudoku · Free · Medium", "Choose a mode for Merge", "Play Stack"
         ])
-        #expect(pinned.map(\.caption) == ["", "All modes", ""])
+        #expect(pinned.map(\.caption) == ["Free · Medium", "All modes", ""])
+        #expect(pinned.map(\.name) == ["Sudoku", "Merge", "Stack"])
         #expect(pinned.allSatisfy { $0.savedFace == nil })
         #expect(pinned.map(\.kind) == [.sudoku, .merge, .stack])
     }
 
-    @Test("a pinned mode with a save wears it, is hidden outside Edit, and the same save leads")
+    @Test("a pinned mode with a save wears it, keeps its mode caption, is hidden outside Edit, and the save leads")
     func pinnedModeWithSave() {
         let save = saved("sudoku.saveState.easy.free", route: .sudoku(.easy, .free), at: 9)
         let snapshot = SavedGamesSnapshot(newest: [save], pinned: [.sudoku(.easy, .free): save])
@@ -155,7 +156,7 @@ struct HomeContentTests {
         let piece = home.pinned.first
         #expect(home.pinned.count == 1)
         #expect(piece?.savedFace == save.face)
-        #expect(piece?.caption == "In progress")
+        #expect(piece?.caption == "Free · Easy")
         #expect(piece?.tap == .launch(GameLaunch(route: .sudoku(.easy, .free), entry: .ask)))
         #expect(piece?.isHidden == true)
         #expect(home.visiblePinned.isEmpty)
@@ -168,7 +169,7 @@ struct HomeContentTests {
         let snapshot = SavedGamesSnapshot(newestByGame: [.sudoku: save], offeredByGame: [.sudoku: save])
         let piece = HomeContent.make(snapshot: snapshot, pins: [PinID(kind: .sudoku)]).pinned.first
         #expect(piece?.savedFace == save.face)
-        #expect(piece?.caption == "In progress")
+        #expect(piece?.caption == "All modes")
         #expect(piece?.tap == .openPanel(.sudoku))
         #expect(piece?.accessibilityText == "Choose a mode for Sudoku")
         #expect(piece?.isHidden == true)

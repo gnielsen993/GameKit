@@ -16,7 +16,8 @@
 //  appear here; Math Crossword does.
 //
 //  Pinned (20-08, D-06, D-12): the player's pins in their own order, each a
-//  piece with its own words. A mode pin launches its mode with entry
+//  piece with its own words: the game's name as the title, on one line, and
+//  the mode or "All modes" above it (20-13). A mode pin launches its mode with entry
 //  `.ask` (D-08). A whole-game pin of a game with modes opens that game's
 //  panel. Stack and Snake have no modes, so their whole-game pin launches
 //  the game. A pin the app no longer knows is skipped.
@@ -64,7 +65,13 @@ enum PinTap: Equatable {
 struct PinnedPiece: Equatable, Identifiable {
     let pin: PinID
     let kind: GameKind
+    /// The pin's full name ("Sudoku · Free · Medium"), for VoiceOver and Edit.
     let title: String
+    /// What the piece shows as its title: the game ("Sudoku"), one line
+    /// (20-13, Gabe's fix 6). The mode goes in the caption.
+    let name: String
+    /// The line above the name: the mode ("Free · Medium") for a mode pin,
+    /// "All modes" for a whole game with modes, nothing for Stack and Snake.
     let caption: String
     let accessibilityText: String
     let savedFace: BoardFace?
@@ -152,8 +159,8 @@ struct HomeContent: Equatable {
             let title = title(for: route)
             let saved = snapshot.pinned[route]?.face
             return PinnedPiece(
-                pin: pin, kind: kind, title: title,
-                caption: saved == nil ? "" : String(localized: "In progress"),
+                pin: pin, kind: kind, title: title, name: gameTitle(kind),
+                caption: modeName(for: route) ?? "",
                 accessibilityText: String(localized: "Play \(title)"),
                 savedFace: saved,
                 tap: .launch(GameLaunch(route: route)),
@@ -162,15 +169,9 @@ struct HomeContent: Equatable {
         }
         let title = gameTitle(kind)
         let saved = snapshot.offeredByGame[kind]?.face
-        let caption: String
-        if saved != nil {
-            caption = String(localized: "In progress")
-        } else {
-            caption = route == nil ? String(localized: "All modes") : ""
-        }
         return PinnedPiece(
-            pin: pin, kind: kind, title: title,
-            caption: caption,
+            pin: pin, kind: kind, title: title, name: title,
+            caption: route == nil ? String(localized: "All modes") : "",
             accessibilityText: route == nil
                 ? String(localized: "Choose a mode for \(title)")
                 : String(localized: "Play \(title)"),
@@ -184,6 +185,14 @@ struct HomeContent: Equatable {
     static func gameTitle(_ kind: GameKind) -> String {
         let titleKey = GameDescriptor.all.first(where: { $0.kind == kind })?.titleKey ?? ""
         return String(localized: String.LocalizationValue(titleKey))
+    }
+
+    /// "Free · Easy" for `.sudoku(.easy, .free)`: the route's label without
+    /// the game's title; nil when the route names no mode.
+    static func modeName(for route: GameRoute) -> String? {
+        guard let label = GameDescriptor.modeLabel(for: route) else { return nil }
+        let parts = label.components(separatedBy: " · ").dropFirst()
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     /// "Sudoku · Free · Easy"; the game's title when the route names no mode.

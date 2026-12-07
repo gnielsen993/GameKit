@@ -55,7 +55,7 @@ struct HomeContinueSection: View {
                 HomePiece(
                     face: TileFace(face: saved.face, isSaved: true),
                     kind: saved.slot.kind,
-                    title: HomePinnedSection.wrappable(label),
+                    title: label,
                     caption: String(localized: "Resume"),
                     accessibilityText: String(localized: "Resume \(label)"),
                     size: Self.pieceSize,

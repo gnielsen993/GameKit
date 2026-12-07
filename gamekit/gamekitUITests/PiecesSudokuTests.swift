@@ -126,7 +126,9 @@ final class PiecesSudokuTests: XCTestCase {
         XCTAssertTrue(time.exists)
         XCTAssertNotNil(time.label.range(of: "^[0-9]+:[0-9]{2}$", options: .regularExpression),
                         "VoiceOver label is the final time: \(time.label)")
-        XCTAssertTrue(app.buttons["Back to the drawer"].exists)
+        // The toolbar's back control is also labelled "Back", so find the
+        // card's button by its identifier (20-13).
+        XCTAssertEqual(app.buttons["sudoku.endCard.secondary"].label, "Back")
         capturePieces(app, "win-card")
     }
 
@@ -159,7 +161,7 @@ final class PiecesSudokuTests: XCTestCase {
         }
     }
 
-    func testBackToDrawerLeavesSudoku() {
+    func testWonCardBackLeavesSudoku() {
         let app = launchSudoku(args: ["--sudoku-near-win"])
         finishNearWin(app)
         let back = app.buttons["sudoku.endCard.secondary"]

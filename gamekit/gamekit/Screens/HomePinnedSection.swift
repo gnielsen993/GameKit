@@ -7,10 +7,11 @@
 //  Home draws this section only when a pin exists (D-21). Props only
 //  (CLAUDE.md §8.2): Home decides each piece's face and what a tap does.
 //
-//  A mode pin is titled with its mode ("Sudoku · Free · Medium") and a
-//  whole-game pin with its game; a whole-game pin of a game with modes is
-//  captioned "All modes" unless it shows a save, so the two kinds read
-//  apart (D-06). A pin showing a save is captioned "In progress" (D-11).
+//  Every pin is titled with its game on one line; a mode pin is captioned
+//  with its mode ("Free · Medium") and a whole-game pin of a game with modes
+//  "All modes", so the two kinds read apart (D-06). A pin whose save is in
+//  progress is hidden outside Edit (20-13); in Edit it wears its saved board
+//  and VoiceOver reads "In progress".
 //  The app never reorders, adds or removes a pin on its own (vision §4.2).
 //
 //  Edit (20-09, D-10): the header's Edit and Done switch the section into a
@@ -132,12 +133,13 @@ struct HomePinnedSection: View {
         HomePiece(
             face: face(piece),
             kind: piece.kind,
-            title: Self.wrappable(piece.title),
+            title: piece.name,
             caption: piece.caption,
             accessibilityText: piece.accessibilityText,
             size: Self.pieceSize,
             theme: theme,
-            actions: actions(piece)
+            actions: actions(piece),
+            oneLineTitle: true
         ) {
             // In Edit a pin does not launch (D-10).
             if !isEditing { onTap(piece) }
@@ -241,12 +243,5 @@ struct HomePinnedSection: View {
     private func announce(_ target: Int) {
         let text = String(localized: "Moved to position \(target + 1) of \(pieces.count)")
         UIAccessibility.post(notification: .announcement, argument: text)
-    }
-
-    /// Binds each " · " to the word before it, so a title that wraps ends a
-    /// line with the dot ("Sudoku · Free ·" / "Easy") instead of starting
-    /// one with it. Display only; VoiceOver reads `accessibilityText`.
-    static func wrappable(_ title: String) -> String {
-        title.replacingOccurrences(of: " · ", with: "\u{00A0}· ")
     }
 }

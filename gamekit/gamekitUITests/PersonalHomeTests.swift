@@ -273,7 +273,8 @@ final class PersonalHomeTests: XCTestCase {
     }
 
     /// D-17: Upcoming is a quiet row below the last game tile, not a tile,
-    /// and it opens the planned games in place.
+    /// and it opens the planned games in place, scrolled so the last one
+    /// clears the tab bar.
     func testUpcomingIsARowAtTheBottomOfLibrary() {
         let app = launch(["--start-tab", "library"])
         let lastTile = app.buttons["Snake"]
@@ -288,6 +289,12 @@ final class PersonalHomeTests: XCTestCase {
         row.tap()
         XCTAssertTrue(app.buttons["Flow"].waitForExistence(timeout: 3), "the list opens in place")
         XCTAssertGreaterThan(app.buttons["Flow"].frame.minY, row.frame.minY, "the list is below the row")
+        // Opening scrolls the list's last row clear of the tab bar (20-13,
+        // Gabe's fix 4); the open animation settles first.
+        Thread.sleep(forTimeInterval: 1.5)
+        let lastRow = app.buttons["Chess Puzzles"]
+        XCTAssertTrue(lastRow.exists, "the last planned game")
+        XCTAssertLessThanOrEqual(lastRow.frame.maxY, app.tabBars.firstMatch.frame.minY, "the last row clears the tab bar")
         keep(app, "library-upcoming-open")
 
         row.tap()

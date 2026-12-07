@@ -9,7 +9,8 @@
 //  Resume or New prompt (D-08).
 //
 //  Closed state: 3-column grid of game tiles (HomeGameTile), then the quiet
-//  Upcoming row (LibraryUpcoming, D-17) whose list opens in place below it.
+//  Upcoming row (LibraryUpcoming, D-17) whose list opens in place below it
+//  and scrolls into view, its last row clear of the tab bar (20-13).
 //  Saved faces come from the root's snapshot (`SavedGames`); this view never
 //  reads a save slot itself.
 //  Open state: selected tile at 96pt; all others shrink to 44pt in a
@@ -69,47 +70,60 @@ struct LibraryView: View {
             : nil
     }
 
+    /// The end of the open Upcoming list, where opening it scrolls to.
+    private static let upcomingEnd = "library.upcoming.end"
+
     var body: some View {
-        ScrollView {
-            ZStack(alignment: .top) {
-                theme.colors.background
-                    .contentShape(Rectangle())
-                    .onTapGesture { collapse() }
+        ScrollViewReader { proxy in
+            ScrollView {
+                ZStack(alignment: .top) {
+                    theme.colors.background
+                        .contentShape(Rectangle())
+                        .onTapGesture { collapse() }
 
-                VStack(spacing: theme.spacing.m) {
-                    if !isExpanded {
-                        closedGrid
-                    } else {
-                        openStrip
+                    VStack(spacing: theme.spacing.m) {
+                        if !isExpanded {
+                            closedGrid
+                        } else {
+                            openStrip
 
-                        if let kind = expandedKind,
-                           let descriptor = GameDescriptor.all.first(where: { $0.kind == kind }) {
-                            HomeDetailPanel(
-                                descriptor: descriptor,
-                                theme: theme,
-                                headerFace: faces.tileFace(for: kind),
-                                isPinned: pinStore.contains,
-                                canPinMore: !pinStore.isFull,
-                                onTogglePin: togglePin,
-                                onSelect: { route in
-                                    collapse()
-                                    launch(GameLaunch(route: route))
-                                },
-                                onStats: {
-                                    present(.stats(kind))
-                                }
-                            )
-                            .transition(.opacity.combined(with: .move(edge: .bottom)))
+                            if let kind = expandedKind,
+                               let descriptor = GameDescriptor.all.first(where: { $0.kind == kind }) {
+                                HomeDetailPanel(
+                                    descriptor: descriptor,
+                                    theme: theme,
+                                    headerFace: faces.tileFace(for: kind),
+                                    isPinned: pinStore.contains,
+                                    canPinMore: !pinStore.isFull,
+                                    onTogglePin: togglePin,
+                                    onSelect: { route in
+                                        collapse()
+                                        launch(GameLaunch(route: route))
+                                    },
+                                    onStats: {
+                                        present(.stats(kind))
+                                    }
+                                )
+                                .transition(.opacity.combined(with: .move(edge: .bottom)))
+                            }
                         }
                     }
+                    .padding(.horizontal, theme.spacing.m)
+                    .padding(.top, theme.spacing.s)
+                    .frame(maxWidth: .infinity, alignment: .top)
+                    .animation(expansionSpring, value: expandedKind)
                 }
-                .padding(.horizontal, theme.spacing.m)
-                .padding(.top, theme.spacing.s)
-                .frame(maxWidth: .infinity, alignment: .top)
-                .animation(expansionSpring, value: expandedKind)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .onChange(of: upcomingOpen) { _, open in
+                // Opening Upcoming scrolls its last row clear of the tab bar
+                // (20-13), once the list is laid out.
+                guard open else { return }
+                DispatchQueue.main.async {
+                    withAnimation(expansionSpring) { proxy.scrollTo(Self.upcomingEnd, anchor: .bottom) }
+                }
             }
         }
-        .scrollBounceBehavior(.basedOnSize)
         .gridFaces(faces, isVisible: facesVisible)
         .onChange(of: savedGames.snapshot, initial: true) { _, snapshot in
             faces.apply(saved: snapshot.newestByGame.mapValues(\.face))
@@ -169,6 +183,7 @@ struct LibraryView: View {
                 isOpen: $upcomingOpen,
                 onSelect: showComingSoon
             )
+            Color.clear.frame(height: 0).id(Self.upcomingEnd)
         }
         .padding(.top, theme.spacing.s)
         .padding(.bottom, theme.spacing.l)

@@ -316,7 +316,7 @@ struct HomeView: View {
             return HomePiece(
                 face: TileFace(face: saved.face, isSaved: true),
                 kind: saved.slot.kind,
-                title: HomePinnedSection.wrappable(label),
+                title: label,
                 caption: String(localized: "Resume"),
                 accessibilityText: String(localized: "Resume \(label)"),
                 size: Self.leadSize,
@@ -330,7 +330,7 @@ struct HomeView: View {
             return HomePiece(
                 face: TileFace(face: faces.face(for: .featured(route.kind), kind: route.kind), isSaved: false),
                 kind: route.kind,
-                title: HomePinnedSection.wrappable(label),
+                title: label,
                 caption: String(localized: "A good place to start"),
                 accessibilityText: String(localized: "Play \(label)"),
                 size: Self.leadSize,

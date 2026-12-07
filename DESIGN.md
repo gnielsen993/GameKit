@@ -334,20 +334,20 @@ Shared component: `VideoModeBanner` in `Core/`.
 - Haptics on win: `.success` (if `hapticsEnabled`).
 
 **Sudoku exception (Phase 19.1).** Sudoku's card uses `PieceCTAButton` pieces
-(§3.8) instead of `DKButton`: Next puzzle (filled, large), Back to the drawer
-(neutral, large) and View board (quiet text button, 44pt tall). The other ten
+(§3.8) instead of `DKButton`: Next puzzle (filled, large), Back (neutral,
+large; "Back to the drawer" until 20-13, renamed because the game returns to
+the tab it was opened from, §6) and View board (quiet text button, 44pt tall). The other ten
 games keep the 1.6 buttons until Phase 20.1. The card stays one centered
 overlay shared by all four layouts, not the sketch's bottom sheet (D-15).
 At text sizes where the card is taller than the screen
 its content scrolls inside the card: Next puzzle stays on screen and one tap
-starts the next puzzle, while Back to the drawer and View board may need a
-scroll.
+starts the next puzzle, while Back and View board may need a scroll.
 
 Sudoku win content, top to bottom: title "Solved"; subtitle the difficulty,
 followed by the hint disclosure when hints were used; the time, large and
 counting up (§4, §10.2); the badge "Your best <difficulty> time" only when
 `GameStats` reports a new best (a first unassisted win counts; assisted wins
-never do); Next puzzle; Back to the drawer; View board. No praise, countdown,
+never do); Next puzzle; Back; View board. No praise, countdown,
 streak or purchase copy. Game over and practice-complete keep their existing
 copy with the same piece actions and a static clock row.
 

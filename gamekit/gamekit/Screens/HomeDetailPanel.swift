@@ -17,6 +17,10 @@
 //  saved board when the presenter has one, else the opening. It sits on a
 //  flat tile in the game's color, because it is not pressable (§0 rule 2).
 //
+//  Words in the panel are in the theme's text color; the game's color marks
+//  only the Pin game and Stats glyphs. A game color as text was unreadable
+//  on dark presets (Math Crossword's purple on Dracula, 20-13).
+//
 //  At accessibility text sizes the header stacks and both chip grids become
 //  one column, so the title does not truncate and no mode name hyphenates
 //  (19.2 deferred item, research Pitfall 9).
@@ -154,14 +158,14 @@ struct HomeDetailPanel: View {
         let pinned = isPinned(wholeGame)
         let enabled = pinned || canPinMore
         return Button { onTogglePin(wholeGame) } label: {
-            Label(
-                pinned ? String(localized: "Unpin game") : String(localized: "Pin game"),
-                systemImage: pinned ? "pin.fill" : "pin"
-            )
+            Label {
+                Text(pinned ? String(localized: "Unpin game") : String(localized: "Pin game"))
+                    .foregroundStyle(enabled ? theme.colors.textPrimary : theme.colors.textTertiary)
+            } icon: {
+                Image(systemName: pinned ? "pin.fill" : "pin")
+                    .foregroundStyle(enabled ? descriptor.kind.accentColor(theme: theme) : theme.colors.textTertiary)
+            }
             .font(theme.typography.caption.weight(.semibold))
-            .foregroundStyle(
-                enabled ? descriptor.kind.accentColor(theme: theme) : theme.colors.textTertiary
-            )
             .frame(minHeight: Self.minTarget)
             .contentShape(Rectangle())
         }
@@ -270,7 +274,7 @@ struct HomeDetailPanel: View {
             HStack(spacing: theme.spacing.xs) {
                 Text(String(localized: "Stats"))
                     .font(theme.typography.caption.weight(.semibold))
-                    .foregroundStyle(descriptor.kind.accentColor(theme: theme))
+                    .foregroundStyle(theme.colors.textPrimary)
                 Image(systemName: "chevron.right")
                     .font(theme.typography.caption.weight(.semibold))
                     .foregroundStyle(descriptor.kind.accentColor(theme: theme).opacity(0.7))

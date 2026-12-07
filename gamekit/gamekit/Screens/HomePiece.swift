@@ -7,7 +7,9 @@
 //  (CLAUDE.md §8.2): Home decides the face, the words and what a tap does.
 //
 //  The piece is one accessibility element named by `accessibilityText`; a
-//  saved face adds the value "In progress", as on a Library tile.
+//  saved face adds the value "In progress", as on a Library tile. Caption
+//  and title break only between their " · " parts (`HomePieceTitle`), so
+//  no line starts with the dot (20-13).
 //
 //  Actions (20-09, D-09): one list becomes both the long-press context menu
 //  on the piece and the element's VoiceOver actions. A disabled action is
@@ -87,9 +89,18 @@ struct HomePiece: View {
     let theme: Theme
     /// Long-press menu and VoiceOver actions; none by default.
     var actions: [PieceAction] = []
+    /// Keep the title on one line below the accessibility sizes, scaling it
+    /// down a little if it must (Pinned, 20-13).
+    var oneLineTitle = false
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private var tint: Color { kind.accentColor(theme: theme) }
+    private var titleOnOneLine: Bool { oneLineTitle && !dynamicTypeSize.isAccessibilitySize }
+    /// The most a one-line title shrinks: "Math Crossword" on a pin on a
+    /// 375 pt screen.
+    private static let titleMinimumScale: CGFloat = 0.75
 
     var body: some View {
         VStack(spacing: theme.spacing.s) {
@@ -112,12 +123,15 @@ struct HomePiece: View {
             .pieceActions(actions, radius: theme.radii.card)
 
             VStack(spacing: theme.spacing.xs) {
-                Text(caption)
+                // An empty caption keeps its line, so titles in a row line up.
+                HomePieceTitle(text: caption.isEmpty ? " " : caption)
                     .font(RoundedType.font(.caption, weight: .semibold))
                     .foregroundStyle(theme.colors.textSecondary)
-                Text(title)
+                HomePieceTitle(text: title)
                     .font(RoundedType.font(.headline, weight: .semibold))
                     .foregroundStyle(theme.colors.textPrimary)
+                    .lineLimit(titleOnOneLine ? 1 : nil)
+                    .minimumScaleFactor(titleOnOneLine ? Self.titleMinimumScale : 1)
             }
             .multilineTextAlignment(.center)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
