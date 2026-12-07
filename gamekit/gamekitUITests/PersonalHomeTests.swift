@@ -141,7 +141,7 @@ final class PersonalHomeTests: XCTestCase {
         ("dracula", ["-designkit.theme.preset", "dracula", "-designkit.theme.mode", "dark"]),
     ]
 
-    private func resumeButton(_ app: XCUIApplication, _ title: String) -> XCUIElement {
+    func resumeButton(_ app: XCUIApplication, _ title: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Resume \(title)")).firstMatch
     }
 
