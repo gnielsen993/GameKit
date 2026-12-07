@@ -18,6 +18,7 @@ Out-of-scope findings logged while executing plans. Each names who found it, the
 - Where: `Games/Sudoku/SudokuEndStateCard.swift:79`, the secondary button on the won card (`sudoku.endCard.secondary`), asserted by `PiecesSudokuTests.swift:129`.
 - Why it matters: with two tabs, that button returns to whichever tab launched the game, so "the drawer" is untrue when Sudoku was resumed from Home. It is visible copy, not the toolbar's accessibility label 20-03 owns, and D-18 (the end of a game offers the next game) reworks this card's secondary action anyway.
 - Suggested owner: the plan that reworks the end-state card for D-18, or 20-12 for Gabe's call on the wording ("Back", "Done", or the tab's name).
+- **Resolved 2026-12-06 in 20-13** (`f8b3543`): Gabe picked "Back". The card's button says Back; `PiecesSudokuTests` finds it by identifier, since the toolbar's back control is also Back.
 
 ## Word Grid's in-game mode switch removes the destination mode's save (pre-existing, data safety)
 
@@ -41,9 +42,11 @@ Out-of-scope findings logged while executing plans. Each names who found it, the
 - Continue (20-06): at AX XXXL, "Solitaire · Easy" and "FreeCell · Easy" wrap as "Solitaire" / "· Easy", starting a line with the dot. Pinned binds each " · " to the word before it (`HomePinnedSection.wrappable`); Continue and the lead were not changed in 20-08 because they belong to 20-06's files and their sizes are settled in 20-12. Even Pinned breaks "Minesweeper · Hard" as "Minesweeper" / "· Hard" in a two-column row at AX XXXL, because the whole unit does not fit.
 - The mode panel's "Pin game" control and its "Stats" link use the game's accent color as text. On Dracula, Math Crossword's purple on the dark surface is low contrast (screenshot `panel-Math Crossword-dracula-xxxl`). Same treatment as the 1.6 Stats link; not measured against a contrast ratio.
 - Suggested owner: 20-12, with the arrangement and sizes Gabe settles on device.
+- **Resolved 2026-12-06 in 20-13** (`f8b3543`): titles and captions on Home break only between their " · " parts and drop the dot at a break (`HomePieceTitle`), for the lead, Continue and pins; pins show the game on one line with the mode as the caption. The panel's Pin game and Stats text use `textPrimary`; only the glyph keeps the game's color. Checked in screenshots on Classic and Dracula, default and AX XXXL, iPhone 17 and SE.
 
 ## Long-press menu titles wrap before the middle dot (found in 20-09)
 
 - Found during: 20-09 Task 2, menu screenshots on iPhone 17 (iOS 27.2), Classic and Dracula (`menu-home-lead-*`).
 - What: the menu item "Pin Sudoku · Free · Easy" wraps as "Pin Sudoku · Free" / "· Easy", starting its second line with the dot. Same family as the 20-08 item above. Binding the dot with a no-break space would change the item's accessibility name, which the UI tests and VoiceOver users match on, so it was left alone.
 - Suggested owner: 20-12, with the other title-wrapping calls.
+- **Still open after 20-13.** Gabe's fix 3 was built for Home's own titles; the system context menu draws its items itself, and binding the dot would change the item's accessibility name, which VoiceOver users and the UI tests match on. Suggested owner: a later polish pass, if Gabe wants the menu item shortened (for example "Pin this mode").

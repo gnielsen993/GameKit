@@ -5,11 +5,11 @@ milestone_name: Personal Home
 current_phase: 20
 current_phase_name: Personal Home
 status: executing
-stopped_at: Completed 20-11-PLAN.md
-last_updated: "2026-12-06T22:35:48.043Z"
+stopped_at: Completed 20-13-PLAN.md
+last_updated: "2026-12-07T02:41:46.970Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 20 execution started
-state_head: 22dda0134280624e2beaf3abfbe22c3ce8394595
+state_head: 0d3cd2902b6f152436bb291ba82deee24d45a29d
 progress:
   total_phases: 8
   completed_phases: 11
@@ -66,7 +66,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20 (Personal Home) — EXECUTING
-Plan: 13 of 15
+Plan: 14 of 15
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -291,6 +291,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 20 P09 | 136min | 2 tasks | 10 files |
 | Phase 20 P10 | 400min (interrupted; verification re-run) | 2 tasks | 12 files |
 | Phase 20 P11 | 91min | 2 tasks | 14 files |
+| Phase 20 P13 | about 4h | 2 tasks | 32 files |
 
 ## Accumulated Context
 
@@ -615,6 +616,10 @@ Recent decisions affecting current work:
 - [Phase 20]: Three DEBUG Home arrangements for Gabe's on-device pick: Stacked (lead 120, sections 88), Shelf (lead 140, flat Jump back in and Discover blocks, 72/76 pt three-column grids), Pins first (lead 104 beside Continue 72, Pinned 120 two across, shelves 104)
 - [Phase 20]: DEBUG fixture states (First visit, Returning 5 saves/3 pins, Heavy 9 saves/6 pins) live in gamekit.debug.homeFixtures.<state>; Home launches nothing and raises no mode panel there; Library stays real
 - [Phase 20]: Lead and Continue titles bind the middle dot to the word before it, as Pinned does (display only)
+- [Phase 20]: 20-13: Five Letter Daily is offered on Home only on its own day; applied in the snapshot, Library and the game unchanged (Gabe call 8)
+- [Phase 20]: 20-13: a pin hides from Home while a save it would open is offered; Edit lists every pin; PinStore untouched (supersedes call 3)
+- [Phase 20]: 20-13: pin title is the game on one line, mode in the caption; Home titles break only between ' · ' parts
+- [Phase 20]: 20-13: Best while watching caption is Self-paced; panel text uses textPrimary, game color on glyphs only
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -643,8 +648,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-03T05:50:37.001Z
-Stopped at: Completed 20-11-PLAN.md
+Last session: 2026-12-07T02:41:46.756Z
+Stopped at: Completed 20-13-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
