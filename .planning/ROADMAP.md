@@ -741,7 +741,7 @@ Plans:
   5. A first-time Home shows Featured and suggestions with no empty Pinned or Continue placeholders; Best While Watching appears; Upcoming is a quiet row at the bottom of Library.
   6. Passes fresh install, upgrade from 1.6 with saves, replaced and completed boards, returning from a game, small phone, iPad, accessibility text, Classic and a Loud or Moody preset. Cold start is compared with 1.6 and not materially worse.
   7. Gabe picks the arrangement of Home on device from real SwiftUI candidates.
-**Plans:** 14/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
+**Plans:** 15/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
 
 Plans:
 **Wave 1**
@@ -787,7 +787,7 @@ Plans:
 - [x] 20-14-PLAN.md — Verification matrix and cold start against 1.6
 
 **Wave 15** *(blocked on Wave 14 completion)*
-- [ ] 20-15-PLAN.md — Validation sign-off, release notes held, CLAUDE.md §0.5 on main, merge-back steps, fence gate
+- [x] 20-15-PLAN.md — Validation sign-off, release notes held, CLAUDE.md §0.5 on main, merge-back steps, fence gate
 
 ### Phase 20.1: Pieces in Every Game (INSERTED)
 **Goal**: All eleven games speak the `DESIGN.md` §0 language, so the app can ship without one new-looking game among ten old ones.
