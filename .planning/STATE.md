@@ -5,11 +5,11 @@ milestone_name: Personal Home
 current_phase: 20
 current_phase_name: Personal Home
 status: executing
-stopped_at: Completed 20-13-PLAN.md
-last_updated: "2026-12-07T02:41:46.970Z"
+stopped_at: Completed 20-14-PLAN.md
+last_updated: "2026-12-09T05:51:18.355Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 20 execution started
-state_head: 0d3cd2902b6f152436bb291ba82deee24d45a29d
+state_head: abbb57bbf5cf1fc491f5844e260fa952bbb3059f
 progress:
   total_phases: 8
   completed_phases: 11
@@ -66,7 +66,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20 (Personal Home) — EXECUTING
-Plan: 14 of 15
+Plan: 15 of 15
 Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -648,8 +648,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-07T02:41:46.756Z
-Stopped at: Completed 20-13-PLAN.md
+Last session: 2026-12-09T05:51:18.134Z
+Stopped at: Completed 20-14-PLAN.md
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
