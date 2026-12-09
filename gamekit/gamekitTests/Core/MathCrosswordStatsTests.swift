@@ -13,7 +13,7 @@ struct MathCrosswordStatsTests {
         try stats.record(gameKind: .mathCrossword, difficulty: "easy", outcome: .win,
                          durationSeconds: 120, puzzleId: "math-test-1", assistCount: 1)
         #expect(try context.fetch(FetchDescriptor<BestTime>()).isEmpty)
-        let data = try StatsExporter.export(modelContext: context)
+        let data = try StatsExporter.export(modelContext: context, pins: [])
         let restoredContainer = try InMemoryStatsContainer.make()
         let restored = ModelContext(restoredContainer)
         try StatsExporter.importing(data, modelContext: restored)

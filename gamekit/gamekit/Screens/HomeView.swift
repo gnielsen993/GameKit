@@ -274,7 +274,13 @@ struct HomeView: View {
             isEditing: isEditingPins,
             onToggleEdit: { isEditingPins.toggle() },
             onRemove: { pinStore.unpin($0) },
-            onMove: { pinStore.move(from: $0, to: $1) },
+            onMove: { from, to in
+                // Positions in the pins shown, which may leave out hidden
+                // ones; the store moves by identity.
+                let shown = shownPins(content)
+                guard shown.indices.contains(from), shown.indices.contains(to) else { return }
+                pinStore.move(shown[from].pin, toPositionOf: shown[to].pin)
+            },
             actions: pinActions
         )
     }

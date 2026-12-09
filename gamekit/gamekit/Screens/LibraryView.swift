@@ -107,6 +107,9 @@ struct LibraryView: View {
                                         present(.stats(kind))
                                     }
                                 )
+                                // A fresh panel per game, so a mode chosen in one
+                                // game is not carried into another.
+                                .id(kind)
                                 .transition(.opacity.combined(with: .move(edge: .bottom)))
                             }
                         }

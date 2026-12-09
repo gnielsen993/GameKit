@@ -78,7 +78,7 @@ struct StatsExporterPinsTests {
     @Test("an export with no pins writes an empty list, which imports as no pins")
     func emptyPins() throws {
         let (ctx, _) = try makeContext()
-        let data = try StatsExporter.export(modelContext: ctx)
+        let data = try StatsExporter.export(modelContext: ctx, pins: [])
         let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         let pins = try #require(object?["pins"] as? [Any])
         #expect(pins.isEmpty)

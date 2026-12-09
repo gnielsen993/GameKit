@@ -107,7 +107,10 @@ extension SaveSlotCatalogTests {
         #expect(defaults.data(forKey: hardFree) == before)
     }
 
-    @Test("snapshot: two FreeCell routes pinned both map to the one FreeCell slot, read once")
+    /// Both routes open the one FreeCell slot; the save counts only for the
+    /// mode it is in (20 review WR-01), so a Hard pin is not hidden by an
+    /// Easy save.
+    @Test("snapshot: two FreeCell routes share the one slot, read once; only the save's own mode is filled")
     func snapshotTwoFreeCellPins() throws {
         let filled = AllSlotsFilled()
         let easy = GameRoute.freeCell(.random(.easy))
@@ -116,7 +119,7 @@ extension SaveSlotCatalogTests {
 
         let face = try #require(snapshot.pinned[easy])
         #expect(face.slot.key == "freeCell.saveState.current")
-        #expect(snapshot.pinned[hard] == face)
+        #expect(snapshot.pinned[hard] == nil)
         #expect(filled.reads.filter { $0 == "freeCell.saveState.current" }.count == 1)
     }
 

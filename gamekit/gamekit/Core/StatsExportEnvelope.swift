@@ -147,9 +147,14 @@ extension StatsExportEnvelope: Codable {
             [BestScoreEntry].self, forKey: .bestScores
         ) ?? []
         // No `?? []`: an absent key stays nil so the current pins are kept.
-        // A pins list that does not decode reads as absent too, so a damaged
-        // pin never stops the stats import.
-        self.pins = try? c.decodeIfPresent([PinID].self, forKey: .pins)
+        // Each entry decodes on its own, so one damaged pin drops only
+        // itself. A value that is not a list, or a list where no entry
+        // decodes, reads as absent, so damage never clears the player's
+        // pins; neither ever stops the stats import.
+        self.pins = (try? c.decodeIfPresent([LossyPin].self, forKey: .pins)).flatMap { entries in
+            let valid = entries.compactMap(\.pin)
+            return entries.isEmpty || !valid.isEmpty ? valid : nil
+        }
     }
 
     func encode(to encoder: Encoder) throws {
@@ -159,6 +164,8 @@ extension StatsExportEnvelope: Codable {
         try c.encode(gameRecords, forKey: .gameRecords)
         try c.encode(bestTimes, forKey: .bestTimes)
         try c.encode(bestScores, forKey: .bestScores)
-        try c.encode(pins ?? [], forKey: .pins)
+        // Absent stays absent: a file that says nothing about pins must not
+        // be written as "no pins", or restoring it would clear them.
+        try c.encodeIfPresent(pins, forKey: .pins)
     }
 }

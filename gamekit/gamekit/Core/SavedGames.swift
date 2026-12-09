@@ -82,7 +82,10 @@ extension SaveSlotCatalog {
         let byKey = Dictionary(slots.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
         for route in routes where result.pinned[route] == nil {
             guard let key = key(opening: route), let slot = byKey[key], let saved = read(slot),
-                  offered(saved) else { continue }
+                  offered(saved),
+                  // A slot several modes share (FreeCell) counts only for the
+                  // mode its save is in.
+                  saved.route.map({ $0.modeKey == route.modeKey }) ?? true else { continue }
             result.pinned[route] = saved
         }
         return result

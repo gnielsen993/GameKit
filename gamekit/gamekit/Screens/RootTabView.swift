@@ -197,6 +197,13 @@ struct RootTabView: View {
             .tag(AppTab.library)
         }
         .task { rescan() }
+        // A Daily belongs to its day (20-13): when the day turns while the
+        // app is open, rescan so yesterday's Daily stops being offered.
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
+                rescan()
+            }
+        }
         .onChange(of: homePath.isEmpty) { _, atRoot in
             if atRoot { rescan() }
         }

@@ -72,6 +72,15 @@ final class PinStore {
         save()
     }
 
+    /// Moves `pin` to where `target` is now. Home hands over positions in the
+    /// pins it shows, which leave out hidden pins (20-13), so it moves by
+    /// identity: an index there is not an index here. Either pin missing
+    /// changes nothing.
+    func move(_ pin: PinID, toPositionOf target: PinID) {
+        guard let from = pins.firstIndex(of: pin), let to = pins.firstIndex(of: target) else { return }
+        move(from: from, to: to)
+    }
+
     /// Replaces every pin with `newPins`, validated (a backup's list).
     func replace(with newPins: [PinID]) {
         pins = Self.validated(newPins)
@@ -118,7 +127,7 @@ final class PinStore {
 }
 
 /// One stored entry that may not decode, so one bad entry drops only itself.
-private nonisolated struct LossyPin: Decodable {
+nonisolated struct LossyPin: Decodable {
     let pin: PinID?
 
     init(from decoder: Decoder) throws {

@@ -67,8 +67,9 @@ enum StatsExporter {
     /// Encoder configuration is `.sortedKeys + .iso8601 + .prettyPrinted` —
     /// load-bearing for SC4 byte-for-byte determinism (RESEARCH Pitfall 7).
     /// `pins` is the player's pin list in order (Phase 20); always written,
-    /// empty when there are none.
-    static func export(modelContext: ModelContext, pins: [PinID] = []) throws -> Data {
+    /// empty when there are none. No default: a caller that forgot the pins
+    /// would write a backup that clears them on restore.
+    static func export(modelContext: ModelContext, pins: [PinID]) throws -> Data {
         let records = try modelContext.fetch(FetchDescriptor<GameRecord>())
         let bests = try modelContext.fetch(FetchDescriptor<BestTime>())
         let bestScores = try modelContext.fetch(FetchDescriptor<BestScore>())
