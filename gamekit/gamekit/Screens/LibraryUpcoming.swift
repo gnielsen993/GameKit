@@ -23,6 +23,10 @@ struct LibraryUpcoming: View {
     @Binding var isOpen: Bool
     /// A planned game was tapped.
     let onSelect: (GameCard) -> Void
+    /// The list has finished opening and has its full height, so the Library
+    /// can scroll its last row into view (20-14: scrolling any earlier is
+    /// clamped short on a small screen while the list is still growing).
+    var onOpened: () -> Void = {}
 
     /// HIG minimum touch target for the row.
     private static let minRowHeight: CGFloat = 44
@@ -42,7 +46,11 @@ struct LibraryUpcoming: View {
 
     private var row: some View {
         Button {
-            withAnimation(animation) { isOpen.toggle() }
+            withAnimation(animation, completionCriteria: .logicallyComplete) {
+                isOpen.toggle()
+            } completion: {
+                if isOpen { onOpened() }
+            }
         } label: {
             HStack(spacing: theme.spacing.m) {
                 Image(systemName: "sparkles")

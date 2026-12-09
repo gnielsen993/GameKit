@@ -51,6 +51,9 @@ struct LibraryView: View {
 
     @State private var expandedKind: GameKind?
     @State private var upcomingOpen = false
+    /// Bumped each time the Upcoming list finishes opening; Library scrolls
+    /// to its end on the change.
+    @State private var upcomingOpened = 0
     @State private var showingComingSoon: GameCard?
     @State private var faces = GridFaces()
 
@@ -115,13 +118,10 @@ struct LibraryView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .onChange(of: upcomingOpen) { _, open in
+            .onChange(of: upcomingOpened) { _, _ in
                 // Opening Upcoming scrolls its last row clear of the tab bar
-                // (20-13), once the list is laid out.
-                guard open else { return }
-                DispatchQueue.main.async {
-                    withAnimation(expansionSpring) { proxy.scrollTo(Self.upcomingEnd, anchor: .bottom) }
-                }
+                // (20-13), once the list has finished opening (20-14).
+                withAnimation(expansionSpring) { proxy.scrollTo(Self.upcomingEnd, anchor: .bottom) }
             }
         }
         .gridFaces(faces, isVisible: facesVisible)
@@ -181,7 +181,8 @@ struct LibraryView: View {
                 theme: theme,
                 animation: expansionSpring,
                 isOpen: $upcomingOpen,
-                onSelect: showComingSoon
+                onSelect: showComingSoon,
+                onOpened: { upcomingOpened += 1 }
             )
             Color.clear.frame(height: 0).id(Self.upcomingEnd)
         }
