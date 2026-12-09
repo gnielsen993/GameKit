@@ -175,7 +175,7 @@ final class HomeMatrixTests: XCTestCase {
 
         lead.tap()
         Thread.sleep(forTimeInterval: 1.5)
-        XCTAssertTrue(app.tabBars.firstMatch.exists, "no game opened: the tab bar is still showing")
+        XCTAssertTrue(RootTabs(app).bar.exists, "no game opened: the tab bar is still showing")
         XCTAssertTrue(banner.exists, "still on Home")
 
         let stackPin = pieces(app, "Play Stack").firstMatch
@@ -186,9 +186,9 @@ final class HomeMatrixTests: XCTestCase {
         keep(app, "fixture-heavy-pins")
         stackPin.tap()
         Thread.sleep(forTimeInterval: 1.5)
-        XCTAssertTrue(app.tabBars.firstMatch.exists, "no game opened")
+        XCTAssertTrue(RootTabs(app).bar.exists, "no game opened")
 
-        app.tabBars.firstMatch.buttons["Library"].tap()
+        RootTabs(app).button("Library").tap()
         let sudoku = app.buttons["Sudoku"]
         XCTAssertTrue(sudoku.waitForExistence(timeout: 5), "Library is showing")
         let inProgress = app.buttons.matching(NSPredicate(format: "value == %@", "In progress"))

@@ -19,7 +19,7 @@ extension PersonalHomeTests {
     }
 
     func showHome(_ app: XCUIApplication) {
-        let home = app.tabBars.firstMatch.buttons["Home"]
+        let home = RootTabs(app).button("Home")
         XCTAssertTrue(home.waitForExistence(timeout: 5))
         home.tap()
     }
@@ -49,7 +49,7 @@ extension PersonalHomeTests {
     }
 
     func testWholeGamePinRaisesThePanel() {
-        let app = launch(["--start-tab", "library", "--reset-pins"])
+        let app = launch(["--start-tab", "library", "--reset-pins", "--clear-saves"])
         openPanel(app, "Sudoku")
         pinWholeGame(app, "Sudoku")
         showHome(app)
@@ -58,7 +58,7 @@ extension PersonalHomeTests {
         XCTAssertTrue(piece.waitForExistence(timeout: 10), "the whole-game pin is on Home")
         piece.tap()
         XCTAssertTrue(wholeGameToggle(app, "Sudoku").waitForExistence(timeout: 5), "the panel rises")
-        XCTAssertTrue(app.tabBars.firstMatch.buttons["Home"].isSelected, "over Home")
+        XCTAssertTrue(RootTabs(app).isSelected("Home"), "over Home")
         keep(app, "home-panel-sheet")
         tapChoice(app, "Free")
         tapChoice(app, "Easy")
@@ -67,19 +67,19 @@ extension PersonalHomeTests {
         let cell = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label ENDSWITH %@", ", row 1, column 1")).firstMatch
         XCTAssertTrue(cell.waitForExistence(timeout: 10), "the Sudoku board is showing")
-        XCTAssertFalse(app.tabBars.firstMatch.exists, "the tab bar is hidden in a game")
+        XCTAssertFalse(RootTabs(app).bar.exists, "the tab bar is hidden in a game")
         XCTAssertFalse(wholeGameToggle(app, "Sudoku").exists, "the sheet closed")
 
         app.buttons["Back"].tap()
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5), "the tab bar returns")
-        XCTAssertTrue(tabBar.buttons["Home"].isSelected, "Back lands on Home")
+        let tabs = RootTabs(app)
+        XCTAssertTrue(tabs.bar.waitForExistence(timeout: 5), "the tab bar returns")
+        XCTAssertTrue(tabs.isSelected("Home"), "Back lands on Home")
         XCTAssertTrue(piece.waitForExistence(timeout: 5), "Home again")
         XCTAssertFalse(wholeGameToggle(app, "Sudoku").exists, "no sheet is showing")
     }
 
     func testPinsKeepTheirOrderAfterRelaunch() {
-        let app = launch(["--start-tab", "library", "--reset-pins"])
+        let app = launch(["--start-tab", "library", "--reset-pins", "--clear-saves"])
         openPanel(app, "Minesweeper")
         pin(app, "Minesweeper · Hard")
         closePanel(app, "Minesweeper")

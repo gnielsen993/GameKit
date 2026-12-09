@@ -37,15 +37,15 @@ final class PersonalHomeTests: XCTestCase {
 
     func testColdLaunchOpensOnHome() {
         let app = launch()
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 30), "a tab bar is shown")
-        let home = tabBar.buttons["Home"]
-        let library = tabBar.buttons["Library"]
+        let tabs = RootTabs(app)
+        XCTAssertTrue(tabs.bar.waitForExistence(timeout: 30), "a tab bar is shown")
+        let home = tabs.button("Home")
+        let library = tabs.button("Library")
         XCTAssertTrue(home.exists, "Home tab")
         XCTAssertTrue(library.exists, "Library tab")
-        XCTAssertEqual(tabBar.buttons.count, 2, "exactly two tabs")
-        XCTAssertTrue(home.isSelected, "cold launch selects Home")
-        XCTAssertFalse(library.isSelected)
+        XCTAssertEqual(tabs.count, 2, "exactly two tabs")
+        XCTAssertTrue(tabs.isSelected("Home"), "cold launch selects Home")
+        XCTAssertFalse(tabs.isSelected("Library"))
         keep(app, "home-cold-launch")
     }
 
@@ -63,15 +63,15 @@ final class PersonalHomeTests: XCTestCase {
         let cell = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label ENDSWITH %@", ", row 1, column 1")).firstMatch
         XCTAssertTrue(cell.waitForExistence(timeout: 5), "the Sudoku board is showing")
-        XCTAssertFalse(app.tabBars.firstMatch.exists, "the tab bar is hidden in a game")
+        XCTAssertFalse(RootTabs(app).bar.exists, "the tab bar is hidden in a game")
         keep(app, "sudoku-resumed-from-home")
 
         let back = app.buttons["Back"]
         XCTAssertTrue(back.waitForExistence(timeout: 3), "the back control")
         back.tap()
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5), "the tab bar returns")
-        XCTAssertTrue(tabBar.buttons["Home"].isSelected, "Back lands on Home")
+        let tabs = RootTabs(app)
+        XCTAssertTrue(tabs.bar.waitForExistence(timeout: 5), "the tab bar returns")
+        XCTAssertTrue(tabs.isSelected("Home"), "Back lands on Home")
         XCTAssertTrue(resumePiece(app).waitForExistence(timeout: 5), "the lead piece is there again")
     }
 
@@ -97,9 +97,9 @@ final class PersonalHomeTests: XCTestCase {
         XCTAssertTrue(undo.isEnabled, "one tile is placed")
 
         app.buttons["Back"].tap()
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5), "back at the tab root")
-        tabBar.buttons["Home"].tap()
+        let tabs = RootTabs(app)
+        XCTAssertTrue(tabs.bar.waitForExistence(timeout: 5), "back at the tab root")
+        tabs.button("Home").tap()
         let piece = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Resume Math Crossword")).firstMatch
         for _ in 0..<4 where !piece.waitForExistence(timeout: 5) { app.swipeUp() }
         XCTAssertTrue(piece.exists, "Home offers the Math Crossword just left")
@@ -115,7 +115,7 @@ final class PersonalHomeTests: XCTestCase {
 
     func testLibraryChipWithSaveStillAsks() {
         let app = launch(["--screenshots"])
-        let library = app.tabBars.firstMatch.buttons["Library"]
+        let library = RootTabs(app).button("Library")
         XCTAssertTrue(library.waitForExistence(timeout: 30))
         library.tap()
 
@@ -171,7 +171,7 @@ final class PersonalHomeTests: XCTestCase {
         resumeButton(app, "Merge").tap()
         Thread.sleep(forTimeInterval: 2)
         XCTAssertFalse(app.descendants(matching: .any)["Resume game?"].exists, "no Resume game? prompt")
-        XCTAssertFalse(app.tabBars.firstMatch.exists, "a game is showing")
+        XCTAssertFalse(RootTabs(app).bar.exists, "a game is showing")
 
         app.buttons["Back"].tap()
         XCTAssertTrue(app.navigationBars["Unfinished games"].waitForExistence(timeout: 5), "Back returns to the list")
@@ -202,8 +202,8 @@ final class PersonalHomeTests: XCTestCase {
             app.buttons["See all unfinished games"].tap()
             XCTAssertTrue(app.navigationBars["Unfinished games"].waitForExistence(timeout: 5), preset)
 
-            let tabBar = app.tabBars.firstMatch
-            tabBar.buttons["Library"].tap()
+            let tabs = RootTabs(app)
+            tabs.button("Library").tap()
             let libraryBar = app.navigationBars["Library"]
             XCTAssertTrue(libraryBar.waitForExistence(timeout: 5), preset)
             libraryBar.buttons["Profile"].tap()
@@ -224,7 +224,7 @@ final class PersonalHomeTests: XCTestCase {
             let closed = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: settingsBar)
             wait(for: [closed], timeout: 5)
 
-            tabBar.buttons["Home"].tap()
+            tabs.button("Home").tap()
             XCTAssertTrue(app.staticTexts["No unfinished games."].waitForExistence(timeout: 5), "\(preset): the empty state")
             XCTAssertTrue(app.staticTexts["Anything you leave mid-play will wait here."].exists, preset)
             keep(app, "see-all-empty-\(preset)")
@@ -248,14 +248,14 @@ final class PersonalHomeTests: XCTestCase {
     /// sheet owner.
     func testBothTabsShowTheSameChrome() {
         let app = launch()
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 30), "a tab bar is shown")
-        XCTAssertEqual(tabBar.buttons.count, 2, "exactly two tabs")
-        XCTAssertFalse(tabBar.buttons["Video Mode"].exists, "Video Mode is not a tab")
-        XCTAssertFalse(tabBar.buttons["Profile"].exists, "Profile is not a tab")
+        let tabs = RootTabs(app)
+        XCTAssertTrue(tabs.bar.waitForExistence(timeout: 30), "a tab bar is shown")
+        XCTAssertEqual(tabs.count, 2, "exactly two tabs")
+        XCTAssertFalse(tabs.button("Video Mode").exists, "Video Mode is not a tab")
+        XCTAssertFalse(tabs.button("Profile").exists, "Profile is not a tab")
 
         for tab in ["Home", "Library"] {
-            tabBar.buttons[tab].tap()
+            tabs.button(tab).tap()
             let bar = app.navigationBars[tab]
             XCTAssertTrue(bar.waitForExistence(timeout: 10), "\(tab) is showing")
             XCTAssertTrue(bar.buttons["Profile"].exists, "Profile on \(tab)")
@@ -263,7 +263,7 @@ final class PersonalHomeTests: XCTestCase {
             keep(app, "chrome-\(tab.lowercased())")
         }
 
-        tabBar.buttons["Home"].tap()
+        tabs.button("Home").tap()
         app.navigationBars["Home"].buttons["Profile"].tap()
         let settings = app.buttons["Settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 3), "the profile menu offers Settings")
@@ -294,7 +294,7 @@ final class PersonalHomeTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1.5)
         let lastRow = app.buttons["Chess Puzzles"]
         XCTAssertTrue(lastRow.exists, "the last planned game")
-        XCTAssertLessThanOrEqual(lastRow.frame.maxY, app.tabBars.firstMatch.frame.minY, "the last row clears the tab bar")
+        XCTAssertLessThanOrEqual(lastRow.frame.maxY, RootTabs(app).contentBottom, "the last row clears the tab bar")
         keep(app, "library-upcoming-open")
 
         row.tap()

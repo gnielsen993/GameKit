@@ -62,6 +62,11 @@ struct GameKitApp: App {
         if ProcessInfo.processInfo.arguments.contains("--reset-pins") {
             UserDefaults.standard.removeObject(forKey: PinStore.key)
         }
+        // Phase 20 (20-14): pin tests start from no saves, so a pin is not
+        // hidden by a save an earlier test left behind.
+        if ProcessInfo.processInfo.arguments.contains("--clear-saves") {
+            GameStats.clearSaveStates()
+        }
         #endif
         _settingsStore = State(initialValue: store)
 

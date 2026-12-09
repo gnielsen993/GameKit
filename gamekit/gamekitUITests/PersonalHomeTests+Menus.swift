@@ -18,7 +18,7 @@ extension PersonalHomeTests {
     }
 
     func testLibraryTileMenuPinsStack() {
-        let app = launch(["--start-tab", "library", "--reset-pins"])
+        let app = launch(["--start-tab", "library", "--reset-pins", "--clear-saves"])
         let stack = app.buttons["Stack"]
         XCTAssertTrue(stack.waitForExistence(timeout: 30), "Library holds Stack")
         stack.press(forDuration: 1.0)
@@ -29,7 +29,7 @@ extension PersonalHomeTests {
         let piece = app.buttons["Play Stack"]
         XCTAssertTrue(piece.waitForExistence(timeout: 10), "Stack is pinned on Home")
         piece.tap()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForNonExistence(timeout: 10), "the pin opens Stack directly")
+        XCTAssertTrue(RootTabs(app).bar.waitForNonExistence(timeout: 10), "the pin opens Stack directly")
     }
 
     func testContinuePieceMenuPinsItsMode() {
@@ -56,7 +56,7 @@ extension PersonalHomeTests {
     }
 
     func testNoMenusInEdit() {
-        let app = launch(["--start-tab", "library", "--reset-pins"])
+        let app = launch(["--start-tab", "library", "--reset-pins", "--clear-saves"])
         openPanel(app, "Minesweeper")
         pin(app, "Minesweeper · Hard")
         showHome(app)

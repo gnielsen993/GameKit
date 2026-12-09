@@ -50,7 +50,7 @@ extension PersonalHomeTests {
     }
 
     func testPanelPinTogglePersists() {
-        let app = launch(["--start-tab", "library", "--reset-pins"])
+        let app = launch(["--start-tab", "library", "--reset-pins", "--clear-saves"])
         openPanel(app, "Sudoku")
         tapChoice(app, "Free")
         pin(app, "Sudoku · Free · Medium")
@@ -74,7 +74,7 @@ extension PersonalHomeTests {
     }
 
     func testSeventhPinIsRefusedInPlace() {
-        let app = launch(["--start-tab", "library", "--reset-pins"])
+        let app = launch(["--start-tab", "library", "--reset-pins", "--clear-saves"])
         openPanel(app, "Minesweeper")
         for mode in ["Easy", "Medium", "Hard"] { pin(app, "Minesweeper · \(mode)") }
         closePanel(app, "Minesweeper")

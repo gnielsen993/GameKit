@@ -15,7 +15,7 @@ extension PersonalHomeTests {
     }
 
     func testEditReordersPinsByDragging() {
-        let app = launch(["--start-tab", "library", "--reset-pins"])
+        let app = launch(["--start-tab", "library", "--reset-pins", "--clear-saves"])
         openPanel(app, "Minesweeper")
         pin(app, "Minesweeper · Hard")
         closePanel(app, "Minesweeper")
@@ -61,7 +61,7 @@ extension PersonalHomeTests {
     }
 
     func testEditRemovesPinsAndLeavesWhenEmpty() {
-        let app = launch(["--start-tab", "library", "--reset-pins"])
+        let app = launch(["--start-tab", "library", "--reset-pins", "--clear-saves"])
         openPanel(app, "Sudoku")
         tapChoice(app, "Free")
         pin(app, "Sudoku · Free · Easy")
@@ -98,7 +98,7 @@ extension PersonalHomeTests {
     }
 
     func testPinsDoNotLaunchInEdit() {
-        let app = launch(["--start-tab", "library", "--reset-pins"])
+        let app = launch(["--start-tab", "library", "--reset-pins", "--clear-saves"])
         openPanel(app, "Minesweeper")
         pin(app, "Minesweeper · Hard")
         showHome(app)
@@ -108,7 +108,7 @@ extension PersonalHomeTests {
         tapEdit(app)
         piece.tap()
         Thread.sleep(forTimeInterval: 2)
-        XCTAssertTrue(app.tabBars.firstMatch.exists, "no game opened")
+        XCTAssertTrue(RootTabs(app).bar.exists, "no game opened")
         XCTAssertTrue(piece.exists, "still on Home")
     }
 }

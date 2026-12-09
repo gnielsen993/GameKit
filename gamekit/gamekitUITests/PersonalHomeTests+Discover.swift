@@ -115,12 +115,12 @@ extension PersonalHomeTests {
         // 2 s to return, so ticks can land while each tap is in flight; the
         // bound allows those and none in the `away` window. A loop that kept
         // running would show about `away / tick` more.
-        let tabBar = app.tabBars.firstMatch
+        let tabs = RootTabs(app)
         let beforeTab = probeParts(probe.label).ticks
         let tabStart = Date()
-        tabBar.buttons["Library"].tap()
+        tabs.button("Library").tap()
         Thread.sleep(forTimeInterval: Self.away)
-        tabBar.buttons["Home"].tap()
+        tabs.button("Home").tap()
         XCTAssertTrue(probe.waitForExistence(timeout: 3))
         let afterTab = probeParts(probe.label).ticks
         let tabBound = Self.allowedTicks(since: tabStart)

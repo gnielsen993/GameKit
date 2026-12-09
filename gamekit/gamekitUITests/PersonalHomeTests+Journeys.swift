@@ -36,9 +36,9 @@ extension PersonalHomeTests {
         XCTAssertTrue(done.waitForExistence(timeout: 5), "the intro's last step")
         done.tap()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 10), "the tab bar after the intro")
-        XCTAssertTrue(tabBar.buttons["Home"].isSelected, "the intro leaves on Home")
+        let tabs = RootTabs(app)
+        XCTAssertTrue(tabs.bar.waitForExistence(timeout: 10), "the tab bar after the intro")
+        XCTAssertTrue(tabs.isSelected("Home"), "the intro leaves on Home")
         // The caption "A good place to start" sits inside the lead's one
         // accessibility element; its label names the Featured game.
         XCTAssertTrue(app.buttons["Play Minesweeper · Easy"].waitForExistence(timeout: 5), "the Featured lead")
@@ -82,9 +82,9 @@ extension PersonalHomeTests {
         keep(app, "completed-board-win-card")
         back.tap()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5), "back at the tab root")
-        tabBar.buttons["Home"].tap()
+        let tabs = RootTabs(app)
+        XCTAssertTrue(tabs.bar.waitForExistence(timeout: 5), "back at the tab root")
+        tabs.button("Home").tap()
         XCTAssertTrue(resumeButton(app, "Solitaire").waitForExistence(timeout: 5), "Home shows the next save")
         let sudoku = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Resume Sudoku · Free · Easy"))
         XCTAssertEqual(sudoku.count, 0, "the finished Sudoku is not offered")
@@ -114,9 +114,9 @@ extension PersonalHomeTests {
         Thread.sleep(forTimeInterval: 1)
 
         app.buttons["Back"].tap()
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5), "back at the tab root")
-        tabBar.buttons["Home"].tap()
+        let tabs = RootTabs(app)
+        XCTAssertTrue(tabs.bar.waitForExistence(timeout: 5), "back at the tab root")
+        tabs.button("Home").tap()
         XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 5), "Home is showing")
         keep(app, "replaced-board-home")
 
@@ -153,7 +153,7 @@ extension PersonalHomeTests {
         XCTAssertFalse(app.staticTexts["Pinned"].exists, "an upgrade has no pins")
         keep(app, "upgrade-home")
 
-        app.tabBars.firstMatch.buttons["Library"].tap()
+        RootTabs(app).button("Library").tap()
         let tile = app.buttons["Sudoku"]
         XCTAssertTrue(tile.waitForExistence(timeout: 10), "Library holds Sudoku")
         XCTAssertEqual(tile.value as? String, "In progress", "the Sudoku tile shows the saved board")
