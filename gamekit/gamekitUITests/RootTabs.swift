@@ -4,6 +4,7 @@ import XCTest
 /// as a tab bar; iPad (iPadOS 18 and later) draws the floating bar at the
 /// top, which XCUI shows only as two buttons with no TabBar around them, so
 /// there the Library tab button stands in for the bar (20-14).
+@MainActor
 struct RootTabs {
     let app: XCUIApplication
 
@@ -33,11 +34,13 @@ struct RootTabs {
         isPad ? app.navigationBars[label].exists : button(label).isSelected
     }
 
-    /// How many tabs show. On iPad, the buttons that carry a tab's symbol.
+    /// How many tabs show. On iPad, the distinct labels of the buttons that
+    /// carry a tab's symbol: iPadOS 27 lists each tab button twice in the
+    /// accessibility tree, with the same frame (probed 2026-12-08).
     var count: Int {
-        isPad
-            ? app.buttons.matching(NSPredicate(format: "identifier IN %@", Self.identifiers)).count
-            : app.tabBars.firstMatch.buttons.count
+        guard isPad else { return app.tabBars.firstMatch.buttons.count }
+        let query = app.buttons.matching(NSPredicate(format: "identifier IN %@", Self.identifiers))
+        return Set(query.allElementsBoundByIndex.map(\.label)).count
     }
 
     /// The edge content must stay clear of: the bar's top on iPhone; on
