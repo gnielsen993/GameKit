@@ -43,7 +43,7 @@ struct MinesweeperBoardView: View {
     var hintEvidence: Set<MinesweeperIndex> = []
     var hintInferredMines: Set<MinesweeperIndex> = []
 
-    // P5 (D-01/D-04/D-07) — animation orchestration props (props-only,
+    // P5 (D-01/D-04/D-07) — feedback orchestration props (props-only,
     // CLAUDE.md §8.2). MinesweeperGameView hoists these from the VM /
     // environment and passes through; child cells receive the same.
     let phase: MinesweeperPhase
@@ -65,6 +65,7 @@ struct MinesweeperBoardView: View {
     // untouched contract: MagnifyGesture / scaleEffect / clampZoomScale /
     // cell-level LongPressGesture composition stay byte-identical.
     @Environment(\.videoModeStore) private var videoModeStore
+    @Environment(\.settingsStore) private var settingsStore
 
     // 18pt floor (CONTEXT D-13). With Hard reshaped to 24×16 the formula
     // never clamps at this floor on iPhone-class widths.
@@ -172,7 +173,11 @@ struct MinesweeperBoardView: View {
             if case .revealing(let cells) = phase { return cells }
             return []
         }()
-        let cascadeCount = max(revealingCells.count, 1)
+        let revealFeedback = MinesweeperRevealFeedback.make(
+            from: revealingCells,
+            motionEnabled: settingsStore.animationsEnabled && !reduceMotion
+        )
+        let revealEmphasisCells = Set(revealFeedback.groups.flatMap { $0 })
 
         GeometryReader { proxy in
             let cs = Self.cellSize(
@@ -191,14 +196,6 @@ struct MinesweeperBoardView: View {
 
             LazyVGrid(columns: columns, spacing: 0) {
                 ForEach(board.allIndices(), id: \.self) { index in
-                    let perCellDelay: Double = {
-                        guard !reduceMotion,
-                              let order = revealingCells.firstIndex(of: index)
-                        else { return 0 }
-                        return min(0.008 * Double(order),
-                                   theme.motion.normal / Double(cascadeCount))
-                    }()
-
                     MinesweeperCellView(
                         cell: board.cell(at: index),
                         index: index,
@@ -207,6 +204,9 @@ struct MinesweeperBoardView: View {
                         gameState: gameState,
                         hapticsEnabled: hapticsEnabled,
                         reduceMotion: reduceMotion,
+                        revealMotionEnabled: settingsStore.animationsEnabled && !reduceMotion,
+                        revealDelay: revealFeedback.delay(for: index),
+                        revealEmphasisActive: revealEmphasisCells.contains(index),
                         revealCount: revealCount,
                         flagToggleCount: flagToggleCount,
                         lossMinesRevealed: lossMinesRevealed,
@@ -217,11 +217,6 @@ struct MinesweeperBoardView: View {
                         isHintSafe: hintSafeIndex == index,
                         isHintEvidence: hintEvidence.contains(index),
                         isHintInferredMine: hintInferredMines.contains(index)
-                    )
-                    .transition(
-                        reduceMotion
-                        ? .identity
-                        : .opacity.animation(.easeOut(duration: theme.motion.fast).delay(perCellDelay))
                     )
                 }
             }

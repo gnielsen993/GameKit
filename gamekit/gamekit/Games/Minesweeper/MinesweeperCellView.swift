@@ -41,6 +41,11 @@ struct MinesweeperCellView: View {
     // (defensive belt-and-suspenders to system-level handling per D-04).
     let hapticsEnabled: Bool
     let reduceMotion: Bool
+    /// The ordered engine result is decorative only: state already lands in
+    /// its final destination before this bounded cap-opening emphasis runs.
+    let revealMotionEnabled: Bool
+    let revealDelay: TimeInterval
+    let revealEmphasisActive: Bool
     let revealCount: Int
     let flagToggleCount: Int
 
@@ -63,6 +68,8 @@ struct MinesweeperCellView: View {
     /// A solver-inferred mine, rendered as a temporary marker rather than a
     /// player flag.
     var isHintInferredMine: Bool = false
+
+    @State private var isRevealEmphasisVisible = false
 
     /// Solid ring on the recommended square, softer ring on the numbers that
     /// prove it — so the sentence has something to point at and the argument
@@ -113,6 +120,21 @@ struct MinesweeperCellView: View {
                         value: lossWrongFlagsPopped
                     )
             )
+            .overlay(revealEmphasis)
+            .task(id: revealEmphasisID) {
+                // A new reveal or flag event changes the task identity and
+                // cancels this cell's pending emphasis before it can appear.
+                isRevealEmphasisVisible = false
+                guard revealEmphasisActive, revealMotionEnabled else { return }
+                if revealDelay > 0 {
+                    try? await Task.sleep(for: .seconds(revealDelay))
+                }
+                guard !Task.isCancelled else { return }
+                isRevealEmphasisVisible = true
+                try? await Task.sleep(for: .milliseconds(120))
+                guard !Task.isCancelled else { return }
+                isRevealEmphasisVisible = false
+            }
             .overlay(
                 Rectangle()
                     .stroke(theme.colors.textPrimary.opacity(0.18), lineWidth: 0.5)
@@ -145,11 +167,58 @@ struct MinesweeperCellView: View {
     @ViewBuilder
     private var tileSurface: some View {
         if needsHiddenTint {
-            tileBackground
-                .chipShadow()
+            hiddenPieceCap
         } else {
             tileBackground
         }
+    }
+
+    /// Hidden and flagged cells wear the approved Medium piece depth without
+    /// becoming Buttons. The unchanged outer frame remains the stationary
+    /// owner of the exclusive 0.25-second hold/tap gesture below.
+    private var hiddenPieceCap: some View {
+        let depth = PieceSpec.current.depth(for: .regular)
+        let faceHeight = max(0, cellSize - depth)
+        return ZStack(alignment: .top) {
+            ZStack {
+                Rectangle().fill(theme.colors.surface)
+                Rectangle().fill(theme.colors.textPrimary.opacity(SurfaceDepth.pieceNeutralEdgeInkOpacity))
+            }
+            .frame(height: faceHeight)
+            .offset(y: depth)
+
+            tileBackground
+                .frame(height: faceHeight, alignment: .top)
+        }
+        .clipShape(Rectangle())
+        .chipShadow()
+    }
+
+    @ViewBuilder
+    private var revealEmphasis: some View {
+        RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous)
+            .stroke(theme.colors.accentPrimary.opacity(0.3), lineWidth: 1)
+            .opacity(isRevealEmphasisVisible ? 1 : 0)
+            .allowsHitTesting(false)
+            .feedbackAnimation(theme.motion.ease, value: isRevealEmphasisVisible)
+    }
+
+    private var revealEmphasisID: RevealEmphasisID {
+        RevealEmphasisID(
+            revealCount: revealCount,
+            flagToggleCount: flagToggleCount,
+            active: revealEmphasisActive,
+            delay: revealDelay,
+            motionEnabled: revealMotionEnabled
+        )
+    }
+
+    private struct RevealEmphasisID: Equatable {
+        let revealCount: Int
+        let flagToggleCount: Int
+        let active: Bool
+        let delay: TimeInterval
+        let motionEnabled: Bool
     }
 
     @ViewBuilder
