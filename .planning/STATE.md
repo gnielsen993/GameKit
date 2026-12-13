@@ -5,10 +5,10 @@ milestone_name: Personal Home
 current_phase: 20.1
 current_phase_name: Pieces in Every Game
 status: planning
-stopped_at: Phase 20 complete, ready to plan Phase 20.1
-last_updated: "2026-12-13T20:28:51Z"
+stopped_at: Phase 20.1 context gathered
+last_updated: "2026-12-13T21:30:48.347Z"
 last_activity: 2026-12-13
-last_activity_desc: Personal Home accepted and merged into 2.0
+last_activity_desc: Phase 20.1 context gathered for all four groups
 progress:
   total_phases: 9
   completed_phases: 4
@@ -78,7 +78,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-13 — Phase 20 complete, transitioned to Phase 20.1
+Last activity: 2026-12-13 — Phase 20.1 context gathered for all four groups
 
 ### How to read the zeroed progress block
 
@@ -651,8 +651,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-13T20:28:51Z
-Stopped at: Phase 20 complete, ready to plan Phase 20.1
-Resume file: None
+Last session: 2026-12-13T21:30:48.337Z
+Stopped at: Phase 20.1 context gathered
+Resume file: .planning/phases/20.1-pieces-in-every-game-inserted/20.1-CONTEXT.md
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
