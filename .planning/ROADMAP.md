@@ -813,7 +813,58 @@ Plans:
 
 **Planning order**. Start with Minesweeper, Nonogram and Math Crossword, then Five Letter and Word Grid, then Klondike and FreeCell, then Merge, Stack and Snake. Use the [interaction examples](v2.0-VISION.md#9-identity-review-by-phase) to shape each discussion.
 
-**Plans**: TBD
+**Plans:** 14 plans (11 waves)
+
+**Wave 1**
+
+- [ ] 20.1-01-PLAN.md — Minesweeper move, progress and result path
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 20.1-02-PLAN.md — Nonogram cell, clue and result feedback
+- [ ] 20.1-03-PLAN.md — Math Crossword cell, equation and result feedback
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 20.1-04-PLAN.md — Logic-group automation and blocking device review
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 20.1-05-PLAN.md — Five Letter and Word Grid interaction language
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 20.1-06-PLAN.md — Word-group automation and blocking device review
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
+- [ ] 20.1-07-PLAN.md — Klondike movement, rejection, progress and result
+- [ ] 20.1-08-PLAN.md — FreeCell destination feedback, progress and result
+
+**Wave 7** *(blocked on Wave 6 completion)*
+
+- [ ] 20.1-09-PLAN.md — Card-group automation and blocking device review
+
+**Wave 8** *(blocked on Wave 7 completion)*
+
+- [ ] 20.1-10-PLAN.md — Merge move, coalesced progress and result feedback
+- [ ] 20.1-11-PLAN.md — Stack and Snake timing-safe interaction language
+
+**Wave 9** *(blocked on Wave 8 completion)*
+
+- [ ] 20.1-12-PLAN.md — Arcade-group automation and blocking device review
+
+**Wave 10** *(blocked on Wave 9 completion)*
+
+- [ ] 20.1-13-PLAN.md — Sudoku regression, full matrix and final device approval
+
+**Wave 11** *(blocked on Wave 10 completion)*
+
+- [ ] 20.1-14-PLAN.md — PLAY-20 evidence closure with release held
+
+**Cross-cutting constraints:**
+
+- The release gate remains HOLD.
 
 ### Phase 20.2: Be Kind Reimagined (INSERTED)
 **Goal**: Help players find their own next move without losing their place or reading a paragraph.
