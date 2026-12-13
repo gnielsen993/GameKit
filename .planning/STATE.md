@@ -5,11 +5,11 @@ milestone_name: Personal Home
 current_phase: 20
 current_phase_name: Personal Home
 status: verifying
-stopped_at: Completed 20-15-PLAN.md
-last_updated: "2026-12-09T05:52:59.624Z"
-last_activity: 2026-12-01
-last_activity_desc: Phase 20 execution started
-state_head: b7c8257416b672ac9efd64e551deec97fe4d6829
+stopped_at: Completed 20-16-PLAN.md, awaiting UAT 8
+last_updated: "2026-12-13T20:10:42Z"
+last_activity: 2026-12-13
+last_activity_desc: Featured fix verified in simulator, UAT 8 pending
+state_head: 667b6ff2f9d85b078d9d68bdd519c34a8c342141
 progress:
   total_phases: 8
   completed_phases: 11
@@ -28,6 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 **Current focus:** Phase 20 — Personal Home
 
 ## Current Position
+
+2026-12-13: Plan 20-16 fixed G-20-8 on `feat/personal-home`. Run `$gsd-verify-work 20` for UAT 8 before merging. Eight checks already passed.
 
 2026-12-01: Phase 19 closed by Gabe without the sketch 010 walkthrough (NAV-20 waived). Navigation variant D stands on the 2026-11-26 decision. Phase 20 has nothing owed before execution.
 
@@ -65,9 +67,9 @@ a portrait window after rotation). Evidence:
 `Docs/audits/v1.6-layout-2026-09-09/README.md`.
 The previous closure audit below did not catch these regressions.
 
-Phase: 20 (Personal Home) — EXECUTING
-Plan: 15 of 15
-Status: Phase complete — ready for verification
+Phase: 20 (Personal Home) — VERIFYING
+Plan: 16 of 16
+Status: Awaiting UAT 8 on feat/personal-home
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
 replaced by the phase tracker above on 2026-11-26): hint fixes and Math
@@ -76,7 +78,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-01 — Phase 20 execution started
+Last activity: 2026-12-13 — Featured fix verified in simulator, UAT 8 pending
 
 ### How to read the zeroed progress block
 
@@ -648,8 +650,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-09T05:52:59.330Z
-Stopped at: Completed 20-15-PLAN.md
+Last session: 2026-12-13T20:10:42Z
+Stopped at: Completed 20-16-PLAN.md, awaiting UAT 8
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z

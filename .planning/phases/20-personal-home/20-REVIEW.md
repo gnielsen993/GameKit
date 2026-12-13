@@ -238,3 +238,7 @@ if c.contains(.pins) {
 _Reviewed: 2026-12-09T06:02:27Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+## Gap recheck, 2026-12-13
+
+Reviewed the two changed Swift files since the initial verification, HomeContent.swift and HomeContentTests.swift (667b6ff). IN-05 is addressed. Known pins exclude their entire game, the save branch runs first, and the existing discovery filter receives the replacement. The catalog resolves direct routes and skips mode parents. The fallback requires more distinct pinned games than the six permitted. No new findings.
