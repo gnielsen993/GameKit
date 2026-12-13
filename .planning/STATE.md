@@ -5,10 +5,10 @@ milestone_name: Personal Home
 current_phase: 20
 current_phase_name: Personal Home
 status: verifying
-stopped_at: Completed 20-16-PLAN.md, awaiting UAT 8
-last_updated: "2026-12-13T20:10:42Z"
+stopped_at: Phase 20 verified, awaiting transition confirmation
+last_updated: "2026-12-13T20:24:29Z"
 last_activity: 2026-12-13
-last_activity_desc: Featured fix verified in simulator, UAT 8 pending
+last_activity_desc: All nine UAT checks passed, security review complete
 state_head: 667b6ff2f9d85b078d9d68bdd519c34a8c342141
 progress:
   total_phases: 8
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 
 ## Current Position
 
-2026-12-13: Plan 20-16 fixed G-20-8 on `feat/personal-home`. Run `$gsd-verify-work 20` for UAT 8 before merging. Eight checks already passed.
+2026-12-13: Plan 20-16 fixed G-20-8 on `feat/personal-home`. Gabe confirmed UAT 8. All nine checks and the GSD verification gate passed. Transition confirmation is pending.
 
 2026-12-01: Phase 19 closed by Gabe without the sketch 010 walkthrough (NAV-20 waived). Navigation variant D stands on the 2026-11-26 decision. Phase 20 has nothing owed before execution.
 
@@ -69,7 +69,7 @@ The previous closure audit below did not catch these regressions.
 
 Phase: 20 (Personal Home) — VERIFYING
 Plan: 16 of 16
-Status: Awaiting UAT 8 on feat/personal-home
+Status: Verified on feat/personal-home, awaiting transition confirmation
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
 replaced by the phase tracker above on 2026-11-26): hint fixes and Math
@@ -78,7 +78,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-13 — Featured fix verified in simulator, UAT 8 pending
+Last activity: 2026-12-13 — All nine UAT checks passed, security review complete
 
 ### How to read the zeroed progress block
 
@@ -650,8 +650,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-13T20:10:42Z
-Stopped at: Completed 20-16-PLAN.md, awaiting UAT 8
+Last session: 2026-12-13T20:24:29Z
+Stopped at: Phase 20 verified, awaiting transition confirmation
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z

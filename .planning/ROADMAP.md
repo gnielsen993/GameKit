@@ -19,9 +19,9 @@ GameKit ships in named, append-only milestones. Phase numbering never resets —
 
 ### 2.0 delivery sequence
 
-**Next action as of December 13.** Run `$gsd-verify-work 20` on `feat/personal-home`
-to recheck UAT 8. Eight checks passed. Plan 20-16 fixed Featured duplication. Follow the merge and planning sync in `20-15-SUMMARY.md`
-after acceptance. At close, reconcile GSD counters against this milestone and
+**Next action as of December 13.** All nine UAT checks passed on `feat/personal-home`.
+Confirm the transition to Phase 20.1. Follow the merge and planning sync in
+`20-15-SUMMARY.md` after approval. At close, reconcile GSD counters against this milestone and
 check the phase status on both branches. Track acceptance separately from plan counts.
 
 [Identity direction and ideas by phase](v2.0-VISION.md#9-identity-review-by-phase)
