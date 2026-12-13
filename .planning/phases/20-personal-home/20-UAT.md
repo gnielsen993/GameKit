@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: complete
 phase: 20-personal-home
 source: [20-VERIFICATION.md]
 started: 2026-12-09T07:20:53Z
-updated: 2026-12-13T06:19:47Z
+updated: 2026-12-13T20:22:53Z
 ---
 
 ## Current Test
@@ -42,10 +42,9 @@ result: pass
 decision: Keep Pinned and Edit hidden when all pins are in progress. Avoid an empty section. Long-press Unpin remains available and reordering resumes when any pin is visible. Accepted by Codex at Gabe’s request.
 
 ### 8. Product call (review IN-05): pin Minesweeper with no saves and look at Home
-expected: Gabe decides whether the Featured lead (Minesweeper Easy) appearing beside a Minesweeper pin is acceptable
-result: issue
-reported: "decide"
-severity: minor
+expected: With no saves or other pins, pinning Minesweeper moves Featured to Math Crossword Easy. Minesweeper appears only in Pinned. Unpinning restores Minesweeper Easy.
+result: pass
+confirmed: Gabe confirmed the pin and unpin behavior on 2026-12-13.
 decision: By delegation, Featured should skip any pinned game. Keep Minesweeper Easy when eligible, otherwise use the first eligible game in catalog order.
 
 ### 9. Product call (20-15 open question): with an earlier day's unfinished Five Letter Daily, tap a Daily mode pin
@@ -56,8 +55,8 @@ decision: By delegation, keep the Five Letter prompt. Home excludes previous day
 ## Summary
 
 total: 9
-passed: 8
-issues: 1
+passed: 9
+issues: 0
 pending: 0
 skipped: 0
 blocked: 0
@@ -66,7 +65,9 @@ blocked: 0
 
 - gap_id: G-20-8
   truth: "With no saves, Featured offers a game that has no whole-game or mode pin."
-  status: failed
+  status: resolved
+  resolved_by: 20-16-PLAN.md
+  resolved_at: 2026-12-13
   reason: "Gabe delegated the decision. Featured always offers Minesweeper Easy, duplicating an Easy pin and repeating the game for any other Minesweeper pin."
   severity: minor
   test: 8
