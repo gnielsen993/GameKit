@@ -34,7 +34,7 @@ final class MiniBoardFaceMatrixTests: XCTestCase {
 
     func launch(_ args: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO"] + args
+        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO", "--start-tab", "library"] + args
         app.launch()
         return app
     }

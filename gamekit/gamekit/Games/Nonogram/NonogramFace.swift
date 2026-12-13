@@ -115,6 +115,7 @@ enum NonogramFace {
                     kind: .nonogram,
                     key: NonogramSaveState.key(difficulty: difficulty, gameMode: mode),
                     as: NonogramSaveState.self,
+                    opens: [.nonogram(difficulty, mode)],
                     isResumable: { $0.isResumable },
                     face: { NonogramFace.face(from: $0) }
                 )

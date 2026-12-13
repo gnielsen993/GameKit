@@ -75,9 +75,11 @@ New York Times Games is the leading reference and still open.
 **Status.** The principles are binding for new 2.0 work. The piece's specs
 (edge depth, press travel, timings, edge colors, haptic pairing) were set on
 device in Phase 19.1 and are recorded in §3.8. The mini-board face was built
-in Phase 19.2 and is recorded in §3.9. Nothing in this language ships until
-Phase 20.1 converts the other ten games (D-02). Do not invent piece styling ad hoc
-in a game view, and do not retrofit shipped screens outside a planned phase.
+in Phase 19.2 and is recorded in §3.9.
+Home and Library were built in Phase 20 and are recorded in §3.10 and §6.
+Nothing in this language ships until Phase 20.1 converts the other ten games
+(D-02). Do not invent piece styling ad hoc in a game view, and do not
+retrofit shipped screens outside a planned phase.
 
 ---
 
@@ -334,20 +336,20 @@ Shared component: `VideoModeBanner` in `Core/`.
 - Haptics on win: `.success` (if `hapticsEnabled`).
 
 **Sudoku exception (Phase 19.1).** Sudoku's card uses `PieceCTAButton` pieces
-(§3.8) instead of `DKButton`: Next puzzle (filled, large), Back to the drawer
-(neutral, large) and View board (quiet text button, 44pt tall). The other ten
+(§3.8) instead of `DKButton`: Next puzzle (filled, large), Back (neutral,
+large; "Back to the drawer" until 20-13, renamed because the game returns to
+the tab it was opened from, §6) and View board (quiet text button, 44pt tall). The other ten
 games keep the 1.6 buttons until Phase 20.1. The card stays one centered
 overlay shared by all four layouts, not the sketch's bottom sheet (D-15).
 At text sizes where the card is taller than the screen
 its content scrolls inside the card: Next puzzle stays on screen and one tap
-starts the next puzzle, while Back to the drawer and View board may need a
-scroll.
+starts the next puzzle, while Back and View board may need a scroll.
 
 Sudoku win content, top to bottom: title "Solved"; subtitle the difficulty,
 followed by the hint disclosure when hints were used; the time, large and
 counting up (§4, §10.2); the badge "Your best <difficulty> time" only when
 `GameStats` reports a new best (a first unassisted win counts; assisted wins
-never do); Next puzzle; Back to the drawer; View board. No praise, countdown,
+never do); Next puzzle; Back; View board. No praise, countdown,
 streak or purchase copy. Game over and practice-complete keep their existing
 copy with the same piece actions and a static clock row.
 
@@ -546,6 +548,11 @@ The tile (`HomeGameTile`, `Screens/`):
 | 78 pt | The drawer grid, with the title below | large, filled with the game's color | `radii.card` |
 | 96 pt | The selected game in the open strip, with its title | large, filled | `radii.card` |
 | 44 pt | The other games in the open strip, no title | regular, filled | `radii.chip` |
+| 120 pt | Home's lead (§3.10), caption and title below | large, filled | `radii.card` |
+| 88 pt | Home's Continue pieces, two in a row | large, filled | `radii.card` |
+| 88 pt | Home's pins, three to a row (two at accessibility sizes) | large, filled | `radii.card` |
+| 88 pt | Try something new and Best while watching, three across a horizontal shelf | large, filled | `radii.card` |
+| 44 pt row | Home's See all row: not a piece, flat, full width, `body` text and a chevron | none | n/a |
 
 The face is inset by a tenth of the tile on each side. The title is
 `RoundedType` caption, semibold, `textPrimary`, at most two lines, one word
@@ -565,6 +572,129 @@ its opening. Saved faces are unaffected.
 **Accessibility:** the face is hidden from VoiceOver. The tile is one button
 labelled with the game's title, and a tile showing a saved position has the
 value "In progress". A saved face carries no timestamp, badge or dot.
+
+### 3.10 Home
+
+Home is §0 rule 1 made concrete: one thing first, the player's own things
+next, the rest one step back. It is the first tab and a cold launch always
+opens on it (§6). Everything on it is a piece (§3.8) wearing a mini-board face
+(§3.9); section headers and the See all row are flat.
+
+Set on device by Gabe, 2026-12-06, arrangement Stacked. He compared three
+built arrangements (Stacked, Shelf, Pins first) on his iPhone in 20-12 and
+picked Stacked, with these changes, all built in 20-13: a pin hides from Home
+while its game is in progress; a Five Letter Daily from an earlier day is not
+offered (Daily stays on its day); a pin's title is the game on one line, its
+mode in the caption above; titles never start a line with the middle dot;
+"Fits beside a video" became "Self-paced"; the panel's Pin game reads in the
+theme's text color. Shelf, Pins first and the switch between them are
+deleted; every build draws Stacked.
+
+**Sections, in order.** One column, `spacing.xl` between sections, `spacing.m`
+margins. A section with nothing in it is absent, header and all; Home never
+shows an empty section or a placeholder (D-21). Until the first scan of the
+saves finishes Home draws only its background, so a returning player never
+sees the first-game lead flash before their save.
+
+1. **The lead**, no header. The newest unfinished game, captioned "Resume" and
+   titled with its mode ("Sudoku · Free · Easy"); a tap resumes it with no
+   prompt. With nothing to resume, the Featured game (Minesweeper Easy, the
+   catalog's `featured`) captioned "A good place to start".
+2. **Pinned**, header "Pinned" with Edit. Present when at least one pin shows.
+3. **Continue**, header "Continue". The lead counts as one of the newest
+   three: Continue holds the next two, captioned "Resume", each resumed with
+   no prompt. Below them a quiet See all row only when a fourth save exists.
+   See all pushes "Unfinished games", every offered save newest first, each
+   row resumed with no prompt; empty, it says "No unfinished games." and
+   "Anything you leave mid-play will wait here."
+4. **Try something new**: up to three games in Library order that have no
+   save, no pin, are not watch-friendly and are not the Featured lead.
+   Captioned with the game's short description.
+5. **Best while watching**: up to four of the watch-friendly games (Merge,
+   Nonogram, Sudoku, FreeCell, a fixed mark in the catalog) with no save and
+   no pin, in Library order, captioned "Self-paced".
+
+Discover (4 and 5) comes from the catalog's order and marks only, never from
+play history, so the same saves and pins always give the same Home. No game
+appears twice among the lead, Try something new and Best while watching. Both
+are horizontal shelves, three across (two at accessibility sizes); a shelf
+with more games than fit narrows its columns so the next one peeks in.
+
+**Which saves Home offers.** A save is offered when its slot knows the route
+that resumes it, so Home never shows a piece that cannot open its board.
+Stack and Snake have no saves. A daily save is offered only on its own day:
+an unfinished Five Letter Daily from an earlier day is not the lead, not in
+Continue or See all, and never resumed from Home; today's is. Gabe's reason:
+the product is moving toward streaks, a reward for playing that day. Home
+only leaves it out; the save is untouched, Library still shows it, and the
+game handles it as before.
+
+**Pinned.** Up to six pins (`PinStore.capacity`), in the player's order;
+the app never adds, removes or reorders one. Three to a row, two at
+accessibility sizes.
+
+- A **mode pin** is titled with its game and captioned with its mode ("Free ·
+  Medium"); a tap launches that mode and the game asks about any save, as a
+  Library chip does (D-08).
+- A **whole-game pin** is titled with its game and captioned "All modes"; a
+  tap raises the game's panel as a sheet (D-13). Stack and Snake, with no
+  modes, have no caption and launch directly.
+- The title stays on one line below the accessibility sizes, shrinking to at
+  most 0.75 for a long name ("Math Crossword" on a 375 pt screen); Try
+  something new and Best while watching follow the same rule. At
+  accessibility sizes a title may wrap.
+- **Pins hide while in progress.** A pin is hidden from Home while a save it
+  would open is offered: a mode pin for its mode's save, a whole-game pin for
+  any of its game's saves. The game shows once, through the lead, Continue or
+  See all, and the pin returns when that game is finished. Hiding changes no
+  pin, order, cap or backup. With every pin hidden there is no Pinned section.
+- **Edit.** The header's Edit and Done switch the section into Edit, which
+  lists every pin, hidden ones included, each wearing its saved board when it
+  has one. In Edit a pin does not launch and carries no menu; a remove control
+  sits on its top-leading corner, and dragging a pin moves it from the first
+  touch, with no long press. Removing the last pin ends Edit with the section.
+  Removing a pin never touches a save.
+- **Six pins.** At six, every control that would add a pin is disabled; the
+  panel shows one line, "Six pins is the most. Remove one on Home to pin
+  another.", and a menu's Pin item is disabled with "Six pins is the most".
+  Nothing pops up.
+
+**The panel.** The mode panel is one component shown two ways: a sheet from
+Home (medium and large detents) for a whole-game pin or a suggested game, and
+in place under the selected tile in Library. Its header wears the game's face
+on a flat tile, its Pin game control pins the whole game, and each mode chip
+carries its own pin toggle. Words in the panel are in the theme's text color;
+the game's color marks only glyphs, because a game color as text was
+unreadable on dark presets (Math Crossword's purple on Dracula).
+
+**Long-press menus.** The lead and each Continue piece offer "Pin" or "Unpin"
+with their mode ("Pin Sudoku · Free · Easy"); a pin offers "Unpin"; the Featured lead and every Discover
+piece offer "Pin game" or "Unpin game". The same items are the piece's
+VoiceOver actions (enabled ones only). None while Pinned is in Edit. They
+edit pins only, never a save.
+
+**Faces and playback.** Saved faces (the resumed lead, Continue, a pin in
+Edit) hold still (D-04). Every unsaved face takes its turn, one at a time, in
+on-screen order: the Featured lead, the shown pins, Try something new, Best
+while watching; one move per 900 ms, as in the drawer (§3.9). Each tab runs
+its own loop, so at most one face plays per tab. Home's stops when Home is not
+the selected tab, a game is open, Pinned is in Edit, a sheet is up, the app is
+not active, or animations are off or Reduce Motion is on.
+
+**Words.** A piece's caption sits above its title; an empty caption keeps its
+line so titles in a row line up. Captions and titles break only between their
+" · " parts, and a line never starts or ends with the dot (`HomePieceTitle`): "Sudoku · Free · Easy"
+on one line when it fits, else "Sudoku" over "Free · Easy", else one part per
+line. Text scales to the first accessibility size.
+
+**Accessibility.** Each piece is one button. Labels: a save "Resume
+<mode>", a mode pin or a game that launches "Play <name>", a game with modes
+that opens its panel "Choose a mode for <game>", a Best while watching piece
+adds ", fits beside a video". A saved face adds the value "In progress". The
+face itself is hidden (§3.9). See all reads "See all unfinished games".
+
+**Never on Home:** timestamps, badges, counts, dots, streak or purchase
+prompts, or anything that interrupts.
 
 ---
 
@@ -661,6 +791,21 @@ The ZStack centers the pill regardless of the action button's width.
 ---
 
 ## 6. Navigation Rules
+
+**Root.** Two system tabs, Home and Library (sketch 010 variant D, approved
+2026-11-26). A cold launch always opens on Home; the selected tab is never
+remembered across launches. Each tab keeps its own navigation stack, so Back
+returns to the tab the game was launched from. The tab bar is hidden while a
+game is open, because every game layout and every Video Mode zone assumes the
+full height. The Video Mode button (leading) and the profile menu with Stats
+and Settings (trailing) sit at the top of both tabs, identical on each, and
+are never tabs. Their sheets are presented once, from the root, never from a
+tab's content. Because Back can lead to either tab, the back control names no
+place: its label is "Back" (§9).
+
+A whole-game pin or a suggested game raises the game's mode panel as a sheet
+from Home (medium and large detents); Library opens the same panel in place
+(§3.10). Back from a game returns to the tab it was launched from.
 
 | Element | Placement | Size | Icon |
 |---------|-----------|------|------|
@@ -852,7 +997,7 @@ informational view that contains multiple sub-elements should use
 
 | Component | Rule |
 |-----------|------|
-| Back button | `"Back to The Drawer"` |
+| Back button | `"Back"` (true from either tab, §6) |
 | Restart button | `"Restart puzzle"` / `"Restart game"` (game-specific) |
 | Erase button | `"Erase"` |
 | Lives chip | `.accessibilityElement(children: .ignore)`, label `"X of Y lives remaining"` |
@@ -860,6 +1005,8 @@ informational view that contains multiple sub-elements should use
 | Mode pill segments | `.isButton` + `.isSelected` on the active segment |
 | Number pad digits | `"Place N, M remaining"` |
 | Board cells | Game-specific, includes cell state (empty / given / placed / flagged) |
+| Home piece | One button, label composed of the action and the game and mode: "Resume Sudoku · Free · Easy", "Play Stack", "Choose a mode for Merge", plus ", fits beside a video" in Best while watching; value `"In progress"` when its face is a saved position; the face hidden (§3.10) |
+| Home pin | As a Home piece, labelled with the pin's full name; named actions Move earlier, Move later and Remove pin (in Edit or not, the first pin has no Move earlier and the last no Move later) and Unpin outside Edit; a move announces "Moved to position N of M" |
 | Drawer game tile | One button labelled with the game's title; value `"In progress"` when its face is a saved position, empty otherwise; the mini-board face is `.accessibilityHidden(true)` (§3.9) |
 
 Dynamic Type: all text views must respond to Dynamic Type scaling unless
@@ -912,6 +1059,7 @@ which replays the animation at the moment the player turned motion off.
 | Win wave (Sudoku) | All 81 cells ripple by distance from the final placement, same per-cell curve; at most 16 steps, so it finishes inside the 1500ms pre-roll. Motion off: the success wash only | On win, before the banner | both |
 | Win count-up (Sudoku) | The end-card time counts 0 to the final time over 1.1s, cubic ease-out, starting 0.3s after the card appears. Motion off or Reduce Motion: the final time at once. VoiceOver always hears the final time | When the win card appears | both |
 | Guess reveal (Five Letter) | Mark colors sweep the row left→right, `theme.motion.normal` easeInOut, 60ms/column stagger | On guess submit | both |
+| Pin drag settle (Home) | A dragged pin follows the finger from the first touch; on a drop it settles into its new place, and a cancelled drag settles back, on `.spring(response: theme.motion.normal, dampingFraction: 0.82)`; a VoiceOver move uses the same settle. It explains where the pin went. A completed drop that moved a pin fires `.selection` | On drop, cancel or a VoiceOver move | both: instant with animations off or Reduce Motion on; the haptic only with haptics on |
 | Face self-play (drawer) | One unsaved mini-board face at a time plays its three to five scripted moves, one per 900 ms, rests one tick, and the turn passes (§3.9). A saved face never plays | While the drawer grid is on screen and the app is active | both: the loop does not start and every face holds its opening |
 
 The shared gate idiom is `feedbackAnimation(_:value:)` (`Core/MotionGate.swift`)
@@ -1003,7 +1151,12 @@ if viewModel.board != nil {
 "No puzzles bundled yet"   — Nonogram / Sudoku style
 "No games played yet."     — Stats screens
 "No best times for Hard."  — Per-difficulty best-time cards
+"No unfinished games."     — Home's See all list, over the secondary line
+                             "Anything you leave mid-play will wait here."
 ```
+
+Home itself has no empty state: with nothing saved it leads with a first
+game and shows no Continue section at all (D-21).
 
 Spacer() above and below centered text, so it appears vertically centered
 in the available space. Never show an empty container.

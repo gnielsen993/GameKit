@@ -119,6 +119,7 @@ enum SolitaireFace {
                 kind: .klondike,
                 key: SolitaireSaveState.key(difficulty: difficulty),
                 as: SolitaireSaveState.self,
+                opens: [.klondike(difficulty)],
                 isResumable: { $0.isResumable },
                 face: { SolitaireFace.face(from: $0) }
             )

@@ -15,8 +15,8 @@ struct FiveLetterGameView: View {
     @State private var didInjectStats = false
     @State private var bannerDismissed = false
 
-    init(initialMode: FiveLetterMode? = nil) {
-        _viewModel = State(initialValue: FiveLetterViewModel(mode: initialMode))
+    init(initialMode: FiveLetterMode? = nil, entry: SaveEntry = .ask) {
+        _viewModel = State(initialValue: FiveLetterViewModel(mode: initialMode, entry: entry))
     }
 
     var theme: Theme { themeManager.theme(using: colorScheme) }
@@ -237,7 +237,7 @@ struct FiveLetterGameView: View {
                              menuAtTrailing: Bool = true) -> some ToolbarContent {
         ToolbarItemGroup(placement: itemsAtLeading ? .topBarLeading : .topBarTrailing) {
             Button { dismiss() } label: { Image(systemName: "chevron.left") }
-                .accessibilityLabel(Text("Back to The Drawer"))
+                .accessibilityLabel(Text("Back"))
             Button { viewModel.restart() } label: { Image(systemName: "arrow.counterclockwise") }
                 .disabled(!viewModel.canRestart)
                 .accessibilityLabel(Text("Restart puzzle"))

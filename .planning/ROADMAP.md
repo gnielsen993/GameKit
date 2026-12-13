@@ -1,7 +1,7 @@
 # Roadmap: GameKit
 
 **Created:** 2026-04-24
-**Last updated:** 2026-12-12 (2.0 identity and gameplay acceptance)
+**Last updated:** 2026-12-13 (Phase 20 Featured fix)
 **Granularity:** standard (5–8 phases, 3–5 plans each)
 **Coverage:** v1.0 — 38/38 requirements mapped ✓ · v1.2 — 14/14 requirements mapped ✓ · v1.5 — 22/22 requirements mapped ✓
 
@@ -19,10 +19,9 @@ GameKit ships in named, append-only milestones. Phase numbering never resets —
 
 ### 2.0 delivery sequence
 
-**Next action as of December 12.** Run `$gsd-verify-work 20` on `feat/personal-home`.
-All 15 plans have summaries. The nine device checks and product decisions remain
-open in `20-UAT.md`. Follow the merge and planning sync in `20-15-SUMMARY.md`
-after acceptance. At close, reconcile GSD counters against this milestone and
+**Next action as of December 13.** All nine UAT checks passed on `feat/personal-home`.
+Confirm the transition to Phase 20.1. Follow the merge and planning sync in
+`20-15-SUMMARY.md` after approval. At close, reconcile GSD counters against this milestone and
 check the phase status on both branches. Track acceptance separately from plan counts.
 
 [Identity direction and ideas by phase](v2.0-VISION.md#9-identity-review-by-phase)
@@ -752,53 +751,56 @@ Plans:
   5. A first-time Home shows Featured and suggestions with no empty Pinned or Continue placeholders; Best While Watching appears; Upcoming is a quiet row at the bottom of Library.
   6. Passes fresh install, upgrade from 1.6 with saves, replaced and completed boards, returning from a game, small phone, iPad, accessibility text, Classic and a Loud or Moody preset. Cold start is compared with 1.6 and not materially worse.
   7. Gabe picks the arrangement of Home on device from real SwiftUI candidates.
-**Plans:** 15 plans, one per wave, on `feat/personal-home` off `2.0`
+**Plans:** 16/16 plans executed, one per wave, on `feat/personal-home` off `2.0`
 
 Plans:
 **Wave 1**
-- [ ] 20-01-PLAN.md — Tracer: a saved Sudoku resumes from a new Home tab in one tap through the two-tab root
+- [x] 20-01-PLAN.md — Tracer: a saved Sudoku resumes from a new Home tab in one tap through the two-tab root
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 20-02-PLAN.md — Existing UI tests start on the Library tab (DEBUG `--start-tab`); root-pinned assertions expect the two-tab root
+- [x] 20-02-PLAN.md — Existing UI tests start on the Library tab (DEBUG `--start-tab`); root-pinned assertions expect the two-tab root
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 20-03-PLAN.md — Same chrome on both tabs, sheets owned at the root, Upcoming as a Library row, a true back label, DESIGN.md §6
+- [x] 20-03-PLAN.md — Same chrome on both tabs, sheets owned at the root, Upcoming as a Library row, a true back label, DESIGN.md §6
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 20-04-PLAN.md — Minesweeper, Merge, Nonogram, Klondike and FreeCell resume in one tap; their slots know their routes
+- [x] 20-04-PLAN.md — Minesweeper, Merge, Nonogram, Klondike and FreeCell resume in one tap; their slots know their routes
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 20-05-PLAN.md — Five Letter, Word Grid and Math Crossword resume in one tap; all 32 slots carry routes
+- [x] 20-05-PLAN.md — Five Letter, Word Grid and Math Crossword resume in one tap; all 32 slots carry routes
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 20-06-PLAN.md — One saved-games snapshot for both tabs; Continue, See all and its empty state; the scan signposted
+- [x] 20-06-PLAN.md — One saved-games snapshot for both tabs; Continue, See all and its empty state; the scan signposted
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 20-07-PLAN.md — Gabe confirms the pin format (checkpoint); pin identity, an ordered store of six, pins in the backup
+- [x] 20-07-PLAN.md — Gabe confirms the pin format (checkpoint); pin identity, an ordered store of six, pins in the backup
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 20-08-PLAN.md — Pin from the mode panel; Pinned on Home; whole-game pins raise the panel as a sheet
+- [x] 20-08-PLAN.md — Pin from the mode panel; Pinned on Home; whole-game pins raise the panel as a sheet
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 20-09-PLAN.md — Edit with drag and remove; long-press menus and matching VoiceOver actions
+- [x] 20-09-PLAN.md — Edit with drag and remove; long-press menus and matching VoiceOver actions
 
 **Wave 10** *(blocked on Wave 9 completion)*
-- [ ] 20-10-PLAN.md — Featured, suggestions and Best While Watching; Home's faces play one at a time
+- [x] 20-10-PLAN.md — Featured, suggestions and Best While Watching; Home's faces play one at a time
 
 **Wave 11** *(blocked on Wave 10 completion)*
-- [ ] 20-11-PLAN.md — DEBUG fixture states and three real Home arrangements behind a switch
+- [x] 20-11-PLAN.md — DEBUG fixture states and three real Home arrangements behind a switch
 
 **Wave 12** *(blocked on Wave 11 completion)*
-- [ ] 20-12-PLAN.md — Gabe picks the arrangement on his iPhone and answers the calls made for him (checkpoint)
+- [x] 20-12-PLAN.md — Gabe picks the arrangement on his iPhone and answers the calls made for him (checkpoint)
 
 **Wave 13** *(blocked on Wave 12 completion)*
-- [ ] 20-13-PLAN.md — Lock the pick, delete the switch, record Home in DESIGN.md
+- [x] 20-13-PLAN.md — Lock the pick, delete the switch, record Home in DESIGN.md
 
 **Wave 14** *(blocked on Wave 13 completion)*
-- [ ] 20-14-PLAN.md — Verification matrix and cold start against 1.6
+- [x] 20-14-PLAN.md — Verification matrix and cold start against 1.6
 
 **Wave 15** *(blocked on Wave 14 completion)*
-- [ ] 20-15-PLAN.md — Validation sign-off, release notes held, CLAUDE.md §0.5 on main, merge-back steps, fence gate
+- [x] 20-15-PLAN.md — Validation sign-off, release notes held, CLAUDE.md §0.5 on main, merge-back steps, fence gate
+
+**Wave 16**
+- [x] 20-16-PLAN.md — Skip pinned games in Featured and verify direct launch (G-20-8)
 
 ### Phase 20.1: Pieces in Every Game (INSERTED)
 **Goal**: All eleven games speak the `DESIGN.md` §0 language, so the app can ship without one new-looking game among ten old ones.

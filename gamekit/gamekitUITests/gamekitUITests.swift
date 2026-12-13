@@ -37,7 +37,8 @@ final class gamekitUITests: XCTestCase {
         app.launchArguments = ["--returning-launch"]
         app.launch()
 
-        XCTAssertTrue(app.navigationBars["The Drawer"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Home"].isSelected, "a returning launch lands on Home (D-15)")
     }
 
     @MainActor
@@ -47,7 +48,7 @@ final class gamekitUITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(app.descendants(matching: .any)["startup-progress"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.navigationBars["The Drawer"].waitForExistence(timeout: 7))
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 7))
     }
 
     @MainActor
@@ -83,7 +84,8 @@ final class gamekitUITests: XCTestCase {
         ]
         app.launch()
 
-        XCTAssertTrue(app.navigationBars["The Drawer"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 10))
+        // Profile sits at the top of both tabs (20-03); Home is selected.
         app.buttons["Profile"].tap()
         app.buttons["Settings"].tap()
 
@@ -98,9 +100,15 @@ final class gamekitUITests: XCTestCase {
         XCTAssertTrue(signOut.waitForExistence(timeout: 5))
         XCTAssertTrue(deleteAccount.exists)
 
-        // Reachable, not merely present in the tree.
-        app.swipeUp()
-        app.swipeUp()
+        // Reachable, not merely present in the tree. Scroll only until both
+        // rows are hittable: Settings is long enough (the Debug face gallery
+        // section) that two blind swipes carry the rows under the sheet's
+        // navigation bar.
+        var swipes = 0
+        while !(signOut.isHittable && deleteAccount.isHittable) && swipes < 6 {
+            app.swipeUp(velocity: .slow)
+            swipes += 1
+        }
         XCTAssertTrue(signOut.isHittable)
         XCTAssertTrue(deleteAccount.isHittable)
     }

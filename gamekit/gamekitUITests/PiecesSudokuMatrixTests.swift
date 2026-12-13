@@ -96,7 +96,8 @@ final class PiecesSudokuMatrixTests: XCTestCase {
 
     /// Brings the win card's secondary action on screen (the card scrolls
     /// when it is taller than the screen), taps it where it is drawn and
-    /// requires Home. Each reported frame is recorded as an activity line.
+    /// requires the Library tab it launched from. Each reported frame is
+    /// recorded as an activity line.
     private func tapSecondaryExpectingHome(_ app: XCUIApplication, _ note: String) {
         let secondary = app.buttons.matching(identifier: "sudoku.endCard.secondary").firstMatch
         XCTAssertTrue(secondary.waitForExistence(timeout: 6), "secondary appears \(note)")
@@ -112,7 +113,9 @@ final class PiecesSudokuMatrixTests: XCTestCase {
         }
         XCTAssertTrue(window.frame.contains(secondary.frame), "secondary on screen \(note)")
         secondary.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 5), "back on Home \(note)")
+        // Back lands on the tab the game was launched from (D-15): Library.
+        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 5), "back on Library \(note)")
+        XCTAssertTrue(app.tabBars.buttons["Library"].isSelected, "the Library tab is selected \(note)")
     }
 
     // MARK: - Presets

@@ -58,6 +58,16 @@ enum FreeCellFace {
                 kind: .freeCell,
                 key: FreeCellSaveState.currentKey,
                 as: FreeCellSaveState.self,
+                // Every FreeCell mode opens the one slot, as the game does.
+                opens: FreeCellDifficulty.allCases.map { .freeCell(.random($0)) } + [.freeCell(.enterDeal)],
+                // The save names its own mode; a custom deal (or an unknown
+                // difficulty) resumes as that deal, never the deal-entry route.
+                launch: { save in
+                    if let raw = save.difficulty, let difficulty = FreeCellDifficulty(rawValue: raw) {
+                        return .freeCell(.random(difficulty))
+                    }
+                    return .freeCell(.deal(save.dealNumber))
+                },
                 isResumable: { $0.isResumable },
                 face: { FreeCellFace.face(from: $0) }
             ),

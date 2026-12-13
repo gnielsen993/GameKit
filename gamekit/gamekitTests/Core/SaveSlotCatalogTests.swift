@@ -345,17 +345,56 @@ extension SaveSlotCatalogTests {
     }
 }
 
+// MARK: - Slot routes (Phase 20, D-07)
+
+extension SaveSlotCatalogTests {
+
+    @Test("every Sudoku slot opens one route, whose modeKey is the key's suffix")
+    func sudokuSlotsOpenTheirRoute() throws {
+        let sudoku = SaveSlotCatalog.allDescriptors.filter { $0.kind == .sudoku }
+        #expect(sudoku.count == 8)
+        let prefix = "sudoku.saveState."
+        for descriptor in sudoku {
+            #expect(descriptor.key.hasPrefix(prefix))
+            let route = try #require(descriptor.opens.first, "\(descriptor.key)")
+            #expect(descriptor.opens.count == 1, "\(descriptor.key)")
+            #expect(route.kind == .sudoku)
+            #expect(route.modeKey == String(descriptor.key.dropFirst(prefix.count)), "\(descriptor.key)")
+        }
+    }
+
+    @Test("a stored valid Sudoku save reads back with the route that resumes it")
+    func storedSudokuReadsBackWithRoute() throws {
+        let defaults = SaveFixtures.isolatedDefaults()
+        SaveFixtures.store(SaveFixtures.sudokuValid(), key: easyFree, in: defaults)
+        let saved = try #require(SaveSlotCatalog(userDefaults: defaults).resumable().first)
+        #expect(saved.route == .sudoku(.easy, .free))
+        #expect(SaveSlotCatalog(userDefaults: defaults).newestFaceByGame()[.sudoku]?.route == .sudoku(.easy, .free))
+    }
+
+    @Test("garbage bytes under a routed slot give no face and no trap")
+    func garbageUnderRoutedSlotIsSkipped() {
+        let defaults = SaveFixtures.isolatedDefaults()
+        defaults.set(Data("not json".utf8), forKey: easyFree)
+        #expect(SaveSlotCatalog(userDefaults: defaults).resumable().isEmpty)
+        #expect(defaults.data(forKey: easyFree) == Data("not json".utf8))
+    }
+}
+
 /// An isolated store with each game's valid fixture under every one of that
 /// game's keys, each with its own `savedAt` (later descriptors are newer),
-/// read through counting wrappers around the real descriptors.
+/// read through counting wrappers around the real descriptors (which keep
+/// each slot's routes). Shared with SaveSlotCatalogSnapshotTests.swift.
 @MainActor
-private final class AllSlotsFilled {
+final class AllSlotsFilled {
     private(set) var reads: [String] = []
     private(set) var catalog = SaveSlotCatalog(userDefaults: .standard, descriptors: [])
     let keysNewestFirst: [String]
+    let defaults: UserDefaults
 
     init() {
         let defaults = SaveFixtures.isolatedDefaults()
+        self.defaults = defaults
         let descriptors = SaveSlotCatalog.allDescriptors
         for (index, descriptor) in descriptors.enumerated() {
             let stamp = Date(timeIntervalSince1970: 10_000 + Double(index) * 60)
@@ -363,7 +402,9 @@ private final class AllSlotsFilled {
         }
         keysNewestFirst = descriptors.map(\.key).reversed()
         let counted = descriptors.map { real in
-            SaveSlotDescriptor(kind: real.kind, key: real.key) { [unowned self] data in
+            SaveSlotDescriptor(
+                kind: real.kind, key: real.key, opens: real.opens, launchRoute: real.launchRoute
+            ) { [unowned self] data in
                 self.reads.append(real.key)
                 return real.read(data)
             }

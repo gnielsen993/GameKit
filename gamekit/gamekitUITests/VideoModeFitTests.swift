@@ -8,7 +8,7 @@ final class VideoModeFitTests: XCTestCase {
 
     private func open(_ game: String, choices: [String], zone: String = "largeTop") -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO",
+        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO", "--start-tab", "library",
             "-gamekit.videoModeEnabled", zone == "off" ? "NO" : "YES",
             "-gamekit.videoModeLocation", zone == "off" ? "smallBottomLeft" : zone,
             "-designkit.theme.preset", ["largeBottom": "dracula", "smallTopLeft": "voltage", "smallTopRight": "lavender"][zone] ?? "classicMuted"]

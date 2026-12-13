@@ -41,8 +41,12 @@ struct SolitaireGameView: View {
         SolitaireFelt.boardColor(theme: theme, isClassic: isClassic)
     }
 
-    init(initialDifficulty: SolitaireDifficulty = .easy) {
+    /// `.resume` when Home's Continue piece opened this deal (D-07).
+    private let entry: SaveEntry
+
+    init(initialDifficulty: SolitaireDifficulty = .easy, entry: SaveEntry = .ask) {
         _vm = State(initialValue: SolitaireViewModel(difficulty: initialDifficulty))
+        self.entry = entry
     }
 
     var body: some View {
@@ -83,6 +87,7 @@ struct SolitaireGameView: View {
             didInjectStats = true
             vm.wire(stats: GameStats(modelContext: modelContext))
             vm.checkAndLoadOrRestoreState()
+            vm.consumePendingSave(entry)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { vm.saveCurrentState(); vm.pause() }

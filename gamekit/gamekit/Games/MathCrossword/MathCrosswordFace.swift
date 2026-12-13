@@ -246,6 +246,7 @@ enum MathCrosswordFace {
                 kind: .mathCrossword,
                 key: MathCrosswordSaveState.key(difficulty: difficulty),
                 as: MathCrosswordSaveState.self,
+                opens: [.mathCrossword(difficulty.rawValue)],
                 isResumable: { $0.isResumable },
                 face: { MathCrosswordFace.face(from: $0) }
             )

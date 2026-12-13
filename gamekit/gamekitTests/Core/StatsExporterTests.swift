@@ -71,7 +71,7 @@ struct StatsExporterTests {
         #expect(originalRecords.count == 50)
         #expect(originalBests.count == 3)
 
-        let exported = try StatsExporter.export(modelContext: ctx)
+        let exported = try StatsExporter.export(modelContext: ctx, pins: [])
 
         // Wipe the context (replace-on-import simulator).
         try ctx.delete(model: GameRecord.self)
@@ -95,7 +95,7 @@ struct StatsExporterTests {
         // field values preserved verbatim). We prove that by decoding both
         // envelopes and re-encoding their (gameRecords, bestTimes) tuple
         // under the same encoder — the resulting Data MUST be byte-equal.
-        let reExported = try StatsExporter.export(modelContext: ctx)
+        let reExported = try StatsExporter.export(modelContext: ctx, pins: [])
 
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -144,12 +144,14 @@ struct StatsExporterTests {
         ctx.insert(GameRecord(difficulty: "easy", outcome: .win, durationSeconds: 30))
         try ctx.save()
 
-        // Hand-craft a future-schema envelope.
+        // Hand-craft a future-schema envelope. It carries pins (20-07): a
+        // rejected file returns none, so Settings changes no pins either.
         let future = StatsExportEnvelope(
             schemaVersion: 99,
             exportedAt: .now,
             gameRecords: [],
-            bestTimes: []
+            bestTimes: [],
+            pins: [PinID(kind: .stack)]
         )
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601

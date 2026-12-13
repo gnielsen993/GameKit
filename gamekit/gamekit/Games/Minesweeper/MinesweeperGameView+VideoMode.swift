@@ -154,7 +154,7 @@ extension MinesweeperGameView {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Back to The Drawer"))
+        .accessibilityLabel(Text("Back"))
     }
 
     /// Restart icon — re-deal the current difficulty. Body byte-identical to

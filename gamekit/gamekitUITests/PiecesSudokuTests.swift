@@ -126,7 +126,9 @@ final class PiecesSudokuTests: XCTestCase {
         XCTAssertTrue(time.exists)
         XCTAssertNotNil(time.label.range(of: "^[0-9]+:[0-9]{2}$", options: .regularExpression),
                         "VoiceOver label is the final time: \(time.label)")
-        XCTAssertTrue(app.buttons["Back to the drawer"].exists)
+        // The toolbar's back control is also labelled "Back", so find the
+        // card's button by its identifier (20-13).
+        XCTAssertEqual(app.buttons["sudoku.endCard.secondary"].label, "Back")
         capturePieces(app, "win-card")
     }
 
@@ -159,13 +161,15 @@ final class PiecesSudokuTests: XCTestCase {
         }
     }
 
-    func testBackToDrawerLeavesSudoku() {
+    func testWonCardBackLeavesSudoku() {
         let app = launchSudoku(args: ["--sudoku-near-win"])
         finishNearWin(app)
         let back = app.buttons["sudoku.endCard.secondary"]
         XCTAssertTrue(back.waitForExistence(timeout: 6))
         back.tap()
-        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 5), "back on Home")
+        // Back lands on the tab the game was launched from (D-15): Library.
+        XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 5), "back on Library")
+        XCTAssertTrue(app.tabBars.buttons["Library"].isSelected, "the Library tab is selected")
     }
 
     /// D-17: Sudoku's settings menu offers a one-tap jump to three cells from
@@ -208,7 +212,7 @@ extension XCTestCase {
     @MainActor
     func launchSudoku(choices: [String] = ["Free", "Easy"], args: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO"] + args
+        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO", "--start-tab", "library"] + args
         app.launch()
         XCTAssertTrue(app.buttons["Sudoku"].waitForExistence(timeout: 10))
         app.buttons["Sudoku"].tap()

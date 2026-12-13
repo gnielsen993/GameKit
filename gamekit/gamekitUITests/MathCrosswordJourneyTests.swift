@@ -6,7 +6,7 @@ final class MathCrosswordJourneyTests: XCTestCase {
 
     private func openMath(difficulty: String = "Easy", arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO"] + arguments
+        app.launchArguments = ["--returning-launch", "-gamekit.cloudSyncEnabled", "NO", "--start-tab", "library"] + arguments
         app.launch()
         app.buttons["Math Crossword"].tap()
         app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", difficulty, difficulty + ",")).firstMatch.tap()

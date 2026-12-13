@@ -10,10 +10,14 @@
 //  with D-01, and it lives in `tileFace(for:)` alone so it changes in one
 //  place.
 //
+//  The saves come from the root's one snapshot (`SavedGames`, Phase 20):
+//  Library hands each game's newest face to `apply(saved:)` whenever the
+//  snapshot changes. Nothing here reads the save slots itself.
+//
 //  Unsaved faces take turns playing their script, one at a time (D-04,
 //  D-05): `playback` holds whose turn it is, `facePlaybackLoop` ticks it.
-//  Everything here runs on the main actor and `rescan`, `tick` and `stop`
-//  are synchronous, so a tick can never land between a rescan's writes.
+//  Everything here runs on the main actor and `apply`, `tick` and `stop`
+//  are synchronous, so a tick can never land between an apply's writes.
 //
 
 import SwiftUI
@@ -26,11 +30,10 @@ final class GridFaces {
     /// True while the loop is ticking; false once it stops.
     private(set) var isPlaying = false
 
-    /// Reread every game's newest saved face, and drop any game that now has
-    /// a save from the playback rotation in the same call. The catalog only
-    /// reads.
-    func rescan(catalog: SaveSlotCatalog = SaveSlotCatalog()) {
-        let next = catalog.newestFaceByGame().mapValues(\.face)
+    /// Take every game's newest saved face, and drop any game that now has
+    /// a save from the playback rotation in the same call. Writes only what
+    /// changed, so the same map twice leaves playback where it was.
+    func apply(saved next: [GameKind: BoardFace]) {
         if next != saved { saved = next }
         let entries = FacePlayback<GameKind>.entries(
             order: GameDescriptor.all.map(\.kind),
@@ -77,28 +80,13 @@ final class GridFaces {
     )
 }
 
-private struct GridFacesRefresh: ViewModifier {
+private struct GridFacesPlayback: ViewModifier {
     let faces: GridFaces
-    let isAtRoot: Bool
     /// True only when the grid is on screen; playback runs only then.
     let isVisible: Bool
 
-    @Environment(\.scenePhase) private var scenePhase
-
     func body(content: Content) -> some View {
         content
-            .task { faces.rescan() }
-            .onChange(of: isAtRoot) { _, atRoot in
-                if atRoot { faces.rescan() }
-            }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active { faces.rescan() }
-            }
-            // A sheet can clear saves (Reset all stats, account deletion)
-            // without leaving the root, so closing any sheet rereads them.
-            .onChange(of: isVisible) { _, visible in
-                if visible { faces.rescan() }
-            }
             .facePlaybackLoop(
                 isVisible: isVisible,
                 onTick: { faces.tick() },
@@ -124,11 +112,9 @@ private struct GridFacesRefresh: ViewModifier {
 }
 
 extension View {
-    /// Keeps the drawer's faces current (on first appearance, on returning
-    /// to the root, when the grid is visible again after a sheet or an
-    /// expanded tile, and when the app becomes active) and runs their
-    /// one-at-a-time playback while the grid is visible.
-    func gridFaces(_ faces: GridFaces, isAtRoot: Bool, isVisible: Bool) -> some View {
-        modifier(GridFacesRefresh(faces: faces, isAtRoot: isAtRoot, isVisible: isVisible))
+    /// Runs the drawer's one-at-a-time face playback while the grid is
+    /// visible. The saved faces come from the root's rescans, not from here.
+    func gridFaces(_ faces: GridFaces, isVisible: Bool) -> some View {
+        modifier(GridFacesPlayback(faces: faces, isVisible: isVisible))
     }
 }

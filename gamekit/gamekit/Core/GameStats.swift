@@ -220,6 +220,12 @@ final class GameStats {
         // Per-game progress trackers that live outside SwiftData. Outside the
         // transaction since UserDefaults isn't part of the modelContext.
         NonogramPicker.resetSeen()
+        Self.clearSaveStates()
+    }
+
+    /// Removes every game's in-progress save. Part of Reset Stats, and the
+    /// DEBUG `--clear-saves` launch argument UI tests start from.
+    static func clearSaveStates() {
         SudokuSaveState.clearAll()
         MinesweeperSaveState.clearAll()
         NonogramSaveState.clearAll()

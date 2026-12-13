@@ -13,6 +13,10 @@
 //  was. A skipped slot is logged by its key and one reason word, never by
 //  anything decoded from it.
 //
+//  Phase 20: `snapshot(pinned:continueLimit:)` (SavedGames.swift) is the one
+//  pass both tabs use, a single header pass that reads each slot in full at
+//  most once. It is built from the read calls below and adds no write path.
+//
 
 import Foundation
 import os
@@ -30,21 +34,68 @@ enum SlotReading: Equatable {
     case noFace
 }
 
-/// One save slot: which game, its UserDefaults key, and how to turn its
-/// bytes into a reading using the game's own resumable rule and mapper.
+/// One save slot: which game, its UserDefaults key, the routes that open it,
+/// and how to turn its bytes into a reading using the game's own resumable
+/// rule and mapper.
 struct SaveSlotDescriptor {
     let kind: GameKind
     let key: String
+    /// The mode routes that open this slot (Phase 20). Empty for a game whose
+    /// slots have not been given routes yet.
+    let opens: [GameRoute]
+    /// The route that resumes the save these bytes hold, or nil. Total: bytes
+    /// that do not decode give nil, never a trap.
+    let launchRoute: (Data) -> GameRoute?
+    /// The one day the save belongs to ("yyyy-MM-dd"), for a slot that holds
+    /// a daily puzzle (Five Letter's Daily, 20-13); nil for every other slot.
+    let day: (Data) -> String?
     let read: (Data) -> SlotReading
 
+    /// `read` is last so a trailing closure still binds to it.
+    init(
+        kind: GameKind,
+        key: String,
+        opens: [GameRoute] = [],
+        launchRoute: @escaping (Data) -> GameRoute? = { _ in nil },
+        day: @escaping (Data) -> String? = { _ in nil },
+        read: @escaping (Data) -> SlotReading
+    ) {
+        self.kind = kind
+        self.key = key
+        self.opens = opens
+        self.launchRoute = launchRoute
+        self.day = day
+        self.read = read
+    }
+
+    /// `launch` reads the route from the save itself, for a slot several
+    /// modes share; without it the slot resumes through `opens.first`, and
+    /// the bytes are not decoded a second time.
     static func make<S: Decodable>(
         kind: GameKind,
         key: String,
         as type: S.Type,
+        opens: [GameRoute] = [],
+        launch: ((S) -> GameRoute)? = nil,
+        day: ((S) -> String?)? = nil,
         isResumable: @escaping (S) -> Bool,
         face: @escaping (S) -> BoardFace?
     ) -> SaveSlotDescriptor {
-        SaveSlotDescriptor(kind: kind, key: key) { data in
+        let readDay: (Data) -> String? = { data in
+            guard let day, let save = try? JSONDecoder().decode(S.self, from: data) else { return nil }
+            return day(save)
+        }
+        let firstOpen = opens.first
+        let launchRoute: (Data) -> GameRoute?
+        if let launch {
+            launchRoute = { data in
+                guard let save = try? JSONDecoder().decode(S.self, from: data) else { return nil }
+                return launch(save)
+            }
+        } else {
+            launchRoute = { _ in firstOpen }
+        }
+        return SaveSlotDescriptor(kind: kind, key: key, opens: opens, launchRoute: launchRoute, day: readDay) { data in
             guard let save = try? JSONDecoder().decode(S.self, from: data) else { return .undecodable }
             guard isResumable(save) else { return .notResumable }
             guard let board = face(save) else { return .noFace }
@@ -53,9 +104,22 @@ struct SaveSlotDescriptor {
     }
 }
 
-struct SavedFace: Equatable {
+struct SavedFace: Equatable, Sendable {
     let slot: SavedSlot
     let face: BoardFace
+    /// The route that resumes this save, when its slot has one (Phase 20).
+    let route: GameRoute?
+    /// The day a daily save belongs to ("yyyy-MM-dd"); nil for a save that
+    /// is not tied to a day. Home offers a save with a day only on that day
+    /// (`HomeContent.isOffered`, 20-13).
+    let day: String?
+
+    init(slot: SavedSlot, face: BoardFace, route: GameRoute? = nil, day: String? = nil) {
+        self.slot = slot
+        self.face = face
+        self.route = route
+        self.day = day
+    }
 }
 
 /// Read-only view of every registered save slot (D-09). The type exposes no
@@ -96,8 +160,7 @@ struct SaveSlotCatalog {
 
     /// The slot's face, read again from its bytes, or nil.
     func face(for slot: SavedSlot) -> BoardFace? {
-        if case .face(let board) = reading(for: slot) { return board }
-        return nil
+        savedFace(for: slot)?.face
     }
 
     /// Every slot that reads as a face, newest first, across all games;
@@ -108,8 +171,8 @@ struct SaveSlotCatalog {
         if let limit, limit <= 0 { return [] }
         var result: [SavedFace] = []
         for slot in headers() {
-            guard case .face(let board) = reading(for: slot) else { continue }
-            result.append(SavedFace(slot: slot, face: board))
+            guard let saved = savedFace(for: slot) else { continue }
+            result.append(saved)
             if let limit, result.count >= limit { break }
         }
         return result
@@ -120,24 +183,39 @@ struct SaveSlotCatalog {
     func newestFaceByGame() -> [GameKind: SavedFace] {
         var result: [GameKind: SavedFace] = [:]
         for slot in headers() where result[slot.kind] == nil {
-            if case .face(let board) = reading(for: slot) {
-                result[slot.kind] = SavedFace(slot: slot, face: board)
+            if let saved = savedFace(for: slot) {
+                result[slot.kind] = saved
             }
         }
         return result
     }
 
-    private func reading(for slot: SavedSlot) -> SlotReading? {
+    /// The key of the slot `route` opens, or nil when no slot opens it.
+    /// Matched on the game and the save name (`modeKey`), not the literal
+    /// route: Math Crossword's chips say "Easy" where its slot says "easy",
+    /// and FreeCell's numbered deals share the Deal # slot (20-07).
+    func key(opening route: GameRoute) -> String? {
+        guard let mode = route.modeKey else { return nil }
+        return descriptors.first { descriptor in
+            descriptor.opens.contains { $0.kind == route.kind && $0.modeKey == mode }
+        }?.key
+    }
+
+    /// The slot's face and its resume route, from one read of its bytes, or
+    /// nil when the slot is absent or does not read as a face. It never
+    /// writes: a skip is logged and the bytes are left as they were.
+    func savedFace(for slot: SavedSlot) -> SavedFace? {
         guard let descriptor = descriptors.first(where: { $0.key == slot.key }),
               let data = userDefaults.data(forKey: slot.key) else { return nil }
         let reading = descriptor.read(data)
         switch reading {
-        case .face: break
+        case .face(let board):
+            return SavedFace(slot: slot, face: board, route: descriptor.launchRoute(data), day: descriptor.day(data))
         case .undecodable: log(slot.key, "undecodable")
         case .notResumable: log(slot.key, "notResumable")
         case .noFace: log(slot.key, "noFace")
         }
-        return reading
+        return nil
     }
 
     private func log(_ key: String, _ reason: String) {

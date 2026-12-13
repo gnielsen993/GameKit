@@ -4,8 +4,8 @@
 //
 //  The one shared view that draws every mini-board face (Phase 19.2, D-02).
 //  One Canvas fills whatever frame its parent gives it; cell geometry is
-//  proportional to the cell side (`FaceMetrics`), as `GameIconView` scales to
-//  its canvas, so the corner radius here is not a UI radius token. Colors
+//  proportional to the cell side (`FaceMetrics`), as the 1.6 game icons
+//  scaled to their canvas, so the corner radius here is not a UI radius token. Colors
 //  come from `FacePalette` only. Hidden from accessibility: the tile's label
 //  carries the meaning.
 //

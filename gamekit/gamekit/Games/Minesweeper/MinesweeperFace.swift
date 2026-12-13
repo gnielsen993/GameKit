@@ -207,6 +207,7 @@ enum MinesweeperFace {
                 kind: .minesweeper,
                 key: MinesweeperSaveState.key(difficulty: difficulty),
                 as: MinesweeperSaveState.self,
+                opens: [.minesweeper(difficulty)],
                 isResumable: { $0.isResumable },
                 face: { MinesweeperFace.face(from: $0) }
             )

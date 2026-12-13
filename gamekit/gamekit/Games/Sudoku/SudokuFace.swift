@@ -93,6 +93,7 @@ enum SudokuFace {
                     kind: .sudoku,
                     key: SudokuSaveState.key(difficulty: difficulty, gameMode: mode),
                     as: SudokuSaveState.self,
+                    opens: [.sudoku(difficulty, mode)],
                     isResumable: { $0.isResumable },
                     face: { SudokuFace.face(from: $0) }
                 )
