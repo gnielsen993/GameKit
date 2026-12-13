@@ -50,6 +50,67 @@ final class PiecesMinesweeperTests: XCTestCase {
         }
     }
 
+    /// The deterministic DEBUG seam exercises the terminal composition without
+    /// teaching a production game how to fake a win. The primary and secondary
+    /// pieces must stay inside the small-phone viewport and "View board" must
+    /// be the only quiet, non-piece affordance.
+    func testTerminalPiecesStayVisibleAndReturnHome() {
+        let app = launchMinesweeperFromHome(arguments: ["--minesweeper-test-win"])
+        let primary = app.buttons["minesweeper.endCard.primary"]
+        let secondary = app.buttons["minesweeper.endCard.secondary"]
+        let viewBoard = app.buttons["minesweeper.endCard.viewBoard"]
+
+        XCTAssertTrue(primary.waitForExistence(timeout: 3), "win primary appears without a pre-roll")
+        XCTAssertTrue(secondary.exists, "win has a Back piece")
+        XCTAssertTrue(viewBoard.exists, "board inspection stays a quiet action")
+        let window = app.windows.firstMatch.frame
+        XCTAssertTrue(window.contains(primary.frame), "primary is not clipped")
+        XCTAssertTrue(window.contains(secondary.frame), "secondary is not clipped")
+        XCTAssertTrue(window.contains(viewBoard.frame), "View board is not clipped")
+
+        viewBoard.tap()
+        XCTAssertFalse(primary.exists, "View board dismisses only the terminal card")
+        XCTAssertTrue(app.buttons["Back"].exists, "the ordinary game back action remains available")
+        app.buttons["Back"].tap()
+        XCTAssertTrue(RootTabs(app).bar.waitForExistence(timeout: 5), "Back returns to Home")
+    }
+
+    /// Flagging must remain neutral: a flag is a player commitment, never a
+    /// correctness hint. The same cap is used before and after a first reveal.
+    func testFlagPieceDoesNotRevealCorrectness() {
+        let app = launchMinesweeperFromHome()
+        _ = revealFirstSafeCell(in: app)
+
+        let target = app.buttons.matching(NSPredicate(
+            format: "label BEGINSWITH %@", "Unrevealed, row"
+        )).firstMatch
+        XCTAssertTrue(target.waitForExistence(timeout: 3))
+        app.buttons["Toggle mode"].tap()
+        XCTAssertEqual(app.buttons["Toggle mode"].value as? String, "Flag")
+        target.tap()
+
+        let flagged = app.buttons.matching(NSPredicate(
+            format: "label BEGINSWITH %@", "Flagged, row"
+        )).firstMatch
+        XCTAssertTrue(flagged.waitForExistence(timeout: 2))
+        XCTAssertFalse(flagged.label.localizedCaseInsensitiveContains("correct"))
+        XCTAssertFalse(flagged.label.localizedCaseInsensitiveContains("mine"))
+    }
+
+    /// Compact Video Mode is the tightest pill placement on an iPhone SE.
+    func testCompactModePillFitsInsideSmallPhoneViewport() {
+        let app = launchMinesweeperFromHome(arguments: [
+            "-gamekit.videoModeEnabled", "YES",
+            "-gamekit.videoModeLocation", "smallBottomLeft"
+        ])
+        let pill = app.buttons["Toggle mode"]
+        XCTAssertTrue(pill.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch.frame
+        XCTAssertTrue(window.contains(pill.frame), "compact mode pill stays fully inside the viewport")
+        XCTAssertGreaterThan(pill.frame.minY, window.minY, "pill does not collide with top chrome")
+        XCTAssertLessThan(pill.frame.maxY, window.maxY, "pill does not sit flush with or beyond the bottom edge")
+    }
+
     private func launchMinesweeperFromHome(arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
