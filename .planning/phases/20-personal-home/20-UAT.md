@@ -1,9 +1,9 @@
 ---
-status: complete
+status: diagnosed
 phase: 20-personal-home
 source: [20-VERIFICATION.md]
 started: 2026-12-09T07:20:53Z
-updated: 2026-12-13T06:19:19Z
+updated: 2026-12-13T06:19:47Z
 ---
 
 ## Current Test
@@ -70,5 +70,12 @@ blocked: 0
   reason: "Gabe delegated the decision. Featured always offers Minesweeper Easy, duplicating an Easy pin and repeating the game for any other Minesweeper pin."
   severity: minor
   test: 8
-  artifacts: []
-  missing: []
+  root_cause: "HomeContent.make selects the lead from routed saves alone. With none, lead always returns GameDescriptor.featured. Only the later discover step excludes pinned kinds."
+  artifacts:
+    - path: "gamekit/gamekit/Core/HomeContent.swift"
+      issue: "The no-save branch cannot see pins."
+    - path: "gamekit/gamekitTests/Core/HomeContentTests.swift"
+      issue: "noGameTwice checks pin exclusion for discovery rows only."
+  missing:
+    - "Exclude whole-game and mode pin kinds when picking Featured, preserving save priority."
+    - "Cover direct launch, catalog order and discovery exclusions for the replacement."
