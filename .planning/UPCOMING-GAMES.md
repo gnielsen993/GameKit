@@ -22,10 +22,38 @@ v1.5 set — gate by mood, not capability.
 - **Drop / falling blocks** *(Tetris-like)* — endless, beloved, but most
   "me-too" / legally cautious. Lower priority.
 
-## Logic (off the original roadmap — your wheelhouse)
+## Logic
+
+### Next discussion after 2.0
+
+Gabe wants both of these games (December 12, 2026). He loves LinkedIn’s
+Tango and Queens and wants to choose **board size and difficulty independently**
+in each. Revisit both when choosing the next game. Release timing, names,
+rules and the ranges below are open. Neither game blocks 2.0.
+
+- **Balance** (working title, Tango inspiration). Fill a grid with two
+  distinct shapes. Balance each row and column and avoid three identical
+  shapes in a row. Try edge clues giving the count of one shape in a short
+  highlighted stretch. Explore 6×6, 8×8 and 10×10. Give placing and
+  switching a piece distinct feedback so the player can read a change at a glance.
+- **Crownlands** (working title, Queens inspiration). Place one crown per
+  region, row and column, keeping crowns apart even diagonally. Explore
+  5×5 through 9×9. Try tracing a region’s boundary when a crown lands.
+  Keep regions readable without color and make pencil marks easy to undo.
+
+**How to test the idea.** Offer Easy, Medium and Hard at the same size.
+Compare two 6×6 boards in each game. Easy should yield to direct deductions,
+while Hard should require linking several clues or ruling out competing
+placements. Rate boards by the reasoning needed to solve them and check
+ratings with players. Generate original puzzles offline, verify a unique
+solution and keep a deduction path for hints. Use GameDrawer’s own art,
+mini-boards and feedback. Check the largest sizes on a small phone beside
+video before settling the range.
+
+### Other candidates
 
 - **Flow** — connect colored pipes to fill the grid. Pure engine, infinite
-  generated levels, theme-gorgeous. **Highest-value next logic game.**
+  generated levels, theme-gorgeous.
 - **Pattern Memory** *(Simon)* — sequence/timing; a natural bridge between
   logic and the arcade loop (shares run-until-fail shape).
 - **Chess puzzles** *(mate-in-N)* — highest value, heaviest lift: needs a
