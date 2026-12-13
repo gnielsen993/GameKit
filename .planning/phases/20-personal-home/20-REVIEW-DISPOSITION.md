@@ -21,7 +21,7 @@ dispositioned: 2026-12-09
 | IN-02 | info | open: DEBUG fixture reseeded on RootTabView init; DEBUG only | |
 | IN-03 | info | open: stale doc comment in HomeFixtures | |
 | IN-04 | info | open: sizes carried verbatim from 1.6 Home; pre-existing | |
-| IN-05 | info | open, for Gabe at verify-work: Featured can repeat a pinned game on a first visit | |
-| IN-06 | info | open, for Gabe at verify-work: with every pin hidden, Pinned (and Edit) is absent on Home by his 20-13 rule; pins stay editable after a game finishes | |
+| IN-05 | info | UAT 8 decision by delegation. Featured should skip pinned games. Tracked in G-20-8. | |
+| IN-06 | info | accepted in UAT 7 by delegation. Hide Pinned and Edit while all pins are hidden. Reordering returns with the first visible pin. | |
 | IN-07 | info | open: default PinStore in the environment key is unused today | |
 | IN-08 | info | open: routeless-save guards cannot fire now that all nine games have routes; harmless | |
