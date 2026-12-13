@@ -15,14 +15,13 @@ GameKit ships in named, append-only milestones. Phase numbering never resets —
 | **v1.2** | 8 → 13 (incl. 12.1) | Complete (2026-05-14) | Video Mode — optional layout adaptation for PiP video overlays |
 | **v1.5** | 15 → 18 | Shipped 2026-07-10 | Endless Arcade Primitive — real-time loop substrate + Stack + Snake |
 | **v1.6** | none — see note | Shipped (build 4 uploaded 2026-09-10; release confirmed by Gabe 2026-11-21; tag `v1.6`) | Be Kind — assist talkthroughs + repair of the defects that silently punish players |
-| **2.0** | 19 → 23 (incl. 19.1, 19.2, 20.1, 20.2) | Open. Navigation and design language approved 2026-11-26; Phase 19.1 complete 2026-11-29; Phase 20 split 2026-11-29; Phase 19.2 complete 2026-12-01. Phase 20 built on `feat/personal-home`, awaiting acceptance | Personal Home: Pinned, Continue Playing, Library, value-first onboarding, in the pieces design language |
+| **2.0** | 19 → 23 (incl. 19.1, 19.2, 20.1, 20.2) | Open. Navigation and design language approved 2026-11-26; Phase 19.1 complete 2026-11-29; Phase 20 split 2026-11-29; Phase 19.2 complete 2026-12-01. Phase 20 accepted and merged into `2.0` on 2026-12-13 | Personal Home: Pinned, Continue Playing, Library, value-first onboarding, in the pieces design language |
 
 ### 2.0 delivery sequence
 
-**Next action as of December 13.** All nine UAT checks passed on `feat/personal-home`.
-Confirm the transition to Phase 20.1. Follow the merge and planning sync in
-`20-15-SUMMARY.md` after approval. At close, reconcile GSD counters against this milestone and
-check the phase status on both branches. Track acceptance separately from plan counts.
+**Next action as of December 13.** Discuss Phase 20.1, starting with Minesweeper,
+Nonogram and Math Crossword. Phase 20 passed all nine acceptance checks and
+merged into `2.0`. The release remains gated on all eleven games.
 
 [Identity direction and ideas by phase](v2.0-VISION.md#9-identity-review-by-phase)
 guide the next discussions. The approved Stacked layout stays in place.
@@ -634,7 +633,7 @@ tooling reads. Keep the two in step.
 - [x] **Phase 19: Navigation and Game Entry** - Sketches 010 to 012 decide navigation (variant D) and the design language (pieces). Decisions taken 2026-11-26; the observed player walkthrough was waived (completed 2026-12-01)
 - [x] **Phase 19.1: Design Language: Pieces** (INSERTED) - The piece primitive, proven in Sudoku from open to win on a device, with specs recorded in DESIGN.md §3 (completed 2026-11-29)
 - [x] **Phase 19.2: Mini-Board Faces** (INSERTED) - A game's own board as the face of its piece, for all eleven games: real saved positions and scripted openings, proven on the existing drawer grid (completed 2026-12-01)
-- [ ] **Phase 20: Personal Home** - Home and Library tabs in the pieces language; Continue from existing save slots; six ordered pins; Featured and Best While Watching
+- [x] **Phase 20: Personal Home** - Home and Library tabs in the pieces language; Continue from existing save slots; six ordered pins; Featured and Best While Watching (completed 2026-12-13)
 - [ ] **Phase 20.1: Pieces in Every Game** (INSERTED) - Convert the ten games other than Sudoku; nothing in the new look ships until all eleven match
 - [ ] **Phase 20.2: Be Kind Reimagined** (INSERTED) - Give a short clue on the board and let the player choose how much more to see
 - [ ] **Phase 21: First Visit and Interrupted Play** - Immediate play, optional Video Mode demonstration and first pin; reconcile intro, Settings, stats, sign-in and Be Kind with the new entry paths
@@ -751,7 +750,7 @@ Plans:
   5. A first-time Home shows Featured and suggestions with no empty Pinned or Continue placeholders; Best While Watching appears; Upcoming is a quiet row at the bottom of Library.
   6. Passes fresh install, upgrade from 1.6 with saves, replaced and completed boards, returning from a game, small phone, iPad, accessibility text, Classic and a Loud or Moody preset. Cold start is compared with 1.6 and not materially worse.
   7. Gabe picks the arrangement of Home on device from real SwiftUI candidates.
-**Plans:** 16/16 plans executed, one per wave, on `feat/personal-home` off `2.0`
+**Plans:** 16/16 plans complete. All nine acceptance checks passed on 2026-12-13.
 
 Plans:
 **Wave 1**
@@ -812,7 +811,7 @@ Plans:
   3. Use Sudoku as the reference. Review each group with Gabe on device before carrying its treatment forward. Record what felt distinctive, what interrupted play and what changed for each game. Recheck Sudoku for regressions.
   4. No release build exposes the pieces language until this phase is complete.
 
-**Planning order**. Start with Minesweeper, Nonogram and Math Crossword, then Five Letter and Word Grid, then Klondike and FreeCell, then Merge, Stack and Snake. Use the [interaction examples](v2.0-VISION.md#9-identity-review-by-phase) to shape each discussion. Keep implementation plans open until Phase 20 passes.
+**Planning order**. Start with Minesweeper, Nonogram and Math Crossword, then Five Letter and Word Grid, then Klondike and FreeCell, then Merge, Stack and Snake. Use the [interaction examples](v2.0-VISION.md#9-identity-review-by-phase) to shape each discussion.
 
 **Plans**: TBD
 

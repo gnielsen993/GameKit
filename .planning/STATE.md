@@ -2,34 +2,34 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Personal Home
-current_phase: 20
-current_phase_name: Personal Home
-status: verifying
-stopped_at: Phase 20 verified, awaiting transition confirmation
-last_updated: "2026-12-13T20:24:29Z"
+current_phase: 20.1
+current_phase_name: Pieces in Every Game
+status: planning
+stopped_at: Phase 20 complete, ready to plan Phase 20.1
+last_updated: "2026-12-13T20:28:51Z"
 last_activity: 2026-12-13
-last_activity_desc: All nine UAT checks passed, security review complete
-state_head: 667b6ff2f9d85b078d9d68bdd519c34a8c342141
+last_activity_desc: Personal Home accepted and merged into 2.0
 progress:
-  total_phases: 8
-  completed_phases: 11
-  total_plans: 33
-  completed_plans: 81
-  percent: 100
+  total_phases: 9
+  completed_phases: 4
+  total_plans: 34
+  completed_plans: 34
+  percent: 44
+state_head: 833bc039a8c0ca5786f38f68f9bd2fe3de7ffcfa
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-01)
+See: .planning/PROJECT.md (updated 2026-12-13)
 
 **Core value:** Calm, premium, fully theme-customizable gameplay with zero friction — no ads, no coins, no pushy subscriptions, no required accounts.
-**Current focus:** Phase 20 — Personal Home
+**Current focus:** Phase 20.1 — Pieces in Every Game
 
 ## Current Position
 
-2026-12-13: Plan 20-16 fixed G-20-8 on `feat/personal-home`. Gabe confirmed UAT 8. All nine checks and the GSD verification gate passed. Transition confirmation is pending.
+2026-12-13: Plan 20-16 fixed G-20-8 on `feat/personal-home`. Gabe confirmed UAT 8. All nine checks and the GSD verification gate passed. Merged into `2.0` at 833bc03. Phase 20.1 starts with Minesweeper, Nonogram and Math Crossword.
 
 2026-12-01: Phase 19 closed by Gabe without the sketch 010 walkthrough (NAV-20 waived). Navigation variant D stands on the 2026-11-26 decision. Phase 20 has nothing owed before execution.
 
@@ -67,9 +67,9 @@ a portrait window after rotation). Evidence:
 `Docs/audits/v1.6-layout-2026-09-09/README.md`.
 The previous closure audit below did not catch these regressions.
 
-Phase: 20 (Personal Home) — VERIFYING
-Plan: 16 of 16
-Status: Verified on feat/personal-home, awaiting transition confirmation
+Phase: 20.1 — Pieces in Every Game
+Plan: Not started
+Status: Ready to plan
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
 replaced by the phase tracker above on 2026-11-26): hint fixes and Math
@@ -78,7 +78,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-13 — All nine UAT checks passed, security review complete
+Last activity: 2026-12-13 — Phase 20 complete, transitioned to Phase 20.1
 
 ### How to read the zeroed progress block
 
@@ -152,7 +152,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 
 **Velocity:**
 
-- Total plans completed: 63
+- Total plans completed: 79
 - Average duration: —
 - Total execution time: 0 hours
 
@@ -170,6 +170,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | 18 | 4 | - | - |
 | 19.1 | 9 | - | - |
 | 19.2 | 9 | - | - |
+| 20 | 16 | - | - |
 
 **Recent Trend:**
 
@@ -650,8 +651,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-13T20:24:29Z
-Stopped at: Phase 20 verified, awaiting transition confirmation
+Last session: 2026-12-13T20:28:51Z
+Stopped at: Phase 20 complete, ready to plan Phase 20.1
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z

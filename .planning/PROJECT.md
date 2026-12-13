@@ -2,7 +2,7 @@
 
 ## Current milestone · 2.0 Personal Home
 
-Help first-time players choose a game and returning players reach their favorite mode or exact unfinished board. Preserve access to all eleven games and the Video Mode experience. The [roadmap](ROADMAP.md) tracks the five phases and release evidence.
+Help first-time players choose a game and returning players reach their favorite mode or exact unfinished board. Preserve access to all eleven games and the Video Mode experience. The [roadmap](ROADMAP.md) tracks the nine phases and release evidence.
 
 ## Historical milestone: v1.5 Endless Arcade Primitive
 
@@ -43,7 +43,7 @@ everything else fails, this differentiator must not.
 
 ### Validated
 
-(None yet — ship to validate)
+- HOME-20 passed all nine Phase 20 acceptance checks on 2026-12-13. The Home and Library tabs, direct resume, ordered pins and backup support are on `2.0` pending release.
 
 ### Active
 
@@ -191,6 +191,7 @@ everything else fails, this differentiator must not.
 | Mini-board faces use the locked Color look (Phase 19.2) | Gabe picked it on device from the SwiftUI candidates; a game's own board is the face of its piece, a saved game shows its real position, and one other tile at a time plays its scripted opening behind the motion gate | Built on the existing drawer grid for all eleven games, debug look switch removed; UAT passed 5/5 on device 2026-12-01, including Reduce Motion, Loud-preset red suits and largest text |
 | Color faces may hide a Minesweeper flag and a Math Crossword given (Phase 19.2 UAT, item 2) | At 78 and 96 pt a flag draws like a hidden cap and a given shares a blank's fill; Gabe accepted this rather than adding distinct styles | Stands; revisit only if the faces grow larger in Phase 20 |
 | Phase 19 closed without the sketch 010 walkthrough (2026-12-01) | Gabe's call: navigation variant D and the pieces language stand on his 2026-11-26 review; an observed walkthrough would have gated Phase 20 | NAV-20 waived, not tested. A player failing to find a game in Library on device is the signal to revisit |
+| Stacked Home and Library (Phase 20) | Continue opens the newest saved board directly. With no saves, Featured skips pinned games so players see a different choice. | Accepted on device 2026-12-13 |
 
 ## Evolution
 
@@ -210,4 +211,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-01 — Phase 19.2 complete: mini-board faces for all eleven games, locked Color look, passed on device; next is Phase 20, Personal Home*
+*Last updated: 2026-12-13 — Phase 20 complete. Phase 20.1 brings the pieces design into play across all eleven games.*
