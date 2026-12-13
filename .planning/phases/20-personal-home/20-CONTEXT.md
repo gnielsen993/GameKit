@@ -51,9 +51,9 @@ the walkthrough's task 3.
 ## Implementation Decisions
 
 ### The mini-board
-- **D-01:** [informational] (moved to 19.2) A saved game's face shows real data, cropped to stay legible, never invented. Where the whole board fits at tile size, show the whole board (Merge 4x4, Five Letter's guess rows, Word Grid, small Nonograms). Where it does not, show a true crop of the real position (for example one real Sudoku 3x3 box with the player's digits, a 5x5 Minesweeper window on the edge being worked, the real top cards for Klondike and FreeCell). Rejected: the whole board always (unreadable specks for Sudoku and large Minesweeper) and a fixed face plus a progress mark (gives up `DESIGN.md` §0 rule 4).
+- **D-01 [informational]:** (moved to 19.2) A saved game's face shows real data, cropped to stay legible, never invented. Where the whole board fits at tile size, show the whole board (Merge 4x4, Five Letter's guess rows, Word Grid, small Nonograms). Where it does not, show a true crop of the real position (for example one real Sudoku 3x3 box with the player's digits, a 5x5 Minesweeper window on the edge being worked, the real top cards for Klondike and FreeCell). Rejected: the whole board always (unreadable specks for Sudoku and large Minesweeper) and a fixed face plus a progress mark (gives up `DESIGN.md` §0 rule 4).
 - **D-02:** [informational] (moved to 19.2) Each game supplies a small pure function from its save state to a face model, with tests in the same commit (CLAUDE.md §5). One shared view draws every face. No new stored data: every save state already holds the full position.
-- **D-03:** [informational] (moved to 19.2) A face with no save shows a fixed, authored opening position for that game, and plays a short scripted loop (three to five moves, stored as data, as sketch 011 did). No engine runs on Home or Library. All eleven games get an opening and a script in this phase.
+- **D-03 [informational]:** (moved to 19.2) A face with no save shows a fixed, authored opening position for that game, and plays a short scripted loop (three to five moves, stored as data, as sketch 011 did). No engine runs on Home or Library. All eleven games get an opening and a script in this phase.
 - **D-04:** (mapper side moved to 19.2; still binds how Home uses faces) A saved face never moves. It is the player's real board, and animating it would show moves they did not make. Self-play applies only to unsaved faces: suggestions, Featured, pins on a mode with no save, and Library tiles.
 - **D-05:** (playback built in 19.2; still binds Home and Library) On any one screen at most one face plays at a time, slowly (`DESIGN.md` §0 rule 4). With animations off or Reduce Motion on, faces hold their opening position and nothing else changes.
 
@@ -115,7 +115,7 @@ the walkthrough's task 3.
 - `.planning/v2.0-VISION.md` §7 — the Home and identity quality gate
 - `.planning/v2.0-VISION.md` §9 — open decisions 2 and 3, answered here by D-06 and D-15
 - `.planning/ROADMAP.md` — "Phase 20: Personal Home" and row 20 of the 2.0 delivery sequence table, including the walkthrough note under the table
-- `.planning/REQUIREMENTS.md` — HOME-20, and LANG-20 (the mini-board half is still open and closes here)
+- `.planning/REQUIREMENTS.md` — HOME-20 (LANG-20 closed 2026-12-01 when Phase 19.2 passed on device; not this phase's)
 
 ### Approved references (HTML sketches: take the decisions, build natively)
 - `.planning/sketches/010-home-library-navigation/index.html` and `README.md` — variant D, the save-slot model, the walkthrough tasks and tap log

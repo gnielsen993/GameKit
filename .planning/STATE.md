@@ -1,33 +1,35 @@
 ---
 gsd_state_version: "1.0"
 milestone: v2.0
-current_phase: "20"
-current_phase_name: Personal Home
-status: ready_to_plan
-stopped_at: Phase 19.2 complete, ready to plan Phase 20
-last_updated: "2026-12-01T21:01:43.806Z"
-last_activity: 2026-12-01
-last_activity_desc: Phase 19.2 complete (UAT 5/5 on device), transitioned to Phase 20
-state_head: c8351d99553da6ea64f2d05464851b958eb824c7
-progress:
-  total_phases: 27
-  completed_phases: 11
-  total_plans: 89
-  completed_plans: 81
-  percent: 41
 milestone_name: Personal Home
+current_phase: 20.1
+current_phase_name: Pieces in Every Game
+status: planning
+stopped_at: Phase 20 complete, ready to plan Phase 20.1
+last_updated: "2026-12-13T20:28:51Z"
+last_activity: 2026-12-13
+last_activity_desc: Personal Home accepted and merged into 2.0
+progress:
+  total_phases: 9
+  completed_phases: 4
+  total_plans: 34
+  completed_plans: 34
+  percent: 44
+state_head: 833bc039a8c0ca5786f38f68f9bd2fe3de7ffcfa
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-01)
+See: .planning/PROJECT.md (updated 2026-12-13)
 
 **Core value:** Calm, premium, fully theme-customizable gameplay with zero friction — no ads, no coins, no pushy subscriptions, no required accounts.
-**Current focus:** Phase 20 — Personal Home
+**Current focus:** Phase 20.1 — Pieces in Every Game
 
 ## Current Position
+
+2026-12-13: Plan 20-16 fixed G-20-8 on `feat/personal-home`. Gabe confirmed UAT 8. All nine checks and the GSD verification gate passed. Merged into `2.0` at 833bc03. Phase 20.1 starts with Minesweeper, Nonogram and Math Crossword.
 
 2026-12-01: Phase 19 closed by Gabe without the sketch 010 walkthrough (NAV-20 waived). Navigation variant D stands on the 2026-11-26 decision. Phase 20 has nothing owed before execution.
 
@@ -65,8 +67,8 @@ a portrait window after rotation). Evidence:
 `Docs/audits/v1.6-layout-2026-09-09/README.md`.
 The previous closure audit below did not catch these regressions.
 
-Phase: 20 — Personal Home
-Plan: Not started (context and research done)
+Phase: 20.1 — Pieces in Every Game
+Plan: Not started
 Status: Ready to plan
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -76,7 +78,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-01 — Phase 19.2 complete, transitioned to Phase 20
+Last activity: 2026-12-13 — Phase 20 complete, transitioned to Phase 20.1
 
 ### How to read the zeroed progress block
 
@@ -150,7 +152,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 
 **Velocity:**
 
-- Total plans completed: 63
+- Total plans completed: 79
 - Average duration: —
 - Total execution time: 0 hours
 
@@ -168,6 +170,7 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | 18 | 4 | - | - |
 | 19.1 | 9 | - | - |
 | 19.2 | 9 | - | - |
+| 20 | 16 | - | - |
 
 **Recent Trend:**
 
@@ -280,6 +283,18 @@ These are non-code tasks. v1.2 code work proceeds on a separate phase set; resum
 | Phase 19.2 P07 | 67min | 2 tasks | 9 files |
 | Phase 19.2 P08 | 59min | 2 tasks | 2 files |
 | Phase 19.2 P09 | about 2h (two sessions) | 2 tasks | 26 files |
+| Phase 20 P01 | 15 min | 1 tasks | 17 files |
+| Phase 20 P02 | 87 min | 2 tasks | 10 files |
+| Phase 20 P03 | 18 min | 2 tasks | 21 files |
+| Phase 20 P04 | 20min | 2 tasks | 18 files |
+| Phase 20 P05 | 57min | 2 tasks | 17 files |
+| Phase 20 P06 | 28min | 2 tasks | 16 files |
+| Phase 20 P07 | 14min | 3 tasks | 11 files |
+| Phase 20 P08 | 76 min | 2 tasks | 14 files |
+| Phase 20 P09 | 136min | 2 tasks | 10 files |
+| Phase 20 P10 | 400min (interrupted; verification re-run) | 2 tasks | 12 files |
+| Phase 20 P11 | 91min | 2 tasks | 14 files |
+| Phase 20 P13 | about 4h | 2 tasks | 32 files |
 
 ## Accumulated Context
 
@@ -575,6 +590,39 @@ Recent decisions affecting current work:
 - [Phase 19.2]: 19.2-09: Color is the only face palette in every build; Paper, Ink and the DEBUG switch are deleted
 - [Phase 19.2]: 19.2-09: tiles of 78 pt and smaller draw a compact window (Minesweeper 4x4 inside its 5x5, Merge 3x3 by most tiles); cards too small for rank and suit draw one red or black suit; empty foundations are a faint muted slot
 - [Phase 19.2]: 19.2-09: DESIGN.md 3.9 and the phase documents were committed on 2.0 per the run's instruction; carry them to main at phase close
+- [Phase 20]: Resume without asking is GameLaunch(route, SaveEntry) plus SaveResumable.consumePendingSave, called right after each game's save read (20-01)
+- [Phase 20]: 20-01 committed on the 2.0 line, not feat/personal-home (orchestrator instruction); later plans' branch step needs a decision
+- [Phase 20]: Root-pinned UI assertions expect Home selected on a returning launch and Library selected after Back from a Library-launched game
+- [Phase 20]: DEBUG launch argument --start-tab library is read once by RootTabView.initialTab inside #if DEBUG; Release always starts on Home (D-15)
+- [Phase 20]: 20-03: back control's VoiceOver label is plain Back (true from either tab); Upcoming opens in place below a flat Library row; RootSheet is the single sheet owner
+- [Phase 20]: 20-04: FreeCell consumes the pending save after its Deal # check, so no deal-entry sheet can open over a resumed board
+- [Phase 20]: 20-04: FreeCell's resume route is read from the save: known difficulty gives .random(d), otherwise .deal(dealNumber), never .enterDeal
+- [Phase 20]: 20-05: an unfinished Five Letter Daily from an earlier day appears in Continue and resumes as the game resumes it (Continue mirrors the game, D-20); shown to Gabe in 20-12
+- [Phase 20]: 20-05: Five Letter, Word Grid and Math Crossword consume the pending save inside the view model init, right after the existing read, so no dialog frame is drawn
+- [Phase 20]: 20-06: SavedGamesSnapshot and SavedFace stay main-actor isolated; GameRoute's Equatable conformance is main-actor isolated
+- [Phase 20]: 20-06: See all reloads its list on every appearance and releases it on disappearance
+- [Phase 20]: 20-06: working sizes lead 120 pt, Continue pieces 88 pt, See all rows 44 pt; settled in 20-12
+- [Phase 20]: Pin format confirmed by Gabe 2026-12-02 (option A): GameKind raw value plus the mode's save-slot suffix (dotted for Sudoku and Nonogram, deal for FreeCell Deal #); backup stays version 3; chip ids never stored
+- [Phase 20]: Pins are preferences in UserDefaults gamekit.pins: survive Reset stats, not synced; a backup applies stats first, then pins only on success; a backup without pins leaves them; over six keeps the first six
+- [Phase 20]: SaveSlotCatalog.key(opening:) matches on game and save name (modeKey), not the literal route, so Math Crossword chips (Easy) find their slot (easy)
+- [Phase 20]: 20-08: A whole-game pin wears the game's newest saved face (In progress), else its opening captioned All modes; Stack and Snake carry no caption
+- [Phase 20]: 20-08: At six pins every control that would add a pin is disabled with a hint and the panel shows one line; no alert, sheet or toast
+- [Phase 20]: 20-08: Mode panel chip grids are adaptive at 140 pt (two columns on iPhone, room for the 44 pt pin toggle), one column at accessibility sizes
+- [Phase 20]: 20-08: Pinned is three to a row at 88 pt, two at accessibility sizes; titles bind the middle dot to the preceding word; sizes settle in 20-12
+- [Phase 20]: 20-08: Home takes PinStore as a prop from the root; a whole-game pin raises RootSheet.modePanel, whose chip closes the sheet and pushes on Home's stack
+- [Phase 20]: 20-09: one custom DragGesture (no long press) reorders pins on every supported system; it passed the touch spike on iPhone 17 iOS 27.2 and iPhone SE iOS 18.5, so reorderable() waits for an iOS 27 deployment target
+- [Phase 20]: 20-09: one PieceAction list drives both the long-press menu and the VoiceOver actions on Home pieces and Library tiles; disabled items show their reason in the menu only
+- [Phase 20]: 20-09: the Edit remove control is neutral, not red, because it removes a shortcut and never a game (D-20); shown to Gabe in 20-12
+- [Phase 20]: 20-10: Best While Watching starts as Merge, Nonogram, Sudoku and FreeCell, held in GameDescriptor.watchFriendly; shown to Gabe in 20-12
+- [Phase 20]: 20-10: Featured is Minesweeper Easy, the lead of a Home with no saves
+- [Phase 20]: 20-10: Suggestions are the first three unsaved, unpinned games in Library order that are neither watch-friendly nor Featured
+- [Phase 20]: Three DEBUG Home arrangements for Gabe's on-device pick: Stacked (lead 120, sections 88), Shelf (lead 140, flat Jump back in and Discover blocks, 72/76 pt three-column grids), Pins first (lead 104 beside Continue 72, Pinned 120 two across, shelves 104)
+- [Phase 20]: DEBUG fixture states (First visit, Returning 5 saves/3 pins, Heavy 9 saves/6 pins) live in gamekit.debug.homeFixtures.<state>; Home launches nothing and raises no mode panel there; Library stays real
+- [Phase 20]: Lead and Continue titles bind the middle dot to the word before it, as Pinned does (display only)
+- [Phase 20]: 20-13: Five Letter Daily is offered on Home only on its own day; applied in the snapshot, Library and the game unchanged (Gabe call 8)
+- [Phase 20]: 20-13: a pin hides from Home while a save it would open is offered; Edit lists every pin; PinStore untouched (supersedes call 3)
+- [Phase 20]: 20-13: pin title is the game on one line, mode in the caption; Home titles break only between ' · ' parts
+- [Phase 20]: 20-13: Best while watching caption is Self-paced; panel text uses textPrimary, game color on glyphs only
 
 ### Pending Todos (none open — closed 2026-11-21)
 
@@ -603,8 +651,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-01T18:42:07.830Z
-Stopped at: Phase 19.2 complete, ready to plan Phase 20
+Last session: 2026-12-13T20:28:51Z
+Stopped at: Phase 20 complete, ready to plan Phase 20.1
 Resume file: None
 
 **Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
