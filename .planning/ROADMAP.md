@@ -19,9 +19,9 @@ GameKit ships in named, append-only milestones. Phase numbering never resets —
 
 ### 2.0 delivery sequence
 
-**Next action as of December 12.** Run `$gsd-verify-work 20` on `feat/personal-home`.
-All 15 plans have summaries. The nine device checks and product decisions remain
-open in `20-UAT.md`. Follow the merge and planning sync in `20-15-SUMMARY.md`
+**Next action as of December 12.** Run `$gsd-execute-phase 20 --gaps-only` on `feat/personal-home`.
+Eight checks passed. Plan 20-16 addresses the remaining Featured duplication
+in UAT 8. Recheck with `$gsd-verify-work 20`. Follow the merge and planning sync in `20-15-SUMMARY.md`
 after acceptance. At close, reconcile GSD counters against this milestone and
 check the phase status on both branches. Track acceptance separately from plan counts.
 
@@ -752,7 +752,7 @@ Plans:
   5. A first-time Home shows Featured and suggestions with no empty Pinned or Continue placeholders; Best While Watching appears; Upcoming is a quiet row at the bottom of Library.
   6. Passes fresh install, upgrade from 1.6 with saves, replaced and completed boards, returning from a game, small phone, iPad, accessibility text, Classic and a Loud or Moody preset. Cold start is compared with 1.6 and not materially worse.
   7. Gabe picks the arrangement of Home on device from real SwiftUI candidates.
-**Plans:** 15/15 plans executed, one per wave, on `feat/personal-home` off `2.0`
+**Plans:** 15/16 plans executed, one per wave, on `feat/personal-home` off `2.0`
 
 Plans:
 **Wave 1**
@@ -799,6 +799,9 @@ Plans:
 
 **Wave 15** *(blocked on Wave 14 completion)*
 - [x] 20-15-PLAN.md — Validation sign-off, release notes held, CLAUDE.md §0.5 on main, merge-back steps, fence gate
+
+**Wave 16**
+- [ ] 20-16-PLAN.md — Skip pinned games in Featured and verify direct launch (G-20-8)
 
 ### Phase 20.1: Pieces in Every Game (INSERTED)
 **Goal**: All eleven games speak the `DESIGN.md` §0 language, so the app can ship without one new-looking game among ten old ones.
