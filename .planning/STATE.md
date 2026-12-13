@@ -4,15 +4,15 @@ milestone: v2.0
 milestone_name: Personal Home
 current_phase: 20.1
 current_phase_name: Pieces in Every Game
-status: planning
-stopped_at: Phase 20.1 context gathered
-last_updated: "2026-12-13T21:30:48.347Z"
+status: executing
+stopped_at: Phase 20.1 ready for plan 01
+last_updated: "2026-12-13T22:14:58.684Z"
 last_activity: 2026-12-13
-last_activity_desc: Phase 20.1 context gathered for all four groups
+last_activity_desc: Phase 20.1 planned and checked across 11 waves
 progress:
   total_phases: 9
   completed_phases: 4
-  total_plans: 34
+  total_plans: 48
   completed_plans: 34
   percent: 44
 state_head: 833bc039a8c0ca5786f38f68f9bd2fe3de7ffcfa
@@ -28,6 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-13)
 **Current focus:** Phase 20.1 — Pieces in Every Game
 
 ## Current Position
+
+2026-12-13: Phase 20.1 is ready to execute on `2.0`. Start with Minesweeper. All 14 plans passed review. No implementation or device approvals yet.
 
 2026-12-13: Plan 20-16 fixed G-20-8 on `feat/personal-home`. Gabe confirmed UAT 8. All nine checks and the GSD verification gate passed. Merged into `2.0` at 833bc03. Phase 20.1 starts with Minesweeper, Nonogram and Math Crossword.
 
@@ -69,7 +71,7 @@ The previous closure audit below did not catch these regressions.
 
 Phase: 20.1 — Pieces in Every Game
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
 replaced by the phase tracker above on 2026-11-26): hint fixes and Math
@@ -78,7 +80,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-13 — Phase 20.1 context gathered for all four groups
+Last activity: 2026-12-13 — Phase 20.1 planned and checked across 11 waves
 
 ### How to read the zeroed progress block
 
@@ -651,8 +653,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-13T21:30:48.337Z
-Stopped at: Phase 20.1 context gathered
-Resume file: .planning/phases/20.1-pieces-in-every-game-inserted/20.1-CONTEXT.md
+Last session: 2026-12-13T22:14:58.684Z
+Stopped at: Phase 20.1 ready for plan 01
+Resume file: .planning/phases/20.1-pieces-in-every-game-inserted/20.1-01-PLAN.md
 
-**Planned Phase:** 11 (mines-adoption) — 8 plans — 2026-05-13T23:15:00.903Z
+**Planned Phase:** 20.1 (Pieces in Every Game) — 14 plans — 2026-12-13
