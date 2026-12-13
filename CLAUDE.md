@@ -46,7 +46,7 @@ Ordered by how often a session needs them.
 | Target iOS | 17+ | — |
 | Swift / UI | Swift 6 + SwiftUI | — |
 | Shipped version | `v1.6` (Be Kind + Math Crossword, build 4) — tag `v1.6` marks the uploaded commit; absorbed the never-released 1.5.1 | 2026-11-21 |
-| Current milestone | `2.0` — personal Home (Pinned, Continue Playing, Library); direction in `.planning/v2.0-VISION.md`. Release line `2.0` is cut. Navigation (Home plus Library tab) and the design language (pieces, `DESIGN.md` §0) were approved 2026-11-26; Phase 19.1 built the language in Sudoku and Gabe passed it on device 2026-11-29; Phase 19.2 (mini-board faces for all eleven games, locked Color look) passed on device 2026-12-01; Phase 20 (personal Home) is next, then 20.1–23 follow the roadmap. `MARKETING_VERSION` stays 1.6 until a slice is ready to ship — the vision says version labels are earned at ship time | 2026-12-01 |
+| Current milestone | `2.0` — personal Home (Pinned, Continue Playing, Library); direction in `.planning/v2.0-VISION.md`. Release line `2.0` is cut. Navigation (Home plus Library tab) and the design language (pieces, `DESIGN.md` §0) were approved 2026-11-26; Phase 19.1 built the language in Sudoku and Gabe passed it on device 2026-11-29; Phase 19.2 (mini-board faces for all eleven games, locked Color look) passed on device 2026-12-01; Phase 20 (personal Home) awaits acceptance on `feat/personal-home`. Phase 20.1 carries the identity through play in all eleven games before release. See the roadmap for 21–23. `MARKETING_VERSION` stays 1.6 until a slice is ready to ship. | 2026-12-12 |
 | Shipped games (11) | Minesweeper · Merge · Nonogram · Sudoku · Klondike · FreeCell · Five Letter · Word Grid · Stack · Snake · Math Crossword | 2026-11-21 |
 | Next game (post-MVP) | TBD — Flow / Pattern Memory / Chess puzzles remain roadmap candidates | 2026-06-22 |
 | Icon | 9A.2 Video drawer (unified light / dark / tinted) | 2026-07-18 |
@@ -106,28 +106,38 @@ lowercase `gamekit` (schemes: `gamekit`, `DesignKit`, `SudokuCore`).
 ```bash
 # Build (run from repo root)
 xcodebuild -project gamekit/gamekit.xcodeproj -scheme gamekit \
-  -destination 'platform=iOS Simulator,name=iPhone 17' -quiet build
+  -destination 'platform=iOS Simulator,id=E550B6B2-B04A-4204-B8DA-B64796E9899B' -quiet build
 
-# Test — unit tests (the default; about 5 minutes, 522 tests)
+# Test — unit tests (the default; about 3 minutes, 895 tests, 2026-12-08)
 xcodebuild -project gamekit/gamekit.xcodeproj -scheme gamekit \
-  -destination 'platform=iOS Simulator,name=iPhone 17' -quiet \
+  -destination 'platform=iOS Simulator,id=E550B6B2-B04A-4204-B8DA-B64796E9899B' -quiet \
   -only-testing:gamekitTests test
 
 # Open
 open gamekit/gamekit.xcodeproj
 ```
 
-- **Destination: use `iPhone 17` or `iPhone 17 Pro`.** `iPhone 16` is
-  installed under two runtimes (iOS 18.4 and 18.5) on this machine, so
-  that destination fails to resolve — "Unable to find a device matching
-  the provided destination specifier". Verified 2026-07-26.
-- **A bare `test` with no `-only-testing` also runs all 45 UI tests** —
-  layout audits, the 1.6 closure journeys and App Store screenshot capture.
-  That takes well over 30 minutes and looks hung. Run UI tests by name
+- **Destination: give the simulator by `id=`.** `name=iPhone 17` now
+  resolves under several runtimes on this machine, as `iPhone 16` did
+  before it ("Unable to find a device matching the provided destination
+  specifier"). Ids: iPhone 17 (iOS 27.2) `E550B6B2-B04A-4204-B8DA-B64796E9899B`,
+  iPhone SE 2nd gen (iOS 18.5) `56119D72-B9E6-48BD-88E9-1CF32AA0784B`,
+  iPad (A16) (iOS 27.2) `EFDCE748-7510-4298-BD83-720A7363F37B`; `xcrun simctl
+  list devices` for others. `OS=27.2` with the name also works. Verified
+  2026-12-08.
+- **A bare `test` with no `-only-testing` also runs all 119 UI tests in 13
+  classes** — layout audits, the 1.6 closure journeys, the Home matrix and
+  App Store screenshot capture. One pass of every class on iPhone 17 takes
+  about 2.5 hours and looks hung (2026-12-08). Run UI tests by name
   (`-only-testing:gamekitUITests/<Class>/<test>`) with
   `-parallel-testing-enabled NO`: under parallel clones the 3-second startup
   assertion in `testDelayedStartupShowsProgressFeedback` fails from load
   alone. Verified 2026-11-21.
+- **Wrap long runs in `caffeinate -i`.** A Mac that sleeps mid-run kills
+  the test runner and the agent with it (Phase 20, 2026-12-06). Long class
+  runs also slow the simulator down until queries time out; shut the
+  simulators down (`xcrun simctl shutdown all`) between long runs and
+  rerun a single failure alone before calling it real.
 - Bundle ID for `xcrun simctl uninstall` (see §8.9): `com.lauterstar.gamekit`.
 - Prefer `-quiet`; drop it only when diagnosing a failure.
 - Don't claim "verified" without saying which of {build, test,
