@@ -231,6 +231,47 @@ struct HomeContentTests {
         #expect(home.continueRest.isEmpty)
     }
 
+    @Test("Featured skips the whole game even when only one difficulty is pinned")
+    func featuredSkipsPinnedGame() throws {
+        let mines = PinID(kind: .minesweeper)
+        let easy = try #require(PinID(route: .minesweeper(.easy)))
+        let hard = try #require(PinID(route: .minesweeper(.hard)))
+        for pin in [mines, easy, hard] {
+            let home = HomeContent.make(snapshot: .empty, pins: [pin])
+            #expect(home.lead == .featured(.mathCrossword("Easy")))
+            #expect(home.visiblePinned.map(\.pin) == [pin])
+            #expect(home.suggestions == [.klondike, .fiveLetter, .wordGrid])
+            #expect(home.watching == [.merge, .nonogram, .sudoku, .freeCell])
+        }
+    }
+
+    @Test("Featured follows catalog order through six pins and leaves both discovery rows")
+    func featuredFollowsCatalog() {
+        let kinds: [GameKind] = [.minesweeper, .mathCrossword, .merge, .nonogram, .sudoku, .klondike]
+        let pins = kinds.map { PinID(kind: $0) }
+        let two = HomeContent.make(snapshot: .empty, pins: Array(pins.prefix(2)))
+        #expect(two.lead == .featured(.merge(.winMode)))
+        #expect(two.watching == [.nonogram, .sudoku, .freeCell])
+        #expect(two.suggestions == [.klondike, .fiveLetter, .wordGrid])
+        let full = HomeContent.make(snapshot: .empty, pins: pins)
+        #expect(full.visiblePinned.map(\.pin) == pins)
+        #expect(full == HomeContent.make(snapshot: .empty, pins: pins))
+        guard case .featured(let route) = full.lead else {
+            Issue.record("Expected Featured")
+            return
+        }
+        #expect(route.kind == .freeCell)
+        #expect(!(full.suggestions + full.watching).contains(route.kind))
+    }
+
+    @Test("the newest routed save leads even when its game is pinned")
+    func pinnedSaveStillLeads() {
+        let newest = saved("mines.saveState.easy", route: .minesweeper(.easy), at: 2)
+        let snapshot = SavedGamesSnapshot(newest: [newest, sudoku("older", at: 1)])
+        let home = HomeContent.make(snapshot: snapshot, pins: [PinID(kind: .minesweeper)])
+        #expect(home.lead == .resume(newest))
+    }
+
     @Test("a Sudoku save leaves watching, and with the save leading Minesweeper is suggested in order")
     func sudokuSave() {
         let home = HomeContent.make(snapshot: snapshot(saving: [.sudoku]))

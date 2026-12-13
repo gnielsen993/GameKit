@@ -122,7 +122,7 @@ struct HomeContent: Equatable {
     /// skipped everywhere.
     static func make(snapshot: SavedGamesSnapshot, pins: [PinID] = []) -> HomeContent {
         let routed = snapshot.newest.filter { $0.route != nil }
-        let lead = lead(from: routed)
+        let lead = lead(from: routed, pins: pins)
         let rest = Array(routed.dropFirst().prefix(continueShown - 1))
         let found = discover(snapshot: snapshot, pins: pins, lead: lead)
         return HomeContent(
@@ -219,11 +219,15 @@ struct HomeContent: Equatable {
     }
 
     /// The first save with a route, in the order given (newest first from
-    /// the catalog); otherwise the featured first game.
-    static func lead(from saves: [SavedFace]) -> HomeLead {
+    /// the catalog). With no save, even a mode pin rules out its game.
+    static func lead(from saves: [SavedFace], pins: [PinID] = []) -> HomeLead {
         if let saved = saves.first(where: { $0.route != nil }) {
             return .resume(saved)
         }
-        return .featured(featuredRoute)
+        let pinned = Set(pins.filter(\.isKnown).compactMap(\.kind))
+        guard pinned.contains(featuredRoute.kind) else { return .featured(featuredRoute) }
+        // Parents with modes have no direct route. Six pins leave a choice.
+        let replacement = PinID.catalog.lazy.compactMap(\.route).first { !pinned.contains($0.kind) }
+        return .featured(replacement ?? featuredRoute)
     }
 }
