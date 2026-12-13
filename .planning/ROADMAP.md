@@ -15,7 +15,7 @@ GameKit ships in named, append-only milestones. Phase numbering never resets —
 | **v1.2** | 8 → 13 (incl. 12.1) | Complete (2026-05-14) | Video Mode — optional layout adaptation for PiP video overlays |
 | **v1.5** | 15 → 18 | Shipped 2026-07-10 | Endless Arcade Primitive — real-time loop substrate + Stack + Snake |
 | **v1.6** | none — see note | Shipped (build 4 uploaded 2026-09-10; release confirmed by Gabe 2026-11-21; tag `v1.6`) | Be Kind — assist talkthroughs + repair of the defects that silently punish players |
-| **2.0** | 19 → 23 (incl. 19.1, 19.2, 20.1) | Open. Navigation and design language approved 2026-11-26; Phase 19.1 complete 2026-11-29; Phase 20 split 2026-11-29; Phase 19.2 complete 2026-12-01. Phase 20 built on `feat/personal-home`, awaiting acceptance | Personal Home: Pinned, Continue Playing, Library, value-first onboarding, in the pieces design language |
+| **2.0** | 19 → 23 (incl. 19.1, 19.2, 20.1, 20.2) | Open. Navigation and design language approved 2026-11-26; Phase 19.1 complete 2026-11-29; Phase 20 split 2026-11-29; Phase 19.2 complete 2026-12-01. Phase 20 built on `feat/personal-home`, awaiting acceptance | Personal Home: Pinned, Continue Playing, Library, value-first onboarding, in the pieces design language |
 
 ### 2.0 delivery sequence
 
@@ -35,8 +35,9 @@ guide the next discussions. The approved Stacked layout stays in place.
 | 19.2 · Mini-board faces | Inserted 2026-11-29, split out of Phase 20 after its research showed two phases of work behind one verification boundary. Build the mini-board: a game's own board as the face of its piece. One face model and one shared view; a tested mapper from save state to face for each of the nine saving games; an authored opening and a scripted loop for all eleven; one face playing at a time behind the motion gate; the save-slot catalog. Proven on the existing drawer grid, with no root change, so it does not wait on the walkthrough. | Every mapper is tested for truth, bounds, malformed input and showing nothing the game hides. Faces are legible on Classic and a Loud or Moody preset, the smallest iPhone and accessibility text, and hold still with animations off and Reduce Motion. Gabe picks the look of the faces on device from two or three SwiftUI treatments. |
 | 20 · Personal Home | Build Home and Library as two tabs (sketch 010 variant D) in the pieces language from 19.1, with the faces from 19.2, on a short-lived branch off 2.0. Home leads with one resume action. Derive Continue from the existing per-mode save slots (32 across nine games; FreeCell has one), newest three plus a full list, include Math Crossword, exclude arcade runs, leave the in-game Resume or New prompt as the only replacement decision (amended 2026-11-29: a Continue piece resumes without showing it; see `20-CONTEXT.md` D-07), and retain the grid and existing game destinations. Persist six ordered, mode-aware pins and round-trip them through versioned backup. Add Featured and Best While Watching. | Test fresh install, upgrade from 1.6 with saves, replaced/completed boards, pin ordering after relaunch, backup import, and returning from a game. Compare cold start with 1.6. Exercise small phone, iPad, accessibility text, Classic and a Loud/Moody preset. |
 | 20.1 · Pieces in every game | Inserted 2026-11-26. Bring the ten remaining games into the pieces language in four groups. Review how each feels from entry through ordinary moves, progress and ending on device. | Every game passes the 19.1 criteria. Ship rule: nothing in the pieces language reaches players until all eleven games match. |
+| 20.2 · Be Kind Reimagined | Keep the board still. Give one short nudge, with explanation and reveal available on request. | Gabe reviews Sudoku and Nonogram on device. Verify all seven assisted games for brevity, dismissal, accessibility and record handling. |
 | 21 · First visit and interrupted play | Offer immediate play, an optional Video Mode demonstration and an optional first pin. Reconcile the shipped intro, Settings, stats, sign-in, and Be Kind behavior with new entry paths. | Players can skip setup, start a game, leave, resume, and explain how to play alongside video. Check that equivalent launches from Home and Library preserve hints and assisted records. |
-| 22 · Today on Home, independently deferrable | Five Letter already ships a date-deterministic Daily with a stored result. Surface it as the Today card rather than building a second daily puzzle. Decide whether the result should be recorded for assisted solves, which the shipped code skips. | Today reflects the local date, shows completion after restart and rollover, never disturbs ordinary saves, and shows no penalty for a missed day. Defer if the card misses these criteria. |
+| 22 · Today on Home, independently deferrable | Five Letter already ships a date-deterministic Daily with a stored result. Surface it as the Today card rather than building a second daily puzzle. Use the assisted completion decision from Phase 20.2. | Today reflects the local date, shows completion after restart and rollover, never disturbs ordinary saves, and shows no penalty for a missed day. Defer if the card misses these criteria. |
 | 23 · Identity and release | Decide positioning from first impressions and Video Mode discovery. Align the approved app experience, App Store screenshots and copy, and website. Assess the existing palette after hierarchy testing. | Run the release journeys from a clean install and an upgraded store. Verify eleven games, assist records, accessibility, optional sync and backup. Use the release wrap-up and tag the uploaded commit. Assign the marketing version at ship time. |
 
 Decisions taken 2026-11-26, from Gabe's review of sketches 010 to 012: navigation is variant D (a compact Home with a shelf and a few suggestions, the full grid on a Library tab), and the design language is the pieces direction. The observed player walkthrough in sketch 010 was waived: Gabe closed Phase 19 on 2026-12-01 without running it, on the decisions above. If a player cannot find a game such as FreeCell in Library on device, treat that as a reason to revisit.
@@ -636,6 +637,7 @@ tooling reads. Keep the two in step.
 - [x] **Phase 19.2: Mini-Board Faces** (INSERTED) - A game's own board as the face of its piece, for all eleven games: real saved positions and scripted openings, proven on the existing drawer grid (completed 2026-12-01)
 - [ ] **Phase 20: Personal Home** - Home and Library tabs in the pieces language; Continue from existing save slots; six ordered pins; Featured and Best While Watching
 - [ ] **Phase 20.1: Pieces in Every Game** (INSERTED) - Convert the ten games other than Sudoku; nothing in the new look ships until all eleven match
+- [ ] **Phase 20.2: Be Kind Reimagined** (INSERTED) - Give a short clue on the board and let the player choose how much more to see
 - [ ] **Phase 21: First Visit and Interrupted Play** - Immediate play, optional Video Mode demonstration and first pin; reconcile intro, Settings, stats, sign-in and Be Kind with the new entry paths
 - [ ] **Phase 22: Today on Home** - Surface the existing Five Letter Daily as the Today card; independently deferrable
 - [ ] **Phase 23: Identity and Release** - Positioning, App Store screenshots and copy, website, release journeys, tag
@@ -812,9 +814,21 @@ Plans:
 
 **Plans**: TBD
 
+### Phase 20.2: Be Kind Reimagined (INSERTED)
+**Goal**: Help players find their own next move without losing their place or reading a paragraph.
+**Depends on**: Phase 20.1
+**Requirements**: KIND-20
+**Success Criteria** (what must be TRUE):
+  1. The first tap points to a useful part of the board and gives at most one short sentence. It fits on one line at default text size on the smallest supported phone. Allow wrapping for larger text and translations. No scrolling, repeated record warning or automatic answer.
+  2. Players can ask why, request a reveal where supported or dismiss all guidance. The board stays put and playable. Nothing is filled, moved or submitted without an explicit action.
+  3. Review Sudoku and Nonogram on device with Gabe first. Apply the [game-specific checks](v2.0-VISION.md#9-identity-review-by-phase) across all seven assisted games. Verify useful and unavailable hints, VoiceOver, large text, Video Mode, contrasting presets and reduced feedback settings.
+  4. Explain any record consequence before it applies. Test repeat taps, dismissal, save and resume, assisted wins, personal bests and Five Letter Daily completion. Record the nudge eligibility decision before changing scoring.
+  5. Update DESIGN.md §§6.1 and 7.8 with the approved behavior during implementation. The current words-only dismissal rule changes in this phase.
+**Plans**: TBD
+
 ### Phase 21: First Visit and Interrupted Play
 **Goal**: A new player is playing within seconds and understands Video Mode without being made to set anything up.
-**Depends on**: Phase 20
+**Depends on**: Phase 20.2
 **Requirements**: INTRO-20
 **Success Criteria** (what must be TRUE):
   1. A fresh player can play immediately, skip setup, discover how to play beside video and optionally pin a favorite. Observe first taps and hesitation on the shipped-style flow.
@@ -824,19 +838,19 @@ Plans:
 
 ### Phase 22: Today on Home
 **Goal**: Home shows the existing Five Letter Daily as a calm, finite reason to return.
-**Depends on**: Phase 20
+**Depends on**: Phase 20.2
 **Requirements**: DAILY-20
 **Success Criteria** (what must be TRUE):
   1. Check Today and a Daily pin with yesterday’s unfinished board, across relaunch and local midnight. Apply the Phase 20 Daily decision and protect ordinary saves.
-  2. Decide how assisted results count. Show completion without a missed-day penalty. Defer Today independently if these checks fail.
+  2. Verify the Phase 20.2 assisted result policy. Show completion without a missed-day penalty. Defer Today independently if these checks fail.
 **Plans**: TBD
 
 ### Phase 23: Identity and Release
 **Goal**: The shipped app, its store page and its website present one identity, and the release is tagged.
-**Depends on**: Phases 20, 20.1 and 21 (22 optional)
+**Depends on**: Phases 20, 20.1, 20.2 and 21 (22 optional)
 **Requirements**: SHIP-20
 **Success Criteria** (what must be TRUE):
   1. Observe a fresh player choosing a game, playing and returning. Record what they recognize across games and whether they discover Video Mode. Test hierarchy before considering a palette change.
-  2. Confirm PLAY-20 across all eleven games. Run clean-install and upgrade journeys including accessibility, assists, optional sync and backup.
+  2. Confirm PLAY-20 across all eleven games and KIND-20 across the seven with hints. Run clean-install and upgrade journeys including accessibility, assists, optional sync and backup.
   3. Align positioning, screenshots, copy and website with the reviewed build. Follow WRAPUP.md and tag the uploaded commit.
 **Plans**: TBD
