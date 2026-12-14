@@ -817,7 +817,7 @@ Plans:
 
 **Wave 1**
 
-- [ ] 20.1-01-PLAN.md — Minesweeper move, progress and result path
+- [x] 20.1-01-PLAN.md — Minesweeper move, progress and result path
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
