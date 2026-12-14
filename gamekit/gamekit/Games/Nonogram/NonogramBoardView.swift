@@ -52,11 +52,8 @@ struct NonogramBoardView: View {
     /// no flash. Forwarded to CellView so the matching cell renders the
     /// red overlay + shake.
     let wrongFlashIdx: Int?
-    /// Most-recent row index that just transitioned to fully-satisfied.
-    /// Drives a brief accent glow on every cell in that row so the
-    /// player gets a visual "completed" beat. Nil → no flash.
-    let flashRow: Int?
-    let flashCol: Int?
+    let feedback: NonogramLineFeedback?
+    let completionCount: Int
     let onTap: (Int, Int) -> Void
     /// Slide-fill callback. Returns `true` if the mutation went through
     /// cleanly. A `false` return aborts the drag — used in Lives mode
@@ -260,7 +257,6 @@ struct NonogramBoardView: View {
                             theme: theme,
                             isInteractive: isInteractive,
                             wrongFlash: wrongFlashIdx == idx,
-                            completionFlash: flashRow == row || flashCol == col,
                             precisionTarget: precisionRow == row && precisionCol == col,
                             hintFillTarget: talkthroughFillHighlight.contains(idx),
                             hintCrossTarget: talkthroughCrossHighlight.contains(idx),
@@ -274,6 +270,17 @@ struct NonogramBoardView: View {
         // player can count cell positions without losing place. Drawn as
         // an overlay on top of the cell grid; doesn't intercept gestures.
         .overlay(superCellRules(cellSize: cellSize).allowsHitTesting(false))
+        .overlay {
+            if let feedback {
+                let x = (CGFloat(feedback.col) + 0.5) * cellSize
+                let y = (CGFloat(feedback.row) + 0.5) * cellSize
+                let left = feedback.rowPath.last.map { CGPoint(x: CGFloat($0) * cellSize, y: y) }
+                let top = feedback.columnPath.last.map { CGPoint(x: x, y: CGFloat($0) * cellSize) }
+                BoardProgressTrace(theme: theme, origin: CGPoint(x: x, y: y),
+                                   ends: [left, top].compactMap { $0 })
+                    .id(completionCount)
+            }
+        }
         // One board-level gesture owns touch targeting and slide-to-fill.
         // A short touch previews the target and commits on lift; a deliberate
         // longer movement becomes an axis-locked smear. Keeping both paths in

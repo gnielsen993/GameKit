@@ -51,23 +51,8 @@ final class NonogramViewModel {
     /// Bumps every time the player attempts a wrong placement in lives mode.
     /// Used as a `.sensoryFeedback(.error)` trigger by the GameView.
     private(set) var wrongAttemptCount: Int = 0
-    /// Bumps every time a row OR column transitions from "not fully
-    /// crossed off" to "fully crossed off". Drives a heavier haptic so
-    /// finishing a line feels distinct from individual cell taps.
-    // Plain `var` (not private(set)) — written by
-    // NonogramViewModel+LineFeedback.swift. Read-only to view callers.
-    var lineCompletionCount: Int = 0
-    /// Tracks already-completed lines so we don't re-fire the haptic on
-    /// every later mutation in an already-finished row/col. Strings are
-    /// `"r<idx>"` / `"c<idx>"` so the same key can't collide between rows
-    /// and columns.
-    var completedLineKeys: Set<String> = []
-    /// Row index of the most-recent line-completion event. Drives a
-    /// 700ms accent-glow on every cell in that row so the player gets a
-    /// visual "you nailed it" beat on top of the haptic. Auto-cleared.
-    var flashRow: Int?
-    /// Column index of the most-recent line-completion event.
-    var flashCol: Int?
+    private(set) var lineCompletionCount = 0
+    private(set) var lineFeedback: NonogramLineFeedback?
     /// Flat index (row * size + col) of the most-recent wrong-tap cell.
     /// Drives the red-flash + shake feedback in CellView. Auto-cleared
     /// ~0.6s after being set.
@@ -490,9 +475,7 @@ final class NonogramViewModel {
         wrongAttemptCount = 0
         lastWrongAttemptIdx = nil
         lineCompletionCount = 0
-        completedLineKeys = []
-        flashRow = nil
-        flashCol = nil
+        lineFeedback = nil
         interactionMode = .place
         livesRemaining = NonogramGameMode.livesPerPuzzle
         lockedCells = []
@@ -618,6 +601,7 @@ final class NonogramViewModel {
         guard currentPuzzle != nil else { return }  // still generating
         let prev = board.cell(row: row, col: col)
         guard prev != next else { return }
+        lineFeedback = nil
 
         let idx = row * difficulty.size + col
 
@@ -674,28 +658,22 @@ final class NonogramViewModel {
 
         board = board.setting(next, atRow: row, col: col)
 
-        // Refresh cross-off ONCE per mutation; both the line-completion
-        // detector below and the view layer reuse the cached masks.
+        // Masks still describe the previous board until refreshCrossOff.
+        let before = completedAxes(row: row, col: col)
         refreshCrossOff()
-        let completedLine = updateLineCompletions(touchedRow: row, touchedCol: col)
-
-        // A line milestone owns the action's tactile response. Ordinary
-        // fills/marks fire only when no row or column completed, preventing
-        // two simultaneous haptics for a single mutation.
-        if !completedLine {
-            switch next {
-            case .filled: placeCount += 1
-            case .marked: markCount += 1
-            case .empty:
-                if prev == .filled { placeCount += 1 } else { markCount += 1 }
-            }
-        }
-
         if let puzzle = currentPuzzle, NonogramWinDetector.isWon(board: board, puzzle: puzzle) {
             completeBoard()
-        } else {
-            saveCurrentState()
+            return
         }
+        if next != .empty {
+            lineFeedback = NonogramLineFeedback(
+                row: row, col: col, before: before, after: completedAxes(row: row, col: col)
+            )
+            if lineFeedback != nil { lineCompletionCount += 1 }
+            else if next == .filled { placeCount += 1 }
+            else { markCount += 1 }
+        }
+        saveCurrentState()
     }
 
     /// Record a wrong-tap event: bump the counter (drives sensoryFeedback),
