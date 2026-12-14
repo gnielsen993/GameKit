@@ -131,7 +131,7 @@ extension MinesweeperGameView {
 
             // End-state overlay — gated on `endCardVisible` so the loss
             // cascade / win confetti finish their pre-roll first.
-            if let outcome = viewModel.terminalOutcome, endCardVisible {
+            if let outcome = terminalPresentationOutcome, endCardVisible {
                 endStateOverlay(outcome: outcome)
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
             }
@@ -269,7 +269,7 @@ extension MinesweeperGameView {
 
             // End-state overlay — same gate as existingLayout so the loss
             // cascade / win confetti finish their pre-roll first.
-            if let outcome = viewModel.terminalOutcome, endCardVisible {
+            if let outcome = terminalPresentationOutcome, endCardVisible {
                 endStateOverlay(outcome: outcome)
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
             }

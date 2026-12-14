@@ -80,6 +80,17 @@ struct MinesweeperGameView: View {
 
     var theme: Theme { themeManager.theme(using: colorScheme) }
 
+    /// A DEBUG launch argument can present a terminal surface for UI tests
+    /// without mutating an engine board. Release builds only ever observe the
+    /// real game state.
+    var terminalPresentationOutcome: GameOutcome? {
+        #if DEBUG
+        viewModel.testTerminalOutcome ?? viewModel.terminalOutcome
+        #else
+        viewModel.terminalOutcome
+        #endif
+    }
+
     /// `.resume` when Home's Continue piece opened this board (D-07).
     private let entry: SaveEntry
 
@@ -200,6 +211,7 @@ struct MinesweeperGameView: View {
                 lossWrongFlagsPopped = false
                 endCardVisible = false
                 showConfetti = false
+                bannerDismissed = false
             case .flagging:
                 break
             }
@@ -213,6 +225,11 @@ struct MinesweeperGameView: View {
             let stats = GameStats(modelContext: modelContext)
             viewModel.attachGameStats(stats)
             viewModel.consumePendingSave(entry)
+            #if DEBUG
+            if viewModel.testTerminalOutcome != nil {
+                endCardVisible = true
+            }
+            #endif
         }
         .gameDrawerDialog(
             isPresented: viewModel.pendingSaveState != nil,
@@ -272,35 +289,7 @@ struct MinesweeperGameView: View {
 
     @ViewBuilder
     func endStateOverlay(outcome: GameOutcome) -> some View {
-        // P13 user override 2026-05-14: banner is the win/loss surface in
-        // ALL modes (Video Mode On AND Off). EndStateCard is no longer
-        // rendered from the body — kept on disk for now but unreferenced.
-        videoModeEndBanner(outcome: outcome)
-    }
-
-    /// Legacy v1.0 full-screen end-state overlay. Retained for reference /
-    /// rollback only — no longer rendered from `body` after the P13 user
-    /// override moved all paths to the banner.
-    @ViewBuilder
-    private func offPathEndStateOverlay(outcome: GameOutcome) -> some View {
-        ZStack {
-            Rectangle()
-                .fill(theme.colors.background.opacity(0.85))
-                .ignoresSafeArea()
-                .accessibilityHidden(true)
-
-            MinesweeperEndStateCard(
-                theme: theme,
-                outcome: outcome,
-                elapsed: viewModel.frozenElapsed,
-                lossContext: viewModel.lossContext,
-                onRestart: { viewModel.restart() },
-                onChangeDifficulty: {
-                    showDifficultyPicker = true
-                },
-                onRetryBoard: { viewModel.retryCurrentBoard() }
-            )
-        }
+        terminalPieceOverlay(outcome: outcome)
     }
 
     private func difficultyDisplayName(_ d: MinesweeperDifficulty) -> String {

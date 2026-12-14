@@ -155,6 +155,11 @@ final class MinesweeperViewModel {
     /// Treated as read-only by external callers; Persistence extension writes.
     var gameStats: GameStats?
 
+    /// The persistence boundary's answer for the current terminal win. A
+    /// result is shown only when `GameStats` actually wrote a best time.
+    /// Reset paths clear it with the rest of the terminal presentation.
+    var terminalRecord: RecordResult? = nil
+
     // MARK: - Derived presentations (no caching — recomputed per access)
 
     var minesRemaining: Int {
@@ -384,24 +389,12 @@ final class MinesweeperViewModel {
         reveal(at: choice)
     }
 
-    /// True when the current game is a replay of a board the player has
-    /// already lost. Its result is recorded like any other game, but it can
-    /// never set a best time — see `retryCurrentBoard()`.
+    /// A replayed, previously exposed board never competes for a best time.
     private(set) var isReplayingBoard = false
 
-    /// Replay the board that was just lost, mines in the same places.
-    ///
-    /// The honest alternative to a revive. The loss is already recorded and
-    /// the run is over; this is "let me see how that one should have gone"
-    /// rather than a second chance at the same run.
-    ///
-    /// Two things make it work. The state goes straight to `.playing`, not
-    /// `.idle` — the `.idle` branch in `reveal(at:)` is the only path that
-    /// calls `BoardGenerator.generate`, so entering it would discard the very
-    /// layout we are trying to keep, and would also re-roll first-tap safety
-    /// against a different board. And the result cannot set a record: the
-    /// loss cascade has already shown the player every mine, so a replayed
-    /// win is a walk-through, not a time worth keeping.
+    /// Replay the lost layout directly in `.playing` so first-tap generation
+    /// does not reroll it. This is a walkthrough after mines were revealed,
+    /// not a second chance at the recorded run.
     func retryCurrentBoard() {
         guard case .lost = gameState else { return }
         clearSavedState()
@@ -420,6 +413,7 @@ final class MinesweeperViewModel {
         gameState = .playing
         flaggedCount = 0
         lossContext = nil
+        terminalRecord = nil
         timerAnchor = clock()
         pausedElapsed = 0
         phase = .idle
@@ -436,6 +430,7 @@ final class MinesweeperViewModel {
         board = Self.idleBoard(for: difficulty)
         gameState = .idle
         isReplayingBoard = false
+        terminalRecord = nil
         assistsUsed = 0
         activeHint = nil
         hintFoundNothing = false

@@ -25,6 +25,7 @@ final class PiecesMinesweeperTests: XCTestCase {
         let tabs = RootTabs(app)
         XCTAssertTrue(tabs.bar.waitForExistence(timeout: 5), "Back returns to the tab root")
         XCTAssertTrue(tabs.isSelected("Home"), "Home remains selected after the game journey")
+        app.terminate()
     }
 
     /// CLAUDE.md §8.12: the hidden-cap treatment stays legible on the
@@ -58,14 +59,17 @@ final class PiecesMinesweeperTests: XCTestCase {
         let app = launchMinesweeperFromHome(arguments: ["--minesweeper-test-win"])
         let primary = app.buttons["minesweeper.endCard.primary"]
         let secondary = app.buttons["minesweeper.endCard.secondary"]
+        let difficulty = app.buttons["minesweeper.endCard.difficulty"]
         let viewBoard = app.buttons["minesweeper.endCard.viewBoard"]
 
         XCTAssertTrue(primary.waitForExistence(timeout: 3), "win primary appears without a pre-roll")
         XCTAssertTrue(secondary.exists, "win has a Back piece")
+        XCTAssertTrue(difficulty.exists, "difficulty remains reachable from the terminal card")
         XCTAssertTrue(viewBoard.exists, "board inspection stays a quiet action")
         let window = app.windows.firstMatch.frame
         XCTAssertTrue(window.contains(primary.frame), "primary is not clipped")
         XCTAssertTrue(window.contains(secondary.frame), "secondary is not clipped")
+        XCTAssertTrue(window.contains(difficulty.frame), "difficulty piece is not clipped")
         XCTAssertTrue(window.contains(viewBoard.frame), "View board is not clipped")
 
         viewBoard.tap()
@@ -73,6 +77,59 @@ final class PiecesMinesweeperTests: XCTestCase {
         XCTAssertTrue(app.buttons["Back"].exists, "the ordinary game back action remains available")
         app.buttons["Back"].tap()
         XCTAssertTrue(RootTabs(app).bar.waitForExistence(timeout: 5), "Back returns to Home")
+        app.terminate()
+    }
+
+    func testLossTerminalNamesTheCauseAndKeepsRetryPrimary() {
+        let app = launchMinesweeperFromHome(arguments: ["--minesweeper-test-loss"])
+        let primary = app.buttons["minesweeper.endCard.primary"]
+        XCTAssertTrue(primary.waitForExistence(timeout: 3))
+        XCTAssertEqual(primary.label, "Try this board again")
+        XCTAssertTrue(app.staticTexts["Mine hit"].exists)
+        XCTAssertTrue(app.staticTexts["3 safe cells left"].exists)
+        app.terminate()
+    }
+
+    /// The same centered card must survive both a large and a small Video
+    /// Mode layout. A primary tap is exercised in each case.
+    func testTerminalPrimaryPieceInVideoModes() {
+        for zone in ["largeTop", "smallBottomLeft"] {
+            let app = launchMinesweeperFromHome(arguments: [
+                "--minesweeper-test-win",
+                "-gamekit.videoModeEnabled", "YES",
+                "-gamekit.videoModeLocation", zone
+            ])
+            let primary = app.buttons["minesweeper.endCard.primary"]
+            XCTAssertTrue(primary.waitForExistence(timeout: 3), zone)
+            primary.tap()
+            XCTAssertTrue(primary.waitForNonExistence(timeout: 3), "primary starts a new board in \(zone)")
+            app.terminate()
+        }
+    }
+
+    /// Terminal pieces need the same four-preset contrast audit as the board.
+    func testTerminalPiecesAcrossContrastingPresets() {
+        for (preset, mode) in [
+            ("classicMuted", "light"),
+            ("dracula", "dark"),
+            ("voltage", "dark"),
+            ("lavender", "light")
+        ] {
+            let app = launchMinesweeperFromHome(arguments: [
+                "--minesweeper-test-win",
+                "-designkit.theme.preset", preset,
+                "-designkit.theme.mode", mode
+            ])
+            let primary = app.buttons["minesweeper.endCard.primary"]
+            XCTAssertTrue(primary.waitForExistence(timeout: 3), preset)
+            let window = app.windows.firstMatch.frame
+            XCTAssertTrue(window.contains(primary.frame), "primary stays visible in \(preset)")
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "minesweeper-terminal-\(preset)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            app.terminate()
+        }
     }
 
     /// Flagging must remain neutral: a flag is a player commitment, never a
@@ -95,6 +152,7 @@ final class PiecesMinesweeperTests: XCTestCase {
         XCTAssertTrue(flagged.waitForExistence(timeout: 2))
         XCTAssertFalse(flagged.label.localizedCaseInsensitiveContains("correct"))
         XCTAssertFalse(flagged.label.localizedCaseInsensitiveContains("mine"))
+        app.terminate()
     }
 
     /// Compact Video Mode is the tightest pill placement on an iPhone SE.
@@ -109,6 +167,7 @@ final class PiecesMinesweeperTests: XCTestCase {
         XCTAssertTrue(window.contains(pill.frame), "compact mode pill stays fully inside the viewport")
         XCTAssertGreaterThan(pill.frame.minY, window.minY, "pill does not collide with top chrome")
         XCTAssertLessThan(pill.frame.maxY, window.maxY, "pill does not sit flush with or beyond the bottom edge")
+        app.terminate()
     }
 
     private func launchMinesweeperFromHome(arguments: [String] = []) -> XCUIApplication {

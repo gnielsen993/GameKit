@@ -41,19 +41,17 @@ struct MinesweeperModePill: View {
             }
             .feedbackAnimation(.spring(response: 0.3, dampingFraction: 0.82), value: mode)
             .padding(theme.spacing.xs)
-            .background(
-                Capsule().fill(theme.colors.surface)
-            )
-            .overlay(
-                Capsule().stroke(theme.colors.border, lineWidth: 1)
-            )
-            .chipShadow()
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.piece(
+            theme: theme,
+            shape: .capsule,
+            size: compact ? .compact : .regular
+        ))
         .accessibilityLabel(Text(String(localized: "Toggle mode")))
         .accessibilityValue(Text(mode == .reveal ? String(localized: "Reveal") : String(localized: "Flag")))
         .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(.isSelected)
     }
 
     @ViewBuilder

@@ -2,25 +2,14 @@
 //  MinesweeperEndStateCard.swift
 //  gamekit
 //
-//  End-state overlay shown after win or loss. Composed DKCard (D-01) — the
-//  card itself supplies radii.card, spacing.l outer padding, surface fill,
-//  and border stroke (DKCard.swift); this view contributes content composition only.
+//  Centered terminal piece surface shared by every Minesweeper layout.
 //
 //  Phase 3 invariants (per D-01..D-04, UI-SPEC §Copywriting):
-//    - Outcome title tinted theme.colors.success (win) / theme.colors.danger
-//      (loss); body text stays theme.colors.textPrimary so the card reads
-//      identically across all 6 audit presets (CLAUDE.md §8.12 + D-04).
-//    - Loss surfaces "X mines hit / Y safe cells left" educational line
-//      (D-03 part 3).
-//    - Two buttons via DKButton — Restart (.primary) and Change difficulty
-//      (.secondary). Do NOT redeclare button styles (PATTERNS §"DKButton
-//      primary/secondary").
-//    - Refined D-03 (W-02): "Change difficulty" calls viewModel.restart() via
-//      the onChangeDifficulty closure (resets to fresh idle, same difficulty);
-//      user changes difficulty via the toolbar Menu themselves. Sheet-presented
-//      picker deferred to P5.
-//    - No tap-to-dismiss on the backdrop (D-02). Backdrop dim is the GameView's
-//      job (Plan 04); this card renders content only.
+//    - Win leads with the frozen time and only names a best time when the
+//      persistence boundary reports one; loss leads with its cause.
+//    - Primary and secondary actions are raised pieces; View board remains a
+//      quiet text action so it does not compete with the next move.
+//    - No tap-to-dismiss on the backdrop. The card owns content only.
 //
 
 import SwiftUI
@@ -30,80 +19,92 @@ struct MinesweeperEndStateCard: View {
     let theme: Theme
     let outcome: GameOutcome                // .win or .loss (defined in MinesweeperViewModel.swift, Plan 02)
     let elapsed: TimeInterval
-    let lossContext: LossContext?           // populated only when outcome == .loss
-    let onRestart: () -> Void
+    let lossContext: LossContext?
+    /// The persistence boundary, not the view, decides whether this was a new best.
+    var record: RecordResult? = nil
+    let onPrimary: () -> Void
+    let onBack: () -> Void
     let onChangeDifficulty: () -> Void
-    /// Offered only after a loss: replay the same mine layout. nil hides it.
-    var onRetryBoard: (() -> Void)? = nil
+    let onDismiss: () -> Void
 
     var body: some View {
         DKCard(theme: theme) {
-            VStack(spacing: theme.spacing.l) {
-                Text(outcomeTitleKey)
-                    .font(theme.typography.titleLarge)
-                    .foregroundStyle(outcome == .win ? theme.colors.success : theme.colors.danger)
-                    .multilineTextAlignment(.center)
-
-                Text(formatElapsed(elapsed))
-                    .font(theme.typography.title)
-                    .foregroundStyle(theme.colors.textPrimary)
-                    .monospacedDigit()
-
-                if outcome == .loss, let ctx = lossContext {
-                    Text("\(ctx.minesHit) mines hit / \(ctx.safeCellsRemaining) safe cells left")
-                        .font(theme.typography.body)
-                        .foregroundStyle(theme.colors.textPrimary)
-                        .multilineTextAlignment(.center)
-                }
-
-                VStack(spacing: theme.spacing.s) {
-                    // After a loss the obvious action is another go at the
-                    // board you just lost, so it takes the primary slot and
-                    // the words say which board you get. "Restart" used to
-                    // sit here and silently dealt a new layout — the button
-                    // and the outcome disagreed.
-                    if let onRetryBoard, outcome == .loss {
-                        DKButton(
-                            String(localized: "Try this board again"),
-                            style: .primary,
-                            theme: theme,
-                            action: onRetryBoard
-                        )
-                        DKButton(
-                            String(localized: "New board"),
-                            style: .secondary,
-                            theme: theme,
-                            action: onRestart
-                        )
-                    } else {
-                        DKButton(
-                            String(localized: "New board"),
-                            style: .primary,
-                            theme: theme,
-                            action: onRestart
-                        )
-                    }
-                    DKButton(
-                        String(localized: "Change difficulty"),
-                        style: .secondary,
-                        theme: theme,
-                        action: onChangeDifficulty
-                    )
-                }
+            ViewThatFits(in: .vertical) {
+                cardContent
+                ScrollView { cardContent }
+                    .scrollBounceBehavior(.basedOnSize)
             }
         }
-        .frame(maxWidth: 320)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(overlayAccessibilityLabel)
+        .padding(.horizontal, theme.spacing.xl)
+        .padding(.vertical, theme.spacing.m)
+    }
+
+    private var cardContent: some View {
+        VStack(spacing: theme.spacing.l) {
+            VStack(spacing: theme.spacing.xs) {
+                Text(outcomeTitleKey)
+                    .font(theme.typography.titleLarge)
+                    .foregroundStyle(theme.colors.textPrimary)
+                    .multilineTextAlignment(.center)
+
+                Text(subtitle)
+                    .font(theme.typography.body)
+                    .foregroundStyle(theme.colors.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            timeBlock
+
+            VStack(spacing: theme.spacing.s) {
+                PieceCTAButton(
+                    primaryButtonLabel,
+                    theme: theme,
+                    identifier: "minesweeper.endCard.primary",
+                    action: onPrimary
+                )
+                PieceCTAButton(
+                    String(localized: "Back"),
+                    theme: theme,
+                    prominence: .secondary,
+                    identifier: "minesweeper.endCard.secondary",
+                    action: onBack
+                )
+                PieceCTAButton(
+                    String(localized: "Change difficulty"),
+                    theme: theme,
+                    prominence: .secondary,
+                    identifier: "minesweeper.endCard.difficulty",
+                    action: onChangeDifficulty
+                )
+                viewBoardButton
+            }
+        }
+        .padding(theme.spacing.l)
     }
 
     // MARK: - Localized title (D-03 part 1)
 
     private var outcomeTitleKey: LocalizedStringKey {
         switch outcome {
-        case .win:  return "You won!"
-        case .loss: return "Bad luck"
+        case .win:  return "Cleared"
+        case .loss: return "Mine hit"
         }
+    }
+
+    private var subtitle: String {
+        guard outcome == .loss, let lossContext else {
+            return String(localized: "Minesweeper")
+        }
+        let remaining = lossContext.safeCellsRemaining
+        return remaining == 1
+            ? String(localized: "1 safe cell left")
+            : String(format: String(localized: "%d safe cells left"), remaining)
+    }
+
+    private var primaryButtonLabel: String {
+        outcome == .win
+            ? String(localized: "New board")
+            : String(localized: "Try this board again")
     }
 
     // MARK: - Elapsed format (mirrors HeaderBar's format — duplicate intentional;
@@ -119,17 +120,40 @@ struct MinesweeperEndStateCard: View {
         return String(format: "%d:%02d", m, s)
     }
 
-    // MARK: - Overlay-level a11y (D-20 — baked at view creation)
-
-    private var overlayAccessibilityLabel: LocalizedStringKey {
-        switch outcome {
-        case .win:
-            return "You won! Time: \(formatElapsed(elapsed))"
-        case .loss:
-            if let ctx = lossContext {
-                return "Bad luck. \(ctx.minesHit) mines hit, \(ctx.safeCellsRemaining) safe cells left."
+    @ViewBuilder
+    private var timeBlock: some View {
+        if outcome == .win {
+            VStack(spacing: theme.spacing.s) {
+                Text(formatElapsed(elapsed))
+                    .font(theme.typography.monoNumber)
+                    .foregroundStyle(theme.colors.textPrimary)
+                    .monospacedDigit()
+                    .accessibilityIdentifier("minesweeper.endCard.time")
+                if record?.setBestTime == true {
+                    Text(String(localized: "Your best time"))
+                        .font(RoundedType.font(.caption, weight: .bold))
+                        .foregroundStyle(theme.colors.accentPrimary)
+                        .padding(.horizontal, theme.spacing.m)
+                        .padding(.vertical, theme.spacing.xs)
+                        .background(Capsule().fill(theme.colors.accentPrimary.opacity(0.14)))
+                        .accessibilityIdentifier("minesweeper.endCard.bestBadge")
+                }
             }
-            return "Bad luck."
         }
     }
+
+    private var viewBoardButton: some View {
+        Button(action: onDismiss) {
+            Text(String(localized: "View board"))
+                .font(theme.typography.body)
+                .foregroundStyle(theme.colors.textSecondary)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("minesweeper.endCard.viewBoard")
+    }
+
+    // MARK: - Overlay-level a11y (D-20 — baked at view creation)
+
 }

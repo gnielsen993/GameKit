@@ -53,13 +53,16 @@ extension MinesweeperViewModel {
     }
 
     /// Writes a GameRecord (and updates BestTime on win-and-faster) at terminal
-    /// state. Wraps `try? gameStats?.record(...)` — failure is logged inside
-    /// GameStats via os.Logger and gameplay UI continues to render the terminal
-    /// state (D-15 — persistence failure must NOT block the user from seeing
-    /// the win/loss overlay). MUST be called AFTER `freezeTimer()` so
-    /// `frozenElapsed` holds the correct elapsed value (RESEARCH Pitfall 3).
+    /// state. The returned result is retained solely for the terminal card;
+    /// the UI never infers a personal best from elapsed time. Persistence
+    /// failure still cannot block terminal presentation. MUST be called AFTER
+    /// `freezeTimer()` so `frozenElapsed` holds the correct elapsed value.
     func recordTerminalState(outcome: GameOutcome) {
-        try? gameStats?.record(
+        guard let gameStats else {
+            terminalRecord = .noRecord
+            return
+        }
+        terminalRecord = (try? gameStats.recordReportingBest(
             gameKind: .minesweeper,
             difficulty: difficulty.rawValue,
             outcome: outcome == .win ? .win : .loss,
@@ -67,6 +70,6 @@ extension MinesweeperViewModel {
             assistCount: assistsUsed,
             // A replayed board has already shown the player every mine.
             countsTowardRecords: !isReplayingBoard
-        )
+        )) ?? .noRecord
     }
 }

@@ -277,7 +277,7 @@ extension MinesweeperGameView {
                 .transition(.opacity)
         }
 
-        if let outcome = viewModel.terminalOutcome, endCardVisible {
+        if let outcome = terminalPresentationOutcome, endCardVisible {
             endStateOverlay(outcome: outcome)
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
         }
