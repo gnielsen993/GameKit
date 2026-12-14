@@ -9,6 +9,7 @@ final class MathCrosswordViewModel {
     private(set) var difficulty: MathCrosswordDifficulty
     private(set) var session: MathCrosswordSession? {
         didSet {
+            landing = nil
             validation = session.map { Solver.validatePlacements(puzzle: $0.puzzle, placements: $0.placements) }
         }
     }
@@ -24,6 +25,9 @@ final class MathCrosswordViewModel {
     private(set) var timerAnchor: Date?
     var selectedCell: GridPos?
     var placementCount = 0
+    private(set) var landing: MathCrosswordEquationFeedback?
+    private(set) var progressCount = 0
+    private(set) var landingCount = 0
     var wrongAttemptCount = 0
     private var countsTowardRecords = true
     private var didRecordWin = false
@@ -89,8 +93,15 @@ final class MathCrosswordViewModel {
 
     func select(_ position: GridPos) {
         guard state == .playing, puzzle?.blanks.contains(position) == true else { return }
+        landing = nil
         selectedCell = position
         selectionCount += 1
+    }
+
+    func drop(_ value: Int, at target: GridPos) {
+        guard state == .playing, puzzle?.blanks.contains(target) == true else { return }
+        selectedCell = target
+        place(value)
     }
 
     func place(_ value: Int) {
@@ -102,9 +113,24 @@ final class MathCrosswordViewModel {
         } else {
             guard (try? session.replace(value, at: target)) != nil else { return }
         }
+        let puzzle = session.puzzle
+        let givens = puzzle.givens.reduce(into: [GridPos: Int]()) { $0[$1] = puzzle.solution[$1] }
+        let event = MathCrosswordEquationFeedback(
+            target: target, equations: puzzle.equations,
+            before: givens.merging(placements) { given, _ in given },
+            after: givens.merging(session.placements) { given, _ in given }
+        )
         self.session = session
-        placementCount += 1
-        if hasIncorrectPlacement { wrongAttemptCount += 1 }
+        if !session.isComplete {
+            landingCount += 1
+            if validation?.conflictingCells.contains(target) == true {
+                wrongAttemptCount += 1
+            } else {
+                landing = event
+                if event.lines.isEmpty { placementCount += 1 }
+                else { progressCount += 1 }
+            }
+        }
         validateActiveHintAfterMove()
         saveCurrentState()
         checkForWin()

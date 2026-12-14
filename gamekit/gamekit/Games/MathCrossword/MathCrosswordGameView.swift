@@ -196,6 +196,7 @@ struct MathCrosswordGameView: View {
         .coordinateSpace(name: MathCrosswordCoordinateSpace.name)
         .sensoryFeedback(.selection, trigger: settingsStore.hapticsEnabled ? viewModel.selectionCount : 0)
         .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: settingsStore.hapticsEnabled ? viewModel.placementCount : 0)
+        .sensoryFeedback(.impact(weight: .medium), trigger: settingsStore.hapticsEnabled ? viewModel.progressCount : 0)
         .sensoryFeedback(.error, trigger: settingsStore.hapticsEnabled ? viewModel.wrongAttemptCount : 0)
         .sensoryFeedback(.success, trigger: settingsStore.hapticsEnabled ? viewModel.winCount : 0)
     }
@@ -258,6 +259,8 @@ struct MathCrosswordGameView: View {
                     theme: theme,
                     puzzle: puzzle,
                     placements: viewModel.placements,
+                    landing: viewModel.landing,
+                    landingCount: viewModel.landingCount,
                     selectedCell: viewModel.selectedCell,
                     hintPlacements: viewModel.activeHint?.placements ?? [:],
                     conflictingCells: viewModel.validation?.conflictingCells ?? [],
@@ -315,8 +318,7 @@ struct MathCrosswordGameView: View {
                 onDragEnded: { value, location in
                     defer { draggedValue = nil }
                     guard isPlaying, let position = dragPosition(at: location) else { return }
-                    viewModel.select(position)
-                    viewModel.place(value)
+                    viewModel.drop(value, at: position)
                 }
             )
             .onGeometryChange(for: CGRect.self) { geometry in

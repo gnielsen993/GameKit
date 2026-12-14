@@ -6,6 +6,8 @@ struct MathCrosswordBoardView: View {
     let theme: Theme
     let puzzle: TallyPuzzle
     let placements: [GridPos: Int]
+    var landing: MathCrosswordEquationFeedback? = nil
+    var landingCount = 0
     let selectedCell: GridPos?
     let hintPlacements: [GridPos: Int]
     let conflictingCells: Set<GridPos>
@@ -34,6 +36,14 @@ struct MathCrosswordBoardView: View {
                 }
             }
             .frame(width: CGFloat(columns) * cellSide, height: CGFloat(rows) * cellSide)
+            .overlay {
+                if let landing {
+                    BoardProgressTrace(theme: theme, origin: center(landing.target, side: cellSide),
+                        ends: landing.lines.flatMap { [$0.a, $0.r] }.filter { $0 != landing.target }
+                            .map { center($0, side: cellSide) })
+                        .id(landingCount)
+                }
+            }
             .onGeometryChange(for: CGRect.self) { geometry in
                 geometry.frame(in: .named(MathCrosswordCoordinateSpace.name))
             } action: { onFrameChange($0) }
@@ -46,6 +56,10 @@ struct MathCrosswordBoardView: View {
         .accessibilityLabel(Text("Math crossword board"))
     }
 
+    private func center(_ pos: GridPos, side: CGFloat) -> CGPoint {
+        CGPoint(x: (CGFloat(pos.col) + 0.5) * side, y: (CGFloat(pos.row) + 0.5) * side)
+    }
+
     private var cells: [GridPos] {
         Set(puzzle.equations.flatMap { [$0.a, $0.opCell, $0.b, $0.eqCell, $0.r] }).sorted()
     }
@@ -54,8 +68,9 @@ struct MathCrosswordBoardView: View {
     private func cell(for position: GridPos) -> some View {
         if let symbol = symbol(at: position) {
             Text(symbol)
+                .foregroundStyle(landing?.lines.contains { $0.eqCell == position } == true
+                    ? theme.colors.accentPrimary : theme.colors.textSecondary)
                 .font(theme.typography.title.weight(.semibold))
-                .foregroundStyle(theme.colors.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.01)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
