@@ -20,7 +20,7 @@ struct NonogramCellView: View {
     let theme: Theme
     let isInteractive: Bool
     /// True when this cell is the most-recent wrong-tap in Lives mode.
-    /// Drives a brief red flash + horizontal jitter for clear feedback.
+    /// Drives a brief local error highlight for clear feedback.
     let wrongFlash: Bool
     /// Touch-down preview for precision targeting on dense boards. The cell
     /// does not mutate until the board-level gesture ends.

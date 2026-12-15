@@ -54,7 +54,7 @@ final class NonogramViewModel {
     private(set) var lineCompletionCount = 0
     private(set) var lineFeedback: NonogramLineFeedback?
     /// Flat index (row * size + col) of the most-recent wrong-tap cell.
-    /// Drives the red-flash + shake feedback in CellView. Auto-cleared
+    /// Drives the local error feedback in CellView. Auto-cleared
     /// ~0.6s after being set.
     private(set) var lastWrongAttemptIdx: Int?
 
@@ -360,6 +360,13 @@ final class NonogramViewModel {
         self.gameStats = stats
         mergeSeenFromRecords()
         checkAndLoadOrRestoreState()
+        #if DEBUG
+        if difficulty == .tiny && pendingSaveState == nil && ProcessInfo.processInfo.arguments.contains("--logic-board") {
+            currentPuzzle = NonogramPuzzle(id: "trace-tiny", title: "Line", grid: "1111100000000000000000001")
+            refreshCrossOff()
+            return
+        }
+        #endif
         refreshFrontierAfterMerge()
         if pendingSaveState == nil {
             ensurePuzzleLoaded()
@@ -680,6 +687,7 @@ final class NonogramViewModel {
     /// pin the cell index for visual flash, decrement lives, transition
     /// to game-over if exhausted. The flash auto-clears after 600ms.
     private func recordWrongAttempt(at idx: Int) {
+        refreshCrossOff()
         wrongAttemptCount += 1
         lastWrongAttemptIdx = idx
         guard state != .practiceAfterLoss else {

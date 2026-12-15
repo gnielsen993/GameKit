@@ -1,99 +1,38 @@
-//
-//  NonogramEndStateCard.swift
-//  gamekit
-//
-//  Terminal-state overlay for the Nonogram scene. Two variants:
-//    - .won      → "Solved" headline, picture title, time, New puzzle.
-//    - .gameOver → "Out of lives" headline, time, Try again.
-//  Both share the secondary Change Size button.
-//
-
 import SwiftUI
 import DesignKit
 
-enum NonogramEndStateOutcome {
-    case won
-    case gameOver
-}
-
 struct NonogramEndStateCard: View {
     let theme: Theme
-    let outcome: NonogramEndStateOutcome
-    /// Picture title — shown only on `.won`. Empty string otherwise.
-    let title: String
+    let state: NonogramGameState
     let elapsed: TimeInterval
+    let puzzleTitle: String
+    let assists: Int
     let onPrimary: () -> Void
-    let onChangeDifficulty: () -> Void
+    let onSecondary: () -> Void
+    let onInspect: () -> Void
 
     var body: some View {
-        DKCard(theme: theme) {
-            VStack(spacing: theme.spacing.l) {
-                VStack(spacing: theme.spacing.xs) {
-                    Text(headline)
-                        .font(theme.typography.titleLarge)
-                        .foregroundStyle(theme.colors.textPrimary)
-                    if outcome == .won, !title.isEmpty {
-                        Text(title)
-                            .font(theme.typography.body)
-                            .foregroundStyle(theme.colors.textSecondary)
-                    }
-                    if outcome == .gameOver {
-                        Text(String(localized: "You used all 3 lives"))
-                            .font(theme.typography.body)
-                            .foregroundStyle(theme.colors.textSecondary)
-                    }
-                }
-
-                HStack(spacing: theme.spacing.xs) {
-                    Image(systemName: "clock")
-                        .foregroundStyle(theme.colors.textPrimary)
-                    Text(formatElapsed(elapsed))
-                        .font(theme.typography.monoNumber)
-                        .foregroundStyle(theme.colors.textPrimary)
-                        .monospacedDigit()
-                }
-
-                VStack(spacing: theme.spacing.s) {
-                    DKButton(
-                        primaryButtonLabel,
-                        theme: theme,
-                        action: onPrimary
-                    )
-                    DKButton(
-                        String(localized: "Change size"),
-                        style: .secondary,
-                        theme: theme,
-                        action: onChangeDifficulty
-                    )
-                }
-            }
-            .padding(theme.spacing.l)
-        }
-        .padding(.horizontal, theme.spacing.xl)
+        PieceResultCard(
+            theme: theme, identifier: "nonogram.endCard",
+            title: state == .won ? String(localized: "Solved")
+                : state == .gameOver ? String(localized: "Out of lives") : String(localized: "Finished in practice"),
+            elapsed: state == .practiceComplete ? nil : elapsed,
+            detail: detail,
+            primary: state == .won ? String(localized: "New puzzle")
+                : state == .gameOver ? String(localized: "Keep solving") : String(localized: "Retry this puzzle"),
+            onPrimary: onPrimary,
+            secondary: state == .gameOver ? String(localized: "Retry this puzzle") : String(localized: "Change size"),
+            onSecondary: onSecondary,
+            onInspect: onInspect
+        )
     }
 
-    private var headline: String {
-        switch outcome {
-        case .won:      return String(localized: "Solved")
-        case .gameOver: return String(localized: "Out of lives")
-        }
-    }
-
-    private var primaryButtonLabel: String {
-        switch outcome {
-        case .won:      return String(localized: "New puzzle")
-        case .gameOver: return String(localized: "Try again")
-        }
-    }
-
-    private func formatElapsed(_ t: TimeInterval) -> String {
-        let total = max(0, Int(t))
-        let h = total / 3600
-        let m = (total % 3600) / 60
-        let s = total % 60
-        if h > 0 {
-            return String(format: "%d:%02d:%02d", h, m, s)
-        }
-        return String(format: "%d:%02d", m, s)
+    private var detail: String {
+        if state == .practiceComplete { return String(localized: "Your ranked run ended when the hearts ran out.") }
+        if state == .gameOver { return String(localized: "Keep solving in practice.") }
+        guard assists > 0 else { return puzzleTitle }
+        let note = assists == 1 ? String(localized: "Solved with 1 hint")
+            : String(format: String(localized: "Solved with %d hints"), assists)
+        return [puzzleTitle, note].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

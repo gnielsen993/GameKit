@@ -17,14 +17,17 @@ struct BoardProgressTrace: View {
         if settings.animationsEnabled && !reduceMotion && !finished {
             ZStack {
                 ForEach(ends.indices, id: \.self) { index in
-                    Path { path in
+                    let line = Path { path in
                         path.move(to: origin)
                         path.addLine(to: ends[index])
                     }
                     .trim(from: 0, to: extended ? 1 : 0)
-                    .stroke(theme.colors.accentPrimary, lineWidth: theme.spacing.xs)
+                    // The same trace passes over filled and empty squares.
+                    line.stroke(theme.colors.surface, lineWidth: theme.spacing.xs)
+                    line.stroke(theme.colors.accentPrimary, lineWidth: theme.spacing.xs / 2)
                 }
                 Circle().fill(theme.colors.accentPrimary)
+                    .overlay(Circle().stroke(theme.colors.surface, lineWidth: theme.spacing.xs / 2))
                     .frame(width: theme.spacing.s, height: theme.spacing.s)
                     .position(origin)
             }

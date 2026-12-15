@@ -46,17 +46,11 @@ struct NonogramModePill: View {
             }
             .feedbackAnimation(.spring(response: 0.3, dampingFraction: 0.82), value: mode)
             .padding(theme.spacing.xs)
-            .background(
-                Capsule().fill(theme.colors.surface)
-            )
-            .overlay(
-                Capsule().stroke(theme.colors.border, lineWidth: 1)
-            )
-            .chipShadow()
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.piece(theme: theme, shape: .capsule, size: compact ? .compact : .regular))
         .disabled(!isInteractive)
+        .dynamicTypeSize(...(compact ? DynamicTypeSize.xxxLarge : DynamicTypeSize.accessibility1))
         .accessibilityLabel(Text(String(localized: "Toggle mode")))
         .accessibilityValue(Text(mode == .place ? String(localized: "Place") : String(localized: "Mark")))
         .accessibilityAddTraits(.isButton)
@@ -77,7 +71,7 @@ struct NonogramModePill: View {
             Text(label)
                 .font(compact ? theme.typography.body : theme.typography.headline)
                 .lineLimit(1)
-                .minimumScaleFactor(compact ? 0.7 : 1.0)
+                .minimumScaleFactor(0.7)
         }
         .foregroundStyle(isActive
                          ? theme.colors.background

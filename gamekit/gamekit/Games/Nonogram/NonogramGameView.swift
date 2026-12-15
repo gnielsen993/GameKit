@@ -242,42 +242,6 @@ struct NonogramGameView: View {
         .transition(.opacity)
     }
 
-    @ViewBuilder
-    var endStateOverlay: some View {
-        // P13 user override 2026-05-14: banner = win/loss surface ALWAYS.
-        videoModeEndBanner
-    }
-
-    /// Legacy v1.1 EndStateCard overlay — retained for reference/rollback only.
-    @ViewBuilder
-    private var offPathEndStateOverlay: some View {
-        ZStack {
-            Rectangle()
-                .fill(theme.colors.background.opacity(0.85))
-                .ignoresSafeArea()
-                .accessibilityHidden(true)
-
-            NonogramEndStateCard(
-                theme: theme,
-                outcome: viewModel.state == .won || viewModel.state == .practiceComplete ? .won : .gameOver,
-                title: viewModel.currentPuzzle?.title ?? "",
-                elapsed: viewModel.frozenElapsed,
-                onPrimary: {
-                    // Win → "New puzzle" picks a fresh random.
-                    // Game-over → "Try again" reuses the same puzzle.
-                    if viewModel.state == .won {
-                        viewModel.newPuzzle()
-                    } else {
-                        viewModel.restart()
-                    }
-                },
-                onChangeDifficulty: {
-                    showDifficultyPicker = true
-                }
-            )
-        }
-    }
-
     private func difficultyDisplayName(_ d: NonogramDifficulty) -> String {
         switch d {
         case .tiny:   return String(localized: "Tiny  -  5 × 5")

@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 @testable import gamekit
 
 struct NonogramLineFeedbackTests {
@@ -23,5 +24,34 @@ struct NonogramLineFeedbackTests {
         let event = try #require(Lines(row: 0, col: 1, before: [.column], after: [.row, .column]))
         #expect(event.rowPath == [1, 0])
         #expect(event.columnPath.isEmpty)
+    }
+
+    @MainActor @Test func crossingAndEraseUseOnlyOneMilestone() throws {
+        let name = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let vm = NonogramViewModel(difficulty: .tiny, mode: .free, userDefaults: defaults)
+        vm.currentPuzzle = NonogramPuzzle(id: "cross", title: "Cross", grid: "1111110000100001000010001")
+        vm.refreshCrossOff()
+        for offset in 1...4 {
+            vm.handleTap(at: 0, col: offset)
+            vm.handleTap(at: offset, col: 0)
+        }
+        let baseline = vm.lineCompletionCount
+        let ordinary = vm.placeCount
+        vm.handleTap(at: 0, col: 0)
+        #expect(vm.lineFeedback?.rowPath == [0])
+        #expect(vm.lineFeedback?.columnPath == [0])
+        #expect(vm.lineCompletionCount == baseline + 1)
+        #expect(vm.placeCount == ordinary)
+        vm.handleTap(at: 0, col: 0)
+        #expect(vm.lineFeedback == nil)
+        #expect(vm.lineCompletionCount == baseline + 1)
+        #expect(vm.placeCount == ordinary)
+        vm.handleTap(at: 0, col: 0)
+        #expect(vm.lineCompletionCount == baseline + 2)
+        vm.handleTap(at: 4, col: 4)
+        #expect(vm.state == .won)
+        #expect(vm.lineCompletionCount == baseline + 2)
     }
 }

@@ -58,6 +58,7 @@ extension NonogramGameView {
                     pausedElapsed: viewModel.pausedElapsed,
                     livesRemaining: viewModel.gameMode == .lives ? viewModel.livesRemaining : nil
                 )
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 
                 if viewModel.currentPuzzle != nil {
                     nonogramBoard

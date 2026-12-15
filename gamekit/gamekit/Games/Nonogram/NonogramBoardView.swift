@@ -50,7 +50,7 @@ struct NonogramBoardView: View {
     let interactionMode: NonogramInteractionMode
     /// Flat-index of the most-recent wrong-tap cell (Lives mode). nil =
     /// no flash. Forwarded to CellView so the matching cell renders the
-    /// red overlay + shake.
+    /// error overlay.
     let wrongFlashIdx: Int?
     let feedback: NonogramLineFeedback?
     let completionCount: Int
@@ -245,6 +245,20 @@ struct NonogramBoardView: View {
 
     // MARK: - Cell grid
 
+    private func completionLabel(_ row: Int, _ col: Int) -> String {
+        var labels: [String] = []
+        if wrongFlashIdx == row * board.size + col {
+            labels.append(String(localized: "Incorrect mark"))
+        }
+        if NonogramLineFeedback.completed(rowsCrossOff[safe: row] ?? []) {
+            labels.append(String(localized: "Row complete"))
+        }
+        if NonogramLineFeedback.completed(columnsCrossOff[safe: col] ?? []) {
+            labels.append(String(localized: "Column complete"))
+        }
+        return labels.joined(separator: ", ")
+    }
+
     private func cellGrid(cellSize: CGFloat) -> some View {
         VStack(spacing: 0) {
             ForEach(0..<board.size, id: \.self) { row in
@@ -262,6 +276,8 @@ struct NonogramBoardView: View {
                             hintCrossTarget: talkthroughCrossHighlight.contains(idx),
                             onAccessibilityTap: { onTap(row, col) }
                         )
+                        .accessibilityIdentifier("nonogram.cell.\(row).\(col)")
+                        .accessibilityValue(Text(completionLabel(row, col)))
                     }
                 }
             }

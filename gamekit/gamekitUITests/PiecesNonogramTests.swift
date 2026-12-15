@@ -1,0 +1,60 @@
+import XCTest
+
+@MainActor
+final class PiecesNonogramTests: XCTestCase {
+    func testDragLineAndResume() {
+        let app = openLogicGame("Nonogram", choices: ["Free", "5×5"])
+        let start = app.buttons["nonogram.cell.0.0"]
+        let end = app.buttons["nonogram.cell.0.4"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.press(forDuration: 0.15, thenDragTo: end)
+        XCTAssertEqual(end.label, "Filled square")
+        XCTAssertTrue((end.value as? String)?.contains("Row complete") == true, "The row clue is crossed off")
+        logicHome(app, game: "Nonogram", resume: true)
+        XCTAssertTrue(end.waitForExistence(timeout: 5))
+        XCTAssertEqual(end.label, "Filled square")
+        app.buttons["Toggle mode"].tap()
+        app.buttons["nonogram.cell.1.1"].tap()
+        XCTAssertEqual(app.buttons["nonogram.cell.1.1"].label, "Square marked with X")
+    }
+
+    func testLivesPracticeAndInspection() {
+        let app = openLogicGame("Nonogram", choices: ["Lives", "5×5"])
+        let primary = app.buttons["nonogram.endCard.primary"]
+        for col in 1...3 {
+            let cell = app.buttons["nonogram.cell.1.\(col)"]
+            XCTAssertTrue(cell.waitForExistence(timeout: 5))
+            cell.tap()
+            if col == 1 { XCTAssertEqual(cell.label, "Square marked with X") }
+        }
+        XCTAssertTrue(primary.waitForExistence(timeout: 5))
+        XCTAssertEqual(primary.label, "Keep solving")
+        XCTAssertEqual(app.buttons["nonogram.endCard.secondary"].label, "Retry this puzzle")
+        primary.tap()
+        finish(app)
+        XCTAssertTrue(app.staticTexts["Finished in practice"].waitForExistence(timeout: 5))
+        XCTAssertEqual(primary.label, "Retry this puzzle")
+        app.buttons["View board"].tap()
+        logicHome(app, game: "Nonogram")
+    }
+
+    func testRankedWinAndNextPuzzle() {
+        let app = openLogicGame("Nonogram", choices: ["Free", "5×5"])
+        finish(app)
+        let primary = app.buttons["nonogram.endCard.primary"]
+        XCTAssertTrue(primary.waitForExistence(timeout: 5))
+        XCTAssertEqual(primary.label, "New puzzle")
+        logicCapture(app, name: "Nonogram-win")
+        primary.tap()
+        XCTAssertTrue(primary.waitForNonExistence(timeout: 5))
+    }
+
+    private func finish(_ app: XCUIApplication) {
+        for col in 0...4 { app.buttons["nonogram.cell.0.\(col)"].tap() }
+        app.buttons["nonogram.cell.4.4"].tap()
+    }
+
+    func testPresetMatrix() {
+        logicMatrix(game: "Nonogram", choices: ["Free", "5×5"], control: "Toggle mode")
+    }
+}
