@@ -5,17 +5,17 @@ milestone_name: Personal Home
 current_phase: 20.1
 current_phase_name: Pieces in Every Game
 status: executing
-stopped_at: 20.1-04 Task 2, awaiting Gabe’s logic review on iPhone
-last_updated: 2026-12-15T00:31:56.437121+00:00
+stopped_at: 20.1-04 Task 2, revised logic games installed for iPhone retest
+last_updated: 2026-12-15T03:48:29.356281+00:00
 last_activity: 2026-12-14
-last_activity_desc: Logic preflight passed. Device approval pending
+last_activity_desc: Installed logic revisions after the first device review. Nonogram crash and game feel await hardware retest
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 48
   completed_plans: 37
   percent: 44
-state_head: 631d1c238f336c223e27a35e074a4631739f926e
+state_head: e3b5729d4acf9ed088d88c7573d02a2f8aa508ff
 ---
 
 # Project State
@@ -70,7 +70,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20.1 — Pieces in Every Game
-Plan: 20.1-04 Task 2, awaiting Gabe’s logic review on iPhone
+Plan: 20.1-04 Task 2, revised logic games installed for iPhone retest
 Status: Executing
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -80,7 +80,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-14 — Logic preflight passed. Device approval pending
+Last activity: 2026-12-14 — Installed logic revisions after the first device review. Nonogram crash and game feel await hardware retest
 
 ### How to read the zeroed progress block
 
