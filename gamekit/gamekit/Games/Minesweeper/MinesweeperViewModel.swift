@@ -425,8 +425,11 @@ final class MinesweeperViewModel {
     }
 
     /// Same difficulty, fresh idle board. Timer / pausedElapsed / lossContext reset.
-    func restart() {
+    func restart() { resetBoard(to: difficulty) }
+
+    private func resetBoard(to next: MinesweeperDifficulty) {
         clearSavedState()
+        difficulty = next
         board = Self.idleBoard(for: difficulty)
         gameState = .idle
         isReplayingBoard = false
@@ -439,15 +442,9 @@ final class MinesweeperViewModel {
         timerAnchor = nil
         pausedElapsed = 0
         lossContext = nil
-        // P5 D-06 — animation orchestration reset alongside game-state reset.
-        // Triggers (revealCount / flagToggleCount) reset to 0 so the next
-        // session's .sensoryFeedback / .symbolEffect counters start clean.
         phase = .idle
         revealCount = 0
         flagToggleCount = 0
-        // CONTEXT D-08 — Phase 6.1: mode resets to .reveal on every restart.
-        // No UserDefaults persistence (D-08 declined the persistence option);
-        // modeToggleCount resets for symmetry with the other trigger counters.
         interactionMode = .reveal
         modeToggleCount = 0
     }
@@ -455,15 +452,15 @@ final class MinesweeperViewModel {
     /// Direct setter — internal callers (confirmDifficultyChange, init paths) use this.
     /// View callers use `requestDifficultyChange(_:)` so the choice flow runs.
     func setDifficulty(_ d: MinesweeperDifficulty) {
-        difficulty = d
+        resetBoard(to: d)
         userDefaults.set(d.rawValue, forKey: Self.lastDifficultyKey)
-        restart()
+        checkAndLoadOrRestoreState()
     }
 
     /// View callers go through here so the mid-game choice card (D-10) can interpose
     /// on `.playing` state. From idle / won / lost the change applies immediately.
-    func requestDifficultyChange(_ d: MinesweeperDifficulty) {
-        guard d != difficulty else { return }
+    func requestDifficultyChange(_ d: MinesweeperDifficulty, restartCurrent: Bool = false) {
+        guard restartCurrent || d != difficulty else { return }
         switch gameState {
         case .playing:
             pendingDifficultyChange = d

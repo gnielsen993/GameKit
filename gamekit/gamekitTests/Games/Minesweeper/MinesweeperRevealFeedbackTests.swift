@@ -53,6 +53,10 @@ struct MinesweeperRevealFeedbackTests {
         let animated = MinesweeperRevealFeedback.make(from: cells, motionEnabled: true)
         let immediate = MinesweeperRevealFeedback.make(from: cells, motionEnabled: false)
 
+        let delays = animated.delays
+        #expect(delays.count == cells.count)
+        #expect(delays[cells[0]] == 0)
+        #expect(delays[cells[499]] == animated.decorativeDuration)
         #expect(animated.decorativeDuration <= MinesweeperRevealFeedback.maximumDecorativeDuration)
         #expect(immediate.groups == [cells])
         #expect(immediate.decorativeDuration == 0)

@@ -99,23 +99,16 @@ struct MinesweeperGameView: View {
         self.entry = entry
     }
 
+    private var choosingBoard: Bool { showDifficultyPicker || viewModel.showingAbandonAlert }
+
+    private var restarting: Bool { viewModel.pendingDifficultyChange == viewModel.difficulty }
+
     var body: some View {
-        // P11 D-01/D-02 (Plan 11-03 + 11-04) + P12.1 D-04 (Plan 12.1-02):
-        // three-way layout branch.
-        // - Off-path: render existingLayout + v1.0 toolbar (SC5 byte-identical).
-        // - Large-zone (D-01/D-05/D-06/D-08/D-18): render `largeZoneLayout`
-        //   with toolbar hidden (D-09). HeaderBar + ModePill from the off-path
-        //   are NOT rendered — both roles migrate into VideoCompactControlRow
-        //   (HeaderBar's chips → slot 2 stack; ModePill → slot 3). Compactness
-        //   reactions per D-18 happen inside `compactRowComposed`.
-        // - Small-zone: render `smallZoneLayout` (Phase 12.1) + repositioned
-        //   toolbar — chrome reflows away from PiP overlay corners by consuming
-        //   `anchors.headerBar` + `anchors.picker`. Toolbar items continue to
-        //   reposition via `smallZoneToolbarContent` (D-06 preserved).
+        // Only Video Mode needs system toolbar slots to clear the PiP window.
         Group {
             if !videoModeStore.isEnabled {
                 existingLayout
-                    .toolbar { existingToolbarContent }
+                    .toolbar(.hidden, for: .navigationBar)
             } else if videoModeStore.location == .largeTop {
                 largeZoneLayout
                     .toolbar(.hidden, for: .navigationBar)
@@ -143,18 +136,13 @@ struct MinesweeperGameView: View {
                     .toolbar { smallZoneToolbarContent }
             }
         }
+        .disabled(choosingBoard || viewModel.pendingSaveState != nil)
         .navigationTitle(String(localized: "Minesweeper"))
         .navigationBarTitleDisplayMode(.inline)
-        // 2026-05-01: Hide the system back chevron + edge-swipe-to-go-back
-        // gesture so cell long-press / pinch-to-zoom interactions near the
-        // left edge don't get hijacked. Custom back ToolbarItem (see
-        // existingToolbarContent / smallZoneToolbarContent in
-        // MinesweeperGameView+VideoMode.swift) is the only path off this
-        // screen (besides win/loss → Home from the end-state card). Matches
-        // MergeGameView for cross-game consistency.
+        // Keep the screen edge available to board gestures.
         .navigationBarBackButtonHidden(true)
-        .onChange(of: viewModel.showingAbandonAlert) { _, showing in
-            if showing { viewModel.pause() } else { if scenePhase == .active && !(viewModel.isHintCardVisible || viewModel.showingAbandonAlert) { viewModel.resume() } }
+        .onChange(of: choosingBoard) { _, showing in
+            if showing { viewModel.pause() } else { if scenePhase == .active && !(viewModel.isHintCardVisible || choosingBoard) { viewModel.resume() } }
         }
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {
@@ -162,7 +150,7 @@ struct MinesweeperGameView: View {
                 viewModel.saveCurrentState()
                 viewModel.pause()                       // D-06
             case .active:
-                if scenePhase == .active && !(viewModel.isHintCardVisible || viewModel.showingAbandonAlert) { viewModel.resume() }                      // D-06
+                if scenePhase == .active && !(viewModel.isHintCardVisible || choosingBoard) { viewModel.resume() }                      // D-06
             case .inactive:
                 viewModel.pause()                                   // RESEARCH Pitfall 2 — no-op
             @unknown default:
@@ -190,7 +178,7 @@ struct MinesweeperGameView: View {
             value: viewModel.isHintCardVisible
         )
         .onChange(of: viewModel.isHintCardVisible) { _, showing in
-            if showing { viewModel.pause() } else { if scenePhase == .active && !(viewModel.isHintCardVisible || viewModel.showingAbandonAlert) { viewModel.resume() } }
+            if showing { viewModel.pause() } else { if scenePhase == .active && !(viewModel.isHintCardVisible || choosingBoard) { viewModel.resume() } }
         }
         .onChange(of: viewModel.phase) { _, newPhase in
             switch newPhase {
@@ -225,6 +213,7 @@ struct MinesweeperGameView: View {
             let stats = GameStats(modelContext: modelContext)
             viewModel.attachGameStats(stats)
             viewModel.consumePendingSave(entry)
+            if scenePhase == .active { viewModel.resume() }
             #if DEBUG
             if viewModel.testTerminalOutcome != nil {
                 endCardVisible = true
@@ -232,6 +221,7 @@ struct MinesweeperGameView: View {
             #endif
         }
         .gameDrawerDialog(
+            usePieces: true,
             isPresented: viewModel.pendingSaveState != nil,
             theme: theme,
             title: String(localized: "Resume game?"),
@@ -242,7 +232,10 @@ struct MinesweeperGameView: View {
             systemImage: "arrow.counterclockwise",
             actions: [
                 GameDrawerDialogAction(title: String(localized: "Continue"), style: .primary) {
-                    if let saved = viewModel.pendingSaveState { viewModel.restoreState(saved) }
+                    if let saved = viewModel.pendingSaveState {
+                        viewModel.restoreState(saved)
+                        if scenePhase == .active { viewModel.resume() }
+                    }
                 },
                 GameDrawerDialogAction(title: String(localized: "New Game"), style: .destructive) {
                     viewModel.discardSaveAndLoadNew()
@@ -250,21 +243,23 @@ struct MinesweeperGameView: View {
             ]
         )
         .gameDrawerDialog(
+            usePieces: true,
             isPresented: viewModel.showingAbandonAlert,
             theme: theme,
-            title: String(localized: "Abandon current game?"),
+            title: restarting ? String(localized: "Restart game?") : String(localized: "Change difficulty?"),
             message: String(localized: "Your in-progress game will be lost."),
             systemImage: "exclamationmark.triangle",
             actions: [
                 GameDrawerDialogAction(title: String(localized: "Cancel"), style: .primary) {
                     viewModel.cancelDifficultyChange()
                 },
-                GameDrawerDialogAction(title: String(localized: "Abandon"), style: .destructive) {
+                GameDrawerDialogAction(title: restarting ? String(localized: "Restart") : String(localized: "Abandon"), style: .destructive) {
                     viewModel.confirmDifficultyChange()
                 }
             ]
         )
         .gameDrawerDialog(
+            usePieces: true,
             isPresented: showDifficultyPicker,
             theme: theme,
             title: String(localized: "Change difficulty"),
@@ -292,7 +287,7 @@ struct MinesweeperGameView: View {
         terminalPieceOverlay(outcome: outcome)
     }
 
-    private func difficultyDisplayName(_ d: MinesweeperDifficulty) -> String {
+    func difficultyDisplayName(_ d: MinesweeperDifficulty) -> String {
         switch d {
         case .easy:   return String(localized: "Easy")
         case .medium: return String(localized: "Medium")

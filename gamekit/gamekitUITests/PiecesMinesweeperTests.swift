@@ -10,6 +10,43 @@ final class PiecesMinesweeperTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    func testDarkClassicRestartPreservesBoardUntilConfirmed() {
+        let app = launchMinesweeperFromHome(arguments: [
+            "-designkit.theme.preset", "classicMuted", "-designkit.theme.mode", "dark"
+        ])
+        let cell = revealFirstSafeCell(in: app)
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        logicCapture(app, name: "Mines-playfield")
+        app.buttons["Restart game"].tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 3))
+        logicCapture(app, name: "Mines-restart")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(cell.exists)
+        app.buttons["Restart game"].tap()
+        app.buttons["Restart"].tap()
+        XCTAssertTrue(cell.waitForNonExistence(timeout: 3))
+        app.terminate()
+    }
+
+    func testDarkDifficultyCancelAndChange() {
+        let app = launchMinesweeperFromHome(arguments: [
+            "-designkit.theme.preset", "classicMuted", "-designkit.theme.mode", "dark"
+        ])
+        let cell = revealFirstSafeCell(in: app)
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        app.buttons["Difficulty"].tap()
+        XCTAssertTrue(app.buttons["Medium"].waitForExistence(timeout: 3))
+        logicCapture(app, name: "Mines-difficulty")
+        app.buttons["Medium"].tap()
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(cell.exists)
+        app.buttons["Difficulty"].tap()
+        app.buttons["Medium"].tap()
+        app.buttons["Abandon"].tap()
+        XCTAssertTrue(cell.waitForNonExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["Difficulty"].value as? String, "Medium")
+    }
+
     func testSafeRevealPieceAndReturnHome() {
         let app = launchMinesweeperFromHome()
 

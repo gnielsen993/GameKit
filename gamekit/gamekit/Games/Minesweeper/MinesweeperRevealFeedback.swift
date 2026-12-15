@@ -16,8 +16,8 @@ nonisolated struct MinesweeperRevealFeedback: Equatable, Sendable {
     let decorativeDuration: TimeInterval
 
     static let maxGroupSize = 12
-    static let groupInterval: TimeInterval = 0.04
-    static let maximumDecorativeDuration: TimeInterval = 0.28
+    static let groupInterval: TimeInterval = 0.014
+    static let maximumDecorativeDuration: TimeInterval = 0.09
 
     static func make(
         from revealed: [MinesweeperIndex],
@@ -45,10 +45,12 @@ nonisolated struct MinesweeperRevealFeedback: Equatable, Sendable {
         return Self(groups: groups, decorativeDuration: duration)
     }
 
-    func delay(for index: MinesweeperIndex) -> TimeInterval {
-        guard let groupIndex = groups.firstIndex(where: { $0.contains(index) }) else {
-            return 0
+    var delays: [MinesweeperIndex: TimeInterval] {
+        var result: [MinesweeperIndex: TimeInterval] = [:]
+        for (offset, group) in groups.enumerated() {
+            let delay = min(TimeInterval(offset) * Self.groupInterval, decorativeDuration)
+            for cell in group { result[cell] = delay }
         }
-        return min(TimeInterval(groupIndex) * Self.groupInterval, decorativeDuration)
+        return result
     }
 }

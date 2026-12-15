@@ -52,6 +52,16 @@ struct PieceCTAButton: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, theme.spacing.m)
+                .background {
+                    if !primary {
+                        RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous)
+                            .fill(theme.colors.surfaceElevated)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous)
+                                    .strokeBorder(theme.colors.border)
+                            }
+                    }
+                }
         }
         .buttonStyle(.piece(
             theme: theme,

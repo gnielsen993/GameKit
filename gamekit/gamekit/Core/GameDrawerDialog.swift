@@ -23,6 +23,7 @@ struct GameDrawerDialog: View {
     let message: String?
     let systemImage: String
     let actions: [GameDrawerDialogAction]
+    var usePieces = false
 
     var body: some View {
         VStack(spacing: theme.spacing.l) {
@@ -53,7 +54,13 @@ struct GameDrawerDialog: View {
 
             VStack(spacing: theme.spacing.s) {
                 ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
-                    actionButton(action)
+                    if usePieces && action.style != .quiet {
+                        PieceCTAButton(action.title, theme: theme,
+                                       prominence: action.style == .primary ? .primary : .secondary,
+                                       action: action.perform)
+                    } else {
+                        actionButton(action)
+                    }
                 }
             }
         }
@@ -112,6 +119,7 @@ private struct GameDrawerDialogModifier: ViewModifier {
     let message: String?
     let systemImage: String
     let actions: [GameDrawerDialogAction]
+    var usePieces = false
 
     @Environment(\.settingsStore) private var settingsStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -157,13 +165,15 @@ private struct GameDrawerDialogModifier: ViewModifier {
             title: title,
             message: message,
             systemImage: systemImage,
-            actions: actions
+            actions: actions,
+            usePieces: usePieces
         )
     }
 }
 
 extension View {
     func gameDrawerDialog(
+        usePieces: Bool = false,
         isPresented: Bool,
         theme: Theme,
         title: String,
@@ -178,7 +188,8 @@ extension View {
                 title: title,
                 message: message,
                 systemImage: systemImage,
-                actions: actions
+                actions: actions,
+                usePieces: usePieces
             )
         )
     }

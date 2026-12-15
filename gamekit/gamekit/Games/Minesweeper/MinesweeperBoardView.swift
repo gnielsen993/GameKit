@@ -168,7 +168,7 @@ struct MinesweeperBoardView: View {
 
     var body: some View {
         // P5 D-01: extract the engine-ordered reveal list once per render so
-        // the per-cell delay lookup is O(n) instead of O(n²).
+        // each cell gets a constant-time lookup into the bounded opening.
         let revealingCells: [MinesweeperIndex] = {
             if case .revealing(let cells) = phase { return cells }
             return []
@@ -177,7 +177,7 @@ struct MinesweeperBoardView: View {
             from: revealingCells,
             motionEnabled: settingsStore.animationsEnabled && !reduceMotion
         )
-        let revealEmphasisCells = Set(revealFeedback.groups.flatMap { $0 })
+        let delays = reduceMotion ? [:] : revealFeedback.delays
 
         GeometryReader { proxy in
             let cs = Self.cellSize(
@@ -201,14 +201,8 @@ struct MinesweeperBoardView: View {
                         index: index,
                         cellSize: cs,
                         theme: theme,
-                        gameState: gameState,
-                        hapticsEnabled: hapticsEnabled,
                         reduceMotion: reduceMotion,
-                        revealMotionEnabled: settingsStore.animationsEnabled && !reduceMotion,
-                        revealDelay: revealFeedback.delay(for: index),
-                        revealEmphasisActive: revealEmphasisCells.contains(index),
-                        revealCount: revealCount,
-                        flagToggleCount: flagToggleCount,
+                        revealDelay: delays[index],
                         lossMinesRevealed: lossMinesRevealed,
                         lossWrongFlagsPopped: lossWrongFlagsPopped,
                         lossTripIdx: lossTripIdx,

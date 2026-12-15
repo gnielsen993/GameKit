@@ -31,24 +31,8 @@ struct MinesweeperCellView: View {
     let index: MinesweeperIndex
     let cellSize: CGFloat
     let theme: Theme
-    let gameState: MinesweeperGameState
-
-    // P5 (D-04/D-07) — animation/haptic orchestration props (props-only).
-    // Gating-at-source: when `hapticsEnabled` is false, the trigger value
-    // is constant 0 so `.sensoryFeedback` never fires (the modifier is
-    // value-driven, not event-driven). When `reduceMotion` is true the
-    // `.symbolEffect(.bounce)` value is 0 so the symbol does not animate
-    // (defensive belt-and-suspenders to system-level handling per D-04).
-    let hapticsEnabled: Bool
     let reduceMotion: Bool
-    /// The ordered engine result is decorative only: state already lands in
-    /// its final destination before this bounded cap-opening emphasis runs.
-    let revealMotionEnabled: Bool
-    let revealDelay: TimeInterval
-    let revealEmphasisActive: Bool
-    let revealCount: Int
-    let flagToggleCount: Int
-
+    let revealDelay: TimeInterval?
     // Loss-cascade orchestration. Both flags flip true together when
     // animations are off (or Reduce Motion is on); when animations are on,
     // the GameView Tasks them in sequence: mines wave first, then wrong
@@ -69,7 +53,6 @@ struct MinesweeperCellView: View {
     /// player flag.
     var isHintInferredMine: Bool = false
 
-    @State private var isRevealEmphasisVisible = false
 
     /// Solid ring on the recommended square, softer ring on the numbers that
     /// prove it — so the sentence has something to point at and the argument
@@ -120,25 +103,7 @@ struct MinesweeperCellView: View {
                         value: lossWrongFlagsPopped
                     )
             )
-            .overlay(revealEmphasis)
-            .task(id: revealEmphasisID) {
-                // A new reveal or flag event changes the task identity and
-                // cancels this cell's pending emphasis before it can appear.
-                isRevealEmphasisVisible = false
-                guard revealEmphasisActive, revealMotionEnabled else { return }
-                if revealDelay > 0 {
-                    try? await Task.sleep(for: .seconds(revealDelay))
-                }
-                guard !Task.isCancelled else { return }
-                isRevealEmphasisVisible = true
-                try? await Task.sleep(for: .milliseconds(120))
-                guard !Task.isCancelled else { return }
-                isRevealEmphasisVisible = false
-            }
-            .overlay(
-                Rectangle()
-                    .stroke(theme.colors.textPrimary.opacity(0.18), lineWidth: 0.5)
-            )
+            .animation(revealDelay.map { .easeOut(duration: 0.08).delay($0) }, value: cell.state)
             .contentShape(Rectangle())
             .gesture(
                 LongPressGesture(minimumDuration: 0.25)
@@ -158,101 +123,30 @@ struct MinesweeperCellView: View {
             .accessibilityAddTraits(.isButton)
     }
 
-    // MARK: - Tile background
-    //
-    // revealed = surface (touched / been-here tone)
-    // hidden / flagged = surfaceElevated (unrevealed affordance)
-    // mineHit = danger (the "you stepped here" highlight per D-17 step 1)
-
+    // The playfield itself is the floor. Only covered squares have a face.
+    // The outer gesture frame stays stationary and includes the gutter.
     @ViewBuilder
     private var tileSurface: some View {
-        if needsHiddenTint {
-            hiddenPieceCap
-        } else {
-            tileBackground
-        }
-    }
-
-    /// Hidden and flagged cells wear the approved Medium piece depth without
-    /// becoming Buttons. The unchanged outer frame remains the stationary
-    /// owner of the exclusive 0.25-second hold/tap gesture below.
-    private var hiddenPieceCap: some View {
-        let depth = PieceSpec.current.depth(for: .regular)
-        let faceHeight = max(0, cellSize - depth)
-        return ZStack(alignment: .top) {
-            ZStack {
-                Rectangle().fill(theme.colors.surface)
-                Rectangle().fill(theme.colors.textPrimary.opacity(SurfaceDepth.pieceNeutralEdgeInkOpacity))
-            }
-            .frame(height: faceHeight)
-            .offset(y: depth)
-
-            tileBackground
-                .frame(height: faceHeight, alignment: .top)
-        }
-        .clipShape(Rectangle())
-        .chipShadow()
-    }
-
-    @ViewBuilder
-    private var revealEmphasis: some View {
-        RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous)
-            .stroke(theme.colors.accentPrimary.opacity(0.3), lineWidth: 1)
-            .opacity(isRevealEmphasisVisible ? 1 : 0)
-            .allowsHitTesting(false)
-            .feedbackAnimation(theme.motion.ease, value: isRevealEmphasisVisible)
-    }
-
-    private var revealEmphasisID: RevealEmphasisID {
-        RevealEmphasisID(
-            revealCount: revealCount,
-            flagToggleCount: flagToggleCount,
-            active: revealEmphasisActive,
-            delay: revealDelay,
-            motionEnabled: revealMotionEnabled
-        )
-    }
-
-    private struct RevealEmphasisID: Equatable {
-        let revealCount: Int
-        let flagToggleCount: Int
-        let active: Bool
-        let delay: TimeInterval
-        let motionEnabled: Bool
-    }
-
-    @ViewBuilder
-    private var tileBackground: some View {
-        ZStack {
-            Rectangle().fill(backgroundFill)
-            // Hidden/flagged cells get a strong textPrimary tint so they
-            // stand out against the surface across every preset (tested
-            // on Paper / Cream / Classic where surface ≈ background).
-            // The raised sheen on top makes unrevealed cells read as
-            // pressable caps against the flat revealed floor (DESIGN.md §3
-            // depth rules).
-            if needsHiddenTint {
-                Rectangle().fill(theme.colors.textPrimary.opacity(0.16))
-                Rectangle().fill(SurfaceDepth.raisedSheen)
-            }
-        }
-    }
-
-    private var needsHiddenTint: Bool {
         switch cell.state {
-        case .hidden, .flagged: return true
-        default: return false
-        }
-    }
-
-    private var backgroundFill: Color {
-        switch cell.state {
-        case .revealed:
-            return theme.colors.surface
         case .hidden, .flagged:
-            return theme.colors.surface
+            let inset = min(theme.spacing.xs / 4, cellSize * 0.025)
+            let depth = min(PieceSpec.current.depth(for: .compact), cellSize * 0.08)
+            let cap = RoundedRectangle(cornerRadius: min(theme.radii.chip, cellSize * 0.13),
+                                       style: .continuous)
+            ZStack(alignment: .top) {
+                cap.fill(theme.colors.surface)
+                    .overlay(cap.fill(theme.colors.textPrimary.opacity(SurfaceDepth.pieceNeutralEdgeInkOpacity)))
+                    .offset(y: depth)
+                cap.fill(theme.colors.surface)
+                    .overlay(cap.fill(theme.colors.textPrimary.opacity(0.20)))
+            }
+            .padding(.bottom, depth)
+            .padding(inset)
+            .transition(.opacity)
         case .mineHit:
-            return theme.colors.danger
+            Rectangle().fill(theme.colors.danger)
+        case .revealed:
+            Color.clear
         }
     }
 
@@ -305,7 +199,7 @@ struct MinesweeperCellView: View {
                 // P5 D-04 + D-07: flag spring on commitment. Reduce Motion
                 // belt-and-suspenders — value=0 prevents replay even though
                 // .symbolEffect honors the system flag automatically.
-                .symbolEffect(.bounce, value: reduceMotion ? 0 : flagToggleCount)
+                .symbolEffect(.bounce, value: !reduceMotion && cell.state == .flagged)
                 .transition(.scale(scale: 0.55).combined(with: .opacity))
 
         // 5. Revealed numbered cell — adjacency 1...8 from theme.gameNumber(_:).
@@ -314,12 +208,6 @@ struct MinesweeperCellView: View {
                 .font(.system(size: cellSize * 0.55, weight: .bold, design: .rounded))
                 .foregroundStyle(theme.gameNumber(cell.adjacentMineCount))
                 .transition(.scale(scale: 0.55).combined(with: .opacity))
-                .animation(
-                    reduceMotion
-                        ? nil
-                        : .spring(response: 0.25, dampingFraction: 0.78),
-                    value: cell.state
-                )
 
         // 6. Revealed empty cell (zero adjacency) — no glyph.
         case (.revealed, _, _, _):

@@ -1,52 +1,34 @@
-//
-//  MinesweeperGameView+VideoMode.swift
-//  gamekit
-//
-//  Phase 11 Plan 11-03 — Video Mode layout helpers for MinesweeperGameView.
-//
-//  Split from MinesweeperGameView.swift to keep that file under the CLAUDE.md
-//  §8.5 ≤500-line hard cap. Owns the three pieces of Video-Mode-aware chrome:
-//    - `existingLayout` — the v1.0 ZStack body extracted verbatim. Rendered
-//      on the off-path (videoModeStore.isEnabled == false) AND on the
-//      Small-zone path (D-02 keeps existing layout + repositioned toolbar).
-//      Also rendered (with toolbar hidden) on the Large-zone STUB path that
-//      Plan 11-04 will fill in with the actual VideoCompactControlRow
-//      composition.
-//    - Toolbar composition and slot routing live in the sibling
-//      MinesweeperGameView+Toolbar.swift to keep this layout file below the
-//      project file-size cap.
-//
-//  D-17 untouched contract: this file does NOT import the inside of
-//  MinesweeperBoardView and does NOT change its constructor call site.
-//  The MagnifyGesture / .scaleEffect / clampZoomScale / cell-level
-//  LongPressGesture composition stays byte-identical in BoardView.
-//
+// Normal play uses the board's own header and controls. Video Mode keeps
+// the compact and repositioned controls needed around the reserved zone.
 
 import SwiftUI
 import DesignKit
 
 extension MinesweeperGameView {
 
-    // MARK: - Existing v1.0 layout (off-path + Small-zone + Large-zone stub)
-
-    /// The current v1.0 board layout — HeaderBar + Board + ModePill VStack
-    /// plus the win-sweep / confetti / end-state ZStack overlays. Rendered
-    /// verbatim on all three branches; the Large-zone branch additionally
-    /// hides the toolbar via `.toolbar(.hidden, for: .navigationBar)` per D-09.
+    // Normal play and large-bottom video share the board and end choreography.
     @ViewBuilder
     var existingLayout: some View {
         ZStack {
-            theme.colors.background
-                .ignoresSafeArea()
+            LinearGradient(
+                colors: [theme.colors.accentPrimary.opacity(0.12), theme.colors.background],
+                startPoint: .top, endPoint: .bottom
+            )
+            .background(theme.colors.background)
+            .ignoresSafeArea()
 
             VStack(spacing: theme.spacing.m) {
-                MinesweeperHeaderBar(
-                    theme: theme,
-                    minesRemaining: viewModel.minesRemaining,
-                    timerAnchor: viewModel.timerAnchor,
-                    pausedElapsed: viewModel.pausedElapsed
-                )
-
+                if videoModeStore.isEnabled {
+                    MinesweeperHeaderBar(
+                        theme: theme,
+                        minesRemaining: viewModel.minesRemaining,
+                        timerAnchor: viewModel.timerAnchor,
+                        pausedElapsed: viewModel.pausedElapsed
+                    )
+                } else {
+                    playHeader
+                    Spacer(minLength: 0)
+                }
                 MinesweeperBoardView(
                     theme: theme,
                     board: viewModel.board,
@@ -65,6 +47,8 @@ extension MinesweeperGameView {
                     onTap: { viewModel.handleTap(at: $0) },
                     onLongPress: { viewModel.handleLongPress(at: $0) }
                 )
+                .aspectRatio(CGFloat(viewModel.board.cols) / CGFloat(viewModel.board.rows), contentMode: .fit)
+                .layoutPriority(1)
                 // DESIGN.md §5 — board never bleeds to the screen edges.
                 .padding(.horizontal, theme.spacing.m)
                 // P5 D-03: 4-keyframe horizontal loss shake. Magnitude 8pt
@@ -83,21 +67,12 @@ extension MinesweeperGameView {
                     LinearKeyframe(0.0, duration: 0.1)
                 }
 
-                // P6.1 (MINES-12) — Reveal/Flag pill flipper.
-                // Two-segment pill, current mode highlighted. Replaces prior
-                // single circular FAB.
-                MinesweeperModePill(
-                    theme: theme,
-                    mode: viewModel.interactionMode,
-                    onSelect: { viewModel.setInteractionMode($0) }
-                )
-                .padding(.top, theme.spacing.s)
-                .opacity(viewModel.terminalOutcome == nil ? 1 : 0)
-                .allowsHitTesting(viewModel.terminalOutcome == nil)
-                .sensoryFeedback(
-                    .impact(weight: .light),
-                    trigger: settingsStore.hapticsEnabled ? viewModel.modeToggleCount : 0
-                )
+                if videoModeStore.isEnabled {
+                    modeSelector(compact: false)
+                } else {
+                    Spacer(minLength: 0)
+                    playControls
+                }
             }
 
             // P5 D-02: full-board win sweep — success-tint wash via
@@ -162,7 +137,7 @@ extension MinesweeperGameView {
     @ViewBuilder
     var restartButton: some View {
         Button {
-            viewModel.restart()
+            viewModel.requestDifficultyChange(viewModel.difficulty, restartCurrent: true)
         } label: {
             Image(systemName: "arrow.counterclockwise")
                 .font(.system(size: 18, weight: .semibold))
@@ -371,7 +346,7 @@ extension MinesweeperGameView {
     @ViewBuilder
     var compactRestartButton: some View {
         Button {
-            viewModel.restart()
+            viewModel.requestDifficultyChange(viewModel.difficulty, restartCurrent: true)
         } label: {
             Image(systemName: "arrow.counterclockwise")
                 .foregroundStyle(theme.colors.textPrimary)
@@ -385,8 +360,7 @@ extension MinesweeperGameView {
     /// D-18 `.collapsedSettings` — Settings (slot 4) folds into Restart
     /// (slot 5) as a primary-action Menu. Tap = restart (common case);
     /// long-press / chevron tap surfaces Change-difficulty. The menu list
-    /// shape (radio-style checkmark on current difficulty) mirrors
-    /// `MinesweeperToolbarMenu` so VoiceOver navigation feels identical.
+    /// shows the current difficulty with a checkmark.
     @ViewBuilder
     var restartWithOverflowMenu: some View {
         Menu {
@@ -396,9 +370,9 @@ extension MinesweeperGameView {
                         viewModel.requestDifficultyChange(difficulty)
                     } label: {
                         if difficulty == viewModel.difficulty {
-                            Label(difficultyLabel(difficulty), systemImage: "checkmark")
+                            Label(difficultyDisplayName(difficulty), systemImage: "checkmark")
                         } else {
-                            Text(difficultyLabel(difficulty))
+                            Text(difficultyDisplayName(difficulty))
                         }
                     }
                 }
@@ -410,21 +384,9 @@ extension MinesweeperGameView {
                 .background(theme.colors.surface)
                 .clipShape(RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous))
         } primaryAction: {
-            viewModel.restart()
+            viewModel.requestDifficultyChange(viewModel.difficulty, restartCurrent: true)
         }
         .accessibilityLabel(Text(String(localized: "Restart game")))
     }
 
-    /// Difficulty display-name mapping (engine D-03 — view layer owns
-    /// localization). Duplicated from `MinesweeperToolbarMenu.displayName`
-    /// because that function is `private` to the menu component; the strings
-    /// themselves ("Easy"/"Medium"/"Hard") are already in
-    /// `Localizable.xcstrings` from Phase 3 onward.
-    private func difficultyLabel(_ d: MinesweeperDifficulty) -> String {
-        switch d {
-        case .easy:   return String(localized: "Easy")
-        case .medium: return String(localized: "Medium")
-        case .hard:   return String(localized: "Hard")
-        }
-    }
 }
