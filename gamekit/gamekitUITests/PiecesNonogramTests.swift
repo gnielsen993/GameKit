@@ -2,6 +2,19 @@ import XCTest
 
 @MainActor
 final class PiecesNonogramTests: XCTestCase {
+    func testGeneratedPuzzleOpensAndResumes() {
+        let app = openLogicGame("Nonogram", choices: ["Free", "10×10"], args: [
+            "-designkit.theme.preset", "classicMuted", "-designkit.theme.mode", "dark"
+        ], fixture: false)
+        let cell = app.buttons["nonogram.cell.9.9"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 15))
+        cell.tap()
+        XCTAssertEqual(cell.label, "Filled square")
+        logicHome(app, game: "Nonogram", resume: true)
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        XCTAssertEqual(cell.label, "Filled square")
+    }
+
     func testDragLineAndResume() {
         let app = openLogicGame("Nonogram", choices: ["Free", "5×5"])
         let start = app.buttons["nonogram.cell.0.0"]

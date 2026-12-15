@@ -2,14 +2,14 @@ import XCTest
 
 @MainActor
 extension XCTestCase {
-    func openLogicGame(_ game: String, choices: [String], args: [String] = []) -> XCUIApplication {
+    func openLogicGame(_ game: String, choices: [String], args: [String] = [], fixture: Bool = true) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = [
-            "--returning-launch", "--clear-saves", "--reset-pins", "--logic-board",
+            "--returning-launch", "--clear-saves", "--reset-pins",
             "-gamekit.debug.didDeployCloudKitSchemaOnce.v1", "YES",
             "-gamekit.cloudSyncEnabled", "NO"
-        ] + args
+        ] + (fixture ? ["--logic-board"] : []) + args
         app.launch()
         let tabs = RootTabs(app)
         XCTAssertTrue(tabs.bar.waitForExistence(timeout: 10))

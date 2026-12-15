@@ -220,27 +220,7 @@ extension NonogramGameView {
     /// construction — D-NG-17 untouched-call-site contract.
     @ViewBuilder
     var nonogramBoard: some View {
-        NonogramBoardView(
-            board: viewModel.board,
-            rowHints: viewModel.rowHints,
-            columnHints: viewModel.columnHints,
-            rowsCrossOff: viewModel.rowsCrossOff,
-            columnsCrossOff: viewModel.columnsCrossOff,
-            unsatisfiableRows: viewModel.unsatisfiableRows,
-            unsatisfiableColumns: viewModel.unsatisfiableColumns,
-            talkthroughFillHighlight: viewModel.talkthroughFillHighlight,
-            talkthroughCrossHighlight: viewModel.talkthroughCrossHighlight,
-            talkthroughRow: viewModel.talkthroughRow,
-            talkthroughColumn: viewModel.talkthroughColumn,
-            theme: theme,
-            isInteractive: isInteractive,
-            interactionMode: viewModel.interactionMode,
-            wrongFlashIdx: viewModel.lastWrongAttemptIdx,
-            feedback: viewModel.lineFeedback,
-            completionCount: viewModel.lineCompletionCount,
-            onTap: { row, col in viewModel.handleTap(at: row, col: col) },
-            onSlide: { row, col, next in viewModel.setCell(at: row, col: col, to: next) }
-        )
+        NonogramPlayfield(viewModel: viewModel, theme: theme, isInteractive: isInteractive)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, theme.spacing.m)
         .layoutPriority(1)
@@ -451,5 +431,37 @@ extension NonogramGameView {
         case .free:   return String(localized: "Free")
         case .lives:  return String(localized: "Lives  -  3 strikes")
         }
+    }
+}
+
+// Keep the gesture state and board inputs out of the enclosing conditional
+// toolbar layouts. Copying the fully expanded layout crashed on arm64 devices.
+private struct NonogramPlayfield: View {
+    let viewModel: NonogramViewModel
+    let theme: Theme
+    let isInteractive: Bool
+
+    var body: some View {
+        NonogramBoardView(
+            board: viewModel.board,
+            rowHints: viewModel.rowHints,
+            columnHints: viewModel.columnHints,
+            rowsCrossOff: viewModel.rowsCrossOff,
+            columnsCrossOff: viewModel.columnsCrossOff,
+            unsatisfiableRows: viewModel.unsatisfiableRows,
+            unsatisfiableColumns: viewModel.unsatisfiableColumns,
+            talkthroughFillHighlight: viewModel.talkthroughFillHighlight,
+            talkthroughCrossHighlight: viewModel.talkthroughCrossHighlight,
+            talkthroughRow: viewModel.talkthroughRow,
+            talkthroughColumn: viewModel.talkthroughColumn,
+            theme: theme,
+            isInteractive: isInteractive,
+            interactionMode: viewModel.interactionMode,
+            wrongFlashIdx: viewModel.lastWrongAttemptIdx,
+            feedback: viewModel.lineFeedback,
+            completionCount: viewModel.lineCompletionCount,
+            onTap: { row, col in viewModel.handleTap(at: row, col: col) },
+            onSlide: { row, col, next in viewModel.setCell(at: row, col: col, to: next) }
+        )
     }
 }
