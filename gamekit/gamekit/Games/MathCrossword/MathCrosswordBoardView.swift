@@ -67,14 +67,16 @@ struct MathCrosswordBoardView: View {
     @ViewBuilder
     private func cell(for position: GridPos) -> some View {
         if let symbol = symbol(at: position) {
+            let balanced = landing?.lines.contains { $0.eqCell == position } == true
             Text(symbol)
-                .foregroundStyle(landing?.lines.contains { $0.eqCell == position } == true
+                .foregroundStyle(balanced
                     ? theme.colors.accentPrimary : theme.colors.textSecondary)
                 .font(theme.typography.title.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.01)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityLabel(Text(symbol == "=" ? "equals" : symbol))
+                .underline(balanced)
+                .accessibilityLabel(Text(balanced ? "Balanced equation" : symbol == "=" ? "equals" : symbol))
         } else {
             numberCell(position)
         }
@@ -99,9 +101,8 @@ struct MathCrosswordBoardView: View {
                     RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous)
                         .stroke(hinted ? theme.colors.accentPrimary : incorrect ? theme.colors.danger : theme.colors.border, lineWidth: hinted ? 2 : 1)
                 )
-                .chipShadow()
         }
-        .buttonStyle(.pressable)
+        .modifier(NumberCellStyle(theme: theme, given: given, selected: selected))
         .disabled(given)
         .contentShape(Rectangle())
         .highPriorityGesture(
@@ -146,4 +147,22 @@ struct MathCrosswordBoardView: View {
 
 enum MathCrosswordCoordinateSpace {
     nonisolated static let name = "math-crossword-board"
+}
+
+private struct NumberCellStyle: ViewModifier {
+    let theme: Theme
+    let given: Bool
+    let selected: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if given {
+            content.buttonStyle(.pressable)
+        } else {
+            content.buttonStyle(.piece(
+                theme: theme, role: selected ? .filled(theme.colors.accentPrimary) : .neutral,
+                shape: .rounded(theme.radii.button)
+            ))
+        }
+    }
 }

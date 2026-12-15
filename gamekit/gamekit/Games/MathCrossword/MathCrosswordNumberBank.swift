@@ -47,15 +47,9 @@ struct MathCrosswordNumberBank: View {
                 .minimumScaleFactor(0.1)
                 .foregroundStyle(theme.colors.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: compact ? theme.spacing.xxl : 44)
-                .background(theme.colors.surface)
-                .clipShape(RoundedRectangle(cornerRadius: theme.radii.chip, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.radii.chip, style: .continuous)
-                        .stroke(theme.colors.border, lineWidth: 1)
-                )
-                .chipShadow()
         }
-        .buttonStyle(.pressable)
+        .buttonStyle(.piece(theme: theme, shape: .rounded(theme.radii.chip),
+                            size: compact ? .compact : .regular))
         .contentShape(Rectangle())
         .highPriorityGesture(
             DragGesture(minimumDistance: theme.spacing.s, coordinateSpace: .named(MathCrosswordCoordinateSpace.name))

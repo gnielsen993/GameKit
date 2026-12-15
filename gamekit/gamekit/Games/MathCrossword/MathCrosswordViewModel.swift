@@ -48,6 +48,13 @@ final class MathCrosswordViewModel {
            let lastDifficulty = MathCrosswordDifficulty(rawValue: stored) {
             difficulty = lastDifficulty
         }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--logic-board"),
+           entry != .resume, let puzzle = try? Self.crossingPuzzle() {
+            acceptGeneratedPuzzle(puzzle)
+            return
+        }
+        #endif
         loadPendingOrGenerate()
         consumePendingSave(entry)
     }

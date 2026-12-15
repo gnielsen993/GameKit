@@ -158,8 +158,10 @@ struct MathCrosswordGameView: View {
             VStack(spacing: theme.spacing.s) {
                 if showCompactControls && controlsAtTop { compactControls }
                 infoRow(compact: videoModeStore.isEnabled)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 playArea
                 bankAndActions
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 if showCompactControls && !controlsAtTop { compactControls }
             }
             .padding(.bottom, theme.spacing.l)
@@ -170,10 +172,6 @@ struct MathCrosswordGameView: View {
                     difficulty: viewModel.difficulty,
                     elapsed: viewModel.pausedElapsed,
                     assistsUsed: viewModel.assistsUsed,
-                    location: videoModeStore.location,
-                    hapticsEnabled: settingsStore.hapticsEnabled,
-                    reduceMotion: reduceMotion,
-                    animationsEnabled: settingsStore.animationsEnabled,
                     onNewPuzzle: viewModel.newPuzzle,
                     onDismiss: { viewedCompletedBoard = true }
                 )
@@ -188,6 +186,15 @@ struct MathCrosswordGameView: View {
                     .minimumScaleFactor(0.2)
                     .frame(width: boardFrame.width / CGFloat(puzzle.colCount), height: boardFrame.height / CGFloat(puzzle.rowCount))
                     .background(theme.colors.accentPrimary, in: RoundedRectangle(cornerRadius: theme.radii.button))
+                    .background {
+                        RoundedRectangle(cornerRadius: theme.radii.button)
+                            .fill(theme.colors.accentPrimary)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: theme.radii.button)
+                                    .fill(SurfaceDepth.pieceFilledEdgeShade)
+                            }
+                            .offset(y: PieceSpec.current.depth(for: .regular))
+                    }
                     .position(dragLocation)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
@@ -336,17 +343,17 @@ struct MathCrosswordGameView: View {
                 HStack(spacing: theme.spacing.s) {
                     Button(action: viewModel.eraseSelected) {
                         Label("Erase", systemImage: "delete.left")
-                            .frame(minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.pressable)
+                    .buttonStyle(.piece(theme: theme, shape: .rounded(theme.radii.button)))
                     .disabled(viewModel.selectedCell == nil || !isPlaying)
                     .accessibilityLabel(Text("Erase selected tile"))
 
                     Button(action: viewModel.undo) {
                         Label("Undo", systemImage: "arrow.uturn.backward")
-                            .frame(minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.pressable)
+                    .buttonStyle(.piece(theme: theme, shape: .rounded(theme.radii.button)))
                     .disabled(viewModel.placementHistory.isEmpty || !isPlaying)
                     .accessibilityLabel(Text("Undo last tile"))
                 }
@@ -361,7 +368,12 @@ struct MathCrosswordGameView: View {
 
     private var compactControls: some View {
         HStack(spacing: theme.spacing.s) {
-            compactButton(symbol: "chevron.left", label: "Back", action: { dismiss() })
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.left")
+                    .frame(width: theme.spacing.xl, height: theme.spacing.xl)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Back"))
             if settingsStore.assistsEnabled {
                 compactButton(symbol: "lightbulb", label: "Show a Math Crossword hint", action: viewModel.requestHint)
             }
@@ -387,7 +399,7 @@ struct MathCrosswordGameView: View {
                 .background(theme.colors.surface)
                 .clipShape(RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.piece(theme: theme, shape: .rounded(theme.radii.button), size: .compact))
         .accessibilityLabel(Text(label))
     }
 

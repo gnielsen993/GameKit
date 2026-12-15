@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 import MathCrosswordCore
 @testable import gamekit
 
@@ -39,4 +40,32 @@ struct MathCrosswordEquationFeedbackTests {
         #expect(response(full, full).isEmpty)
         #expect(response(full, partial).isEmpty)
     }
+
+    #if DEBUG
+    @MainActor @Test func tapAndDropAgreeWithoutExtraHaptics() throws {
+        let name = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let session = try MathCrosswordSession(puzzle: MathCrosswordViewModel.crossingPuzzle())
+        let tap = MathCrosswordViewModel(session: session, userDefaults: defaults)
+        let drop = MathCrosswordViewModel(session: session, userDefaults: defaults)
+        tap.select(origin)
+        tap.place(1)
+        drop.drop(1, at: origin)
+        #expect(tap.landing == drop.landing)
+        #expect(drop.landing?.lines.count == 2)
+        #expect(drop.progressCount == 1)
+        #expect(drop.selectionCount == 0)
+        #expect(drop.placementCount == 0)
+        drop.undo()
+        #expect(drop.landing == nil)
+        drop.drop(3, at: origin)
+        #expect(drop.wrongAttemptCount == 1)
+        #expect(drop.landing == nil)
+        #expect(drop.progressCount == 1)
+        drop.returnTile(at: origin, expectedValue: 3)
+        #expect(drop.landing == nil)
+        #expect(drop.progressCount == 1)
+    }
+    #endif
 }
