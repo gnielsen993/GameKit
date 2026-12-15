@@ -71,6 +71,10 @@ struct NonogramGameView: View {
         viewModel.state == .idle || viewModel.state == .playing || viewModel.state == .practiceAfterLoss
     }
 
+    var isPractice: Bool {
+        viewModel.state == .practiceAfterLoss || viewModel.state == .practiceComplete
+    }
+
     var isTerminal: Bool {
         viewModel.state == .won || viewModel.state == .gameOver || viewModel.state == .practiceComplete
     }
@@ -120,43 +124,23 @@ struct NonogramGameView: View {
         .onChange(of: viewModel.isTalkthroughCardVisible) { _, showing in
             if showing { viewModel.pause() } else { if scenePhase == .active && !(viewModel.isTalkthroughCardVisible || viewModel.pendingSaveState != nil) { viewModel.resume() } }
         }
-        .onChange(of: viewModel.state) { _, newState in
-            switch newState {
-            case .won, .practiceComplete:
-                let animate = settingsStore.animationsEnabled && !reduceMotion
-                if animate {
-                    Task { @MainActor in
-                        // Hold ~2s on the completed picture so the player
-                        // can take it in before the overlay covers it.
-                        try? await Task.sleep(for: .milliseconds(2000))
-                        guard viewModel.state == newState else { return }
-                        withAnimation(.easeOut(duration: 0.3)) {
-                            endCardVisible = true
-                        }
-                    }
-                } else {
-                    endCardVisible = true
-                }
-            case .gameOver:
-                // Game-over lands more abruptly than win — no celebratory
-                // pause. ~0.5s breath so the last life dropping in the
-                // header chip registers, then card slides in.
-                let animate = settingsStore.animationsEnabled && !reduceMotion
-                if animate {
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(500))
-                        guard viewModel.state == .gameOver else { return }
-                        withAnimation(.easeOut(duration: 0.3)) {
-                            endCardVisible = true
-                        }
-                    }
-                } else {
-                    endCardVisible = true
-                }
-            case .idle, .playing, .practiceAfterLoss:
+        .onChange(of: viewModel.state) { _, _ in
+            if !isTerminal {
                 endCardVisible = false
                 bannerDismissed = false
             }
+        }
+        .task(id: viewModel.state) {
+            guard isTerminal else { return }
+            guard settingsStore.animationsEnabled && !reduceMotion else {
+                endCardVisible = true
+                return
+            }
+            // Keep the last heart or completed picture visible alongside its outcome.
+            let delay = viewModel.state == .gameOver ? 1050 : 1500
+            do { try await Task.sleep(for: .milliseconds(delay)) } catch { return }
+            guard !Task.isCancelled, isTerminal else { return }
+            withAnimation(theme.motion.ease) { endCardVisible = true }
         }
         .navigationTitle(String(localized: "Nonogram"))
         .navigationBarTitleDisplayMode(.inline)

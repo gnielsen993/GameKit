@@ -142,7 +142,10 @@ struct MinesweeperCellView: View {
             }
             .padding(.bottom, depth)
             .padding(inset)
-            .transition(.opacity)
+            .transition(.asymmetric(
+                insertion: .identity,
+                removal: .offset(y: depth).combined(with: .opacity)
+            ))
         case .mineHit:
             Rectangle().fill(theme.colors.danger)
         case .revealed:
@@ -221,11 +224,11 @@ struct MinesweeperCellView: View {
 
     /// Per-cell delay for the loss reveal wave. Distance from the trip cell
     /// (chebyshev — diagonals count as one step) × stagger; clamped so the
-    /// far corner doesn't keep animating past 1.2s.
+    /// far corner doesn't keep animating into the result card.
     private var lossWaveDelay: Double {
         guard let trip = lossTripIdx else { return 0 }
         let chebyshev = max(abs(index.row - trip.row), abs(index.col - trip.col))
-        return min(Double(chebyshev) * 0.045, 1.2)
+        return min(Double(chebyshev) * 0.032, 0.42)
     }
 
     // MARK: - Accessibility (D-19 — baked at view creation; 1-indexed row/col;

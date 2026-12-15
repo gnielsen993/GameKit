@@ -8,6 +8,13 @@ nonisolated struct NonogramLineFeedback: Equatable {
     let rowPath: [Int]
     let columnPath: [Int]
 
+    func completes(_ axis: Axis, at index: Int) -> Bool {
+        switch axis {
+        case .row: index == row && !rowPath.isEmpty
+        case .column: index == col && !columnPath.isEmpty
+        }
+    }
+
     static func completed(_ mask: [Bool]) -> Bool {
         !mask.isEmpty && mask.allSatisfy { $0 }
     }

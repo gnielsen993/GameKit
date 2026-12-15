@@ -185,11 +185,9 @@ struct MinesweeperGameView: View {
             case .winSweep:
                 Haptics.playAHAP(named: "win", hapticsEnabled: settingsStore.hapticsEnabled)
                 sfxPlayer.play(.win, sfxEnabled: settingsStore.sfxEnabled)
-                runWinChoreography()
             case .lossShake:
                 Haptics.playAHAP(named: "loss", hapticsEnabled: settingsStore.hapticsEnabled)
                 sfxPlayer.play(.loss, sfxEnabled: settingsStore.sfxEnabled)
-                runLossChoreography()
             case .revealing:
                 sfxPlayer.play(.tap, sfxEnabled: settingsStore.sfxEnabled)
             case .idle:
@@ -203,6 +201,10 @@ struct MinesweeperGameView: View {
             case .flagging:
                 break
             }
+        }
+        .task(id: viewModel.terminalOutcome) {
+            guard let outcome = viewModel.terminalOutcome else { return }
+            await presentOutcome(outcome)
         }
         .task {
             // Plan 04-05 Task 2 — one-shot GameStats injection (RESEARCH Pitfall 8).
@@ -304,58 +306,32 @@ struct MinesweeperGameView: View {
         return nil
     }
 
-    /// Loss sequence: cascade reveal mines from trip cell → pop wrong flags
-    /// → show end card. Skipped when animations are off; everything flips
-    /// true atomically so the card lands without a pre-roll.
-    private func runLossChoreography() {
-        let animate = settingsStore.animationsEnabled && !reduceMotion
-        guard animate else {
-            lossMinesRevealed = true
-            lossWrongFlagsPopped = true
+    /// Finish the visible outcome before covering it. A restart or departure
+    /// cancels this sequence, including any pending mine or flag reveal.
+    private func presentOutcome(_ outcome: GameOutcome) async {
+        guard settingsStore.animationsEnabled && !reduceMotion else {
+            lossMinesRevealed = outcome == .loss
+            lossWrongFlagsPopped = outcome == .loss
             endCardVisible = true
             return
         }
-        Task { @MainActor in
-            // Mines wave outward — per-cell delay computed in CellView from
-            // chebyshev distance to the trip cell. Wave duration ≈ 1.0s for
-            // a 24-row Hard board (max chebyshev × 0.045 capped at 1.2s).
-            lossMinesRevealed = true
-            try? await Task.sleep(for: .milliseconds(900))
-            // Wrong flags pop with a spring scale.
-            lossWrongFlagsPopped = true
-            try? await Task.sleep(for: .milliseconds(450))
-            // End card slides in (the .transition on the conditional view
-            // owns the easing — we just flip the gate).
-            withAnimation(.easeOut(duration: 0.3)) {
-                endCardVisible = true
+        do {
+            if outcome == .loss {
+                // Let the hit register before revealing the surrounding mines.
+                try await Task.sleep(for: .milliseconds(200))
+                lossMinesRevealed = true
+                try await Task.sleep(for: .milliseconds(600))
+                lossWrongFlagsPopped = true
+                try await Task.sleep(for: .milliseconds(550))
+            } else {
+                withAnimation(theme.motion.ease) { showConfetti = true }
+                try await Task.sleep(for: .milliseconds(1500))
             }
-        }
-    }
-
-    /// Win sequence: confetti for a beat → end card. Skipped when animations
-    /// are off; end card lands immediately.
-    private func runWinChoreography() {
-        let animate = settingsStore.animationsEnabled && !reduceMotion
-        guard animate else {
-            endCardVisible = true
-            return
-        }
-        Task { @MainActor in
-            withAnimation(.easeOut(duration: 0.2)) {
-                showConfetti = true
-            }
-            // Hold the confetti for ~1.2s so the user reads the celebration
-            // before the card overlays it.
-            try? await Task.sleep(for: .milliseconds(1200))
-            withAnimation(.easeOut(duration: 0.3)) {
-                endCardVisible = true
-            }
-            // Let confetti continue falling under the card for another beat,
-            // then fade it out so the end-card composition is clean.
-            try? await Task.sleep(for: .milliseconds(1400))
-            withAnimation(.easeIn(duration: 0.5)) {
+            guard !Task.isCancelled, viewModel.terminalOutcome == outcome else { return }
+            withAnimation(theme.motion.ease) {
                 showConfetti = false
+                endCardVisible = true
             }
-        }
+        } catch { return }
     }
 }

@@ -12,7 +12,7 @@ struct MathCrosswordEndCard: View {
     var body: some View {
         PieceResultCard(
             theme: theme, identifier: "mathCrossword.endCard",
-            title: String(localized: "Crossword complete"), elapsed: elapsed, detail: subtitle,
+            outcome: .crossword, elapsed: elapsed, detail: subtitle,
             primary: String(localized: "New puzzle"), onPrimary: onNewPuzzle,
             secondary: String(localized: "View board"), onSecondary: onDismiss
         )

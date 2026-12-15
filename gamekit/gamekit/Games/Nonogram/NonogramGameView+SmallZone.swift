@@ -111,7 +111,7 @@ extension NonogramGameView {
                 if viewModel.gameMode == .lives {
                     NonogramLivesChip(
                         theme: theme,
-                        remaining: viewModel.livesRemaining,
+                        remaining: viewModel.livesRemaining, isPractice: isPractice,
                         compact: true
                     )
                 }
@@ -161,7 +161,7 @@ extension NonogramGameView {
             if viewModel.gameMode == .lives {
                 NonogramLivesChip(
                     theme: theme,
-                    remaining: viewModel.livesRemaining,
+                    remaining: viewModel.livesRemaining, isPractice: isPractice,
                     compact: true
                 )
             }
@@ -188,8 +188,7 @@ extension NonogramGameView {
             onSelect: { viewModel.setInteractionMode($0) },
             compact: true
         )
-        .opacity(isInteractive ? 1 : 0)
-        .allowsHitTesting(isInteractive)
+        .playOutcome(PlayOutcome.nonogram(viewModel.state), theme: theme, covered: endCardVisible && !bannerDismissed)
     }
 
     /// Full-size ModePill — used by Top L/R Small zones per user feedback
@@ -202,8 +201,7 @@ extension NonogramGameView {
             isInteractive: isInteractive,
             onSelect: { viewModel.setInteractionMode($0) }
         )
-        .opacity(isInteractive ? 1 : 0)
-        .allowsHitTesting(isInteractive)
+        .playOutcome(PlayOutcome.nonogram(viewModel.state), theme: theme, covered: endCardVisible && !bannerDismissed)
     }
 
     // MARK: - Anchor → side mapping (Bot L/R only)

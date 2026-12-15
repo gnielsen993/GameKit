@@ -19,12 +19,13 @@ struct NonogramLivesChip: View {
     /// Remaining lives — clamped to `0...livesPerPuzzle` at the view layer;
     /// the iteration bound is sourced from the model enum's static constant.
     let remaining: Int
+    let isPractice: Bool
     /// Compact variant — see NonogramSizeChip for shape rationale (P12 D-12-CHIPS).
     var compact: Bool = false
 
     var body: some View {
         Group {
-            if remaining <= 0 {
+            if isPractice {
                 Label(String(localized: "Practice"), systemImage: "heart.slash")
                     .font(compact ? theme.typography.caption : theme.typography.body)
                     .foregroundStyle(theme.colors.textSecondary)
@@ -43,7 +44,7 @@ struct NonogramLivesChip: View {
         .gameInfoReadout(theme: theme, compact: compact)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            remaining <= 0
+            isPractice
                 ? Text("Practice mode")
                 : Text("\(remaining) of \(NonogramGameMode.livesPerPuzzle) lives remaining")
         )

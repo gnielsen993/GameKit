@@ -15,6 +15,9 @@ struct NonogramLineFeedbackTests {
 
     @Test func oneStrokeReachesBothClues() throws {
         let event = try #require(Lines(row: 2, col: 3, before: [], after: [.row, .column]))
+        #expect(event.completes(.row, at: 2))
+        #expect(event.completes(.column, at: 3))
+        #expect(!event.completes(.column, at: 2))
         #expect(event.rowPath == [3, 2, 1, 0])
         #expect(event.columnPath == [2, 1, 0])
     }
@@ -24,6 +27,7 @@ struct NonogramLineFeedbackTests {
         let event = try #require(Lines(row: 0, col: 1, before: [.column], after: [.row, .column]))
         #expect(event.rowPath == [1, 0])
         #expect(event.columnPath.isEmpty)
+        #expect(!event.completes(.column, at: 1))
     }
 
     @MainActor @Test func crossingAndEraseUseOnlyOneMilestone() throws {

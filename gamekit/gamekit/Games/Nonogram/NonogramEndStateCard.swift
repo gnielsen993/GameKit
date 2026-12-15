@@ -14,8 +14,7 @@ struct NonogramEndStateCard: View {
     var body: some View {
         PieceResultCard(
             theme: theme, identifier: "nonogram.endCard",
-            title: state == .won ? String(localized: "Solved")
-                : state == .gameOver ? String(localized: "Out of lives") : String(localized: "Finished in practice"),
+            outcome: PlayOutcome.nonogram(state) ?? .practice,
             elapsed: state == .practiceComplete ? nil : elapsed,
             detail: detail,
             primary: state == .won ? String(localized: "New puzzle")
@@ -34,5 +33,16 @@ struct NonogramEndStateCard: View {
         let note = assists == 1 ? String(localized: "Solved with 1 hint")
             : String(format: String(localized: "Solved with %d hints"), assists)
         return [puzzleTitle, note].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+extension PlayOutcome {
+    static func nonogram(_ state: NonogramGameState) -> Self? {
+        switch state {
+        case .won: .solved
+        case .practiceComplete: .practice
+        case .gameOver: .outOfLives
+        default: nil
+        }
     }
 }

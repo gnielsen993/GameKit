@@ -56,7 +56,8 @@ extension NonogramGameView {
                     sizeLabel: "\(viewModel.difficulty.size) × \(viewModel.difficulty.size)",
                     timerAnchor: viewModel.timerAnchor,
                     pausedElapsed: viewModel.pausedElapsed,
-                    livesRemaining: viewModel.gameMode == .lives ? viewModel.livesRemaining : nil
+                    livesRemaining: viewModel.gameMode == .lives ? viewModel.livesRemaining : nil,
+                    isPractice: isPractice
                 )
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 
@@ -77,8 +78,7 @@ extension NonogramGameView {
                     onSelect: { viewModel.setInteractionMode($0) }
                 )
                 .padding(.top, theme.spacing.s)
-                .opacity(isInteractive ? 1 : 0)
-                .allowsHitTesting(isInteractive)
+                .playOutcome(PlayOutcome.nonogram(viewModel.state), theme: theme, covered: endCardVisible && !bannerDismissed)
             }
             .padding(.bottom, theme.spacing.l)
 
@@ -247,7 +247,7 @@ extension NonogramGameView {
     /// largeZoneLayout so the win celebration plays in either path.
     @ViewBuilder
     var confettiOverlay: some View {
-        if viewModel.state == .won
+        if viewModel.state == .won && !endCardVisible
            && settingsStore.animationsEnabled
            && !reduceMotion {
             ConfettiView(theme: theme)
@@ -321,7 +321,7 @@ extension NonogramGameView {
             if viewModel.gameMode == .lives {
                 NonogramLivesChip(
                     theme: theme,
-                    remaining: viewModel.livesRemaining,
+                    remaining: viewModel.livesRemaining, isPractice: isPractice,
                     compact: true
                 )
             } else {
@@ -341,6 +341,7 @@ extension NonogramGameView {
                 onSelect: { viewModel.setInteractionMode($0) },
                 compact: true
             )
+            .playOutcome(PlayOutcome.nonogram(viewModel.state), theme: theme, covered: endCardVisible && !bannerDismissed)
         } secondaryInfo: {
             // Slot 4+5 composite — VideoModeTimerChip + Restart-with-overflow-Menu.
             // TimerChip half gated on videoModeCompactness != .reducedTime

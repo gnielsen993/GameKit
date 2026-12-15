@@ -67,3 +67,26 @@ extension NonogramBoardView {
         return String(format: String(localized: "%@, line no longer matches its clues"), clues)
     }
 }
+
+/// A finished clue yields away from the board, then settles into its
+/// crossed-off position. A crossing moves both clues on the same beat.
+struct ClueCompletion: ViewModifier {
+    let axis: NonogramLineFeedback.Axis
+    let index: Int
+    let event: NonogramLineFeedback?
+    let count: Int
+    let travel: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.settingsStore) private var settings
+
+    func body(content: Content) -> some View {
+        let active = event?.completes(axis, at: index) == true
+        let distance = active && !reduceMotion && settings.animationsEnabled ? travel : 0
+        content.keyframeAnimator(initialValue: CGFloat.zero, trigger: count) { view, shift in
+            view.offset(x: axis == .row ? shift : 0, y: axis == .column ? shift : 0)
+        } keyframes: { _ in
+            CubicKeyframe(-distance, duration: 0.095)
+            CubicKeyframe(0, duration: 0.16)
+        }
+    }
+}

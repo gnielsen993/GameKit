@@ -5,7 +5,7 @@ import DesignKit
 struct PieceResultCard: View {
     let theme: Theme
     let identifier: String
-    let title: String
+    let outcome: PlayOutcome
     let elapsed: TimeInterval?
     let detail: String
     let primary: String
@@ -34,13 +34,14 @@ struct PieceResultCard: View {
 
     private var content: some View {
         VStack(spacing: theme.spacing.m) {
+            if outcome == .outOfLives { outcome.heading(theme: theme) }
             if let elapsed {
                 let seconds = max(0, Int(elapsed))
                 Text(String(format: "%d:%02d", seconds / 60, seconds % 60))
                     .font(theme.typography.monoNumber)
                     .monospacedDigit()
             }
-            Text(title).font(theme.typography.titleLarge)
+            if outcome != .outOfLives { outcome.heading(theme: theme) }
             if !detail.isEmpty {
                 Text(detail).font(theme.typography.body).foregroundStyle(theme.colors.textSecondary)
             }

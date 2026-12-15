@@ -12,6 +12,16 @@ struct MathCrosswordEquationFeedbackTests {
         return Equation(a: origin, opCell: pos(1), b: pos(2), eqCell: pos(3), r: pos(4), op: .add)
     }
 
+    @Test func finishStartsAtLastTileAndTravelsEquallyAlongBothAxes() {
+        let delay = MathCrosswordEquationFeedback.finishDelay
+        let last = GridPos(row: 4, col: 3)
+        #expect(delay(nil, last) == 0)
+        #expect(delay(last, last) == 0)
+        #expect(delay(last, GridPos(row: 2, col: 3)) == delay(last, GridPos(row: 4, col: 5)))
+        #expect(delay(last, origin) > delay(last, GridPos(row: 3, col: 3)))
+        #expect(delay(last, GridPos(row: 25, col: 25)) <= 0.48)
+    }
+
     @Test func incompleteOrInvalidNeverTrace() {
         let row = equation(down: false)
         for values in [[origin: 1], [origin: 1, row.b: 2, row.r: 4]] {

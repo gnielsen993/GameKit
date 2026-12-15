@@ -24,12 +24,13 @@ struct NonogramHeaderBar: View {
     /// nil = Free mode (hide the lives chip). Otherwise a 0…3 count of
     /// lives remaining; the chip renders 3 hearts and dims the missing ones.
     let livesRemaining: Int?
+    let isPractice: Bool
 
     var body: some View {
         HStack(spacing: theme.spacing.s) {
             NonogramSizeChip(theme: theme, sizeLabel: sizeLabel)
             if let livesRemaining {
-                NonogramLivesChip(theme: theme, remaining: livesRemaining)
+                NonogramLivesChip(theme: theme, remaining: livesRemaining, isPractice: isPractice)
             }
             Spacer()
             VideoModeTimerChip(

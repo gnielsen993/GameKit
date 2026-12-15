@@ -88,8 +88,7 @@ extension MinesweeperGameView {
                     onSelect: { viewModel.setInteractionMode($0) },
                     compact: true
                 )
-                .opacity(viewModel.terminalOutcome == nil ? 1 : 0)
-                .allowsHitTesting(viewModel.terminalOutcome == nil)
+                .playOutcome(boardOutcome, theme: theme, covered: endCardVisible && !bannerDismissed)
                 .sensoryFeedback(
                     .impact(weight: .light),
                     trigger: settingsStore.hapticsEnabled ? viewModel.modeToggleCount : 0
@@ -242,8 +241,7 @@ extension MinesweeperGameView {
             onSelect: { viewModel.setInteractionMode($0) },
             compact: true
         )
-        .opacity(viewModel.terminalOutcome == nil ? 1 : 0)
-        .allowsHitTesting(viewModel.terminalOutcome == nil)
+        .playOutcome(boardOutcome, theme: theme, covered: endCardVisible && !bannerDismissed)
         .sensoryFeedback(
             .impact(weight: .light),
             trigger: settingsStore.hapticsEnabled ? viewModel.modeToggleCount : 0

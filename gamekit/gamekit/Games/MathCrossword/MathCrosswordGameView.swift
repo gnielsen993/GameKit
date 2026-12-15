@@ -32,6 +32,7 @@ struct MathCrosswordGameView: View {
     }
 
     private var theme: Theme { themeManager.theme(using: colorScheme) }
+    private var resultPresented: Bool { viewModel.state == .won && !viewedCompletedBoard && (showResult || !animateFinish) }
     private var isPlaying: Bool { viewModel.state == .playing }
 
     var body: some View {
@@ -145,7 +146,7 @@ struct MathCrosswordGameView: View {
         }
         .task(id: viewModel.state == .won && animateFinish) {
             guard viewModel.state == .won, animateFinish else { return }
-            do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
+            do { try await Task.sleep(for: .milliseconds(1250)) } catch { return }
             guard !Task.isCancelled, viewModel.state == .won else { return }
             withAnimation(theme.motion.ease) { showResult = true }
         }
@@ -169,12 +170,13 @@ struct MathCrosswordGameView: View {
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 playArea
                 bankAndActions
+                    .playOutcome(viewModel.state == .won ? .crossword : nil, theme: theme, covered: resultPresented)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 if showCompactControls && !controlsAtTop { compactControls }
             }
             .padding(.bottom, theme.spacing.l)
 
-            if viewModel.state == .won && !viewedCompletedBoard && (showResult || !animateFinish) {
+            if resultPresented {
                 MathCrosswordEndCard(
                     theme: theme,
                     difficulty: viewModel.difficulty,
@@ -276,7 +278,7 @@ struct MathCrosswordGameView: View {
                     placements: viewModel.placements,
                     landing: viewModel.landing,
                     solved: viewModel.state == .won,
-                    selectedCell: isPlaying ? viewModel.selectedCell : nil,
+                    selectedCell: viewModel.selectedCell,
                     hintPlacements: viewModel.activeHint?.placements ?? [:],
                     conflictingCells: viewModel.validation?.conflictingCells ?? [],
                     onSelect: viewModel.select,

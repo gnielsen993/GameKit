@@ -69,9 +69,11 @@ extension MinesweeperGameView {
 
                 if videoModeStore.isEnabled {
                     modeSelector(compact: false)
+                        .playOutcome(boardOutcome, theme: theme, covered: endCardVisible && !bannerDismissed)
                 } else {
                     Spacer(minLength: 0)
                     playControls
+                        .playOutcome(boardOutcome, theme: theme, covered: endCardVisible && !bannerDismissed)
                 }
             }
 
@@ -306,6 +308,7 @@ extension MinesweeperGameView {
                 onSelect: { viewModel.setInteractionMode($0) },
                 compact: true
             )
+            .playOutcome(boardOutcome, theme: theme, covered: endCardVisible && !bannerDismissed)
         } secondaryInfo: {
             // Slots 4+5 — Time chip + Restart-with-overflow-menu, side by
             // side. TimerChip migrated here from the prior slot-2 stack so

@@ -42,10 +42,7 @@ struct MinesweeperEndStateCard: View {
     private var cardContent: some View {
         VStack(spacing: theme.spacing.l) {
             VStack(spacing: theme.spacing.xs) {
-                Text(outcomeTitleKey)
-                    .font(theme.typography.titleLarge)
-                    .foregroundStyle(theme.colors.textPrimary)
-                    .multilineTextAlignment(.center)
+                (outcome == .win ? PlayOutcome.cleared : .mineHit).heading(theme: theme)
 
                 Text(subtitle)
                     .font(theme.typography.body)
@@ -83,13 +80,6 @@ struct MinesweeperEndStateCard: View {
     }
 
     // MARK: - Localized title (D-03 part 1)
-
-    private var outcomeTitleKey: LocalizedStringKey {
-        switch outcome {
-        case .win:  return "Cleared"
-        case .loss: return "Mine hit"
-        }
-    }
 
     private var subtitle: String {
         guard outcome == .loss, let lossContext else {

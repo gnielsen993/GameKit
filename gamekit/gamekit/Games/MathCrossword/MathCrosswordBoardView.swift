@@ -68,7 +68,10 @@ struct MathCrosswordBoardView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .fontWeight(balanced ? .heavy : .semibold)
                 .scaleEffect(balanced && motion ? 1.16 : 1)
-                .animation(motion ? theme.motion.ease : nil, value: balanced)
+                .animation(motion ? .spring(response: 0.25, dampingFraction: 0.8) : nil, value: balanced)
+                .animation(motion && solved ? theme.motion.ease.delay(
+                    MathCrosswordEquationFeedback.finishDelay(from: selectedCell, to: position)
+                ) : nil, value: solved)
                 .accessibilityLabel(Text(balanced ? "Balanced equation" : symbol == "=" ? "equals" : symbol))
         } else {
             numberCell(position)
@@ -78,7 +81,7 @@ struct MathCrosswordBoardView: View {
     private func numberCell(_ position: GridPos) -> some View {
         let given = puzzle.givens.contains(position)
         let value = given ? puzzle.solution[position] : placements[position]
-        let selected = selectedCell == position || dropTarget == position
+        let selected = !solved && (selectedCell == position || dropTarget == position)
         let hinted = hintPlacements[position] != nil
         let incorrect = conflictingCells.contains(position)
         return Button { onSelect(position) } label: {
@@ -96,7 +99,7 @@ struct MathCrosswordBoardView: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous)
                         .stroke(solved ? theme.colors.success : hinted ? theme.colors.accentPrimary : incorrect ? theme.colors.danger : theme.colors.border, lineWidth: solved || hinted ? 2 : 1)
-                        .animation(motion ? theme.motion.ease.delay(Double(position.row + position.col) * 0.018) : nil, value: solved)
+                        .animation(motion ? theme.motion.ease.delay(MathCrosswordEquationFeedback.finishDelay(from: selectedCell, to: position)) : nil, value: solved)
                 )
         }
         .modifier(NumberCellStyle(theme: theme, given: given, selected: selected))

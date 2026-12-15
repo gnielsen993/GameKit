@@ -57,6 +57,8 @@ struct MinesweeperRevealFeedbackTests {
         #expect(delays.count == cells.count)
         #expect(delays[cells[0]] == 0)
         #expect(delays[cells[499]] == animated.decorativeDuration)
+        let starts = animated.groups.compactMap { $0.first }.compactMap { delays[$0] }
+        #expect(zip(starts, starts.dropFirst()).allSatisfy { $0 < $1 })
         #expect(animated.decorativeDuration <= MinesweeperRevealFeedback.maximumDecorativeDuration)
         #expect(immediate.groups == [cells])
         #expect(immediate.decorativeDuration == 0)

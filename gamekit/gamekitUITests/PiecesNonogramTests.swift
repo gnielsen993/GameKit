@@ -42,10 +42,15 @@ final class PiecesNonogramTests: XCTestCase {
         }
         XCTAssertTrue(primary.waitForExistence(timeout: 5))
         XCTAssertEqual(primary.label, "Keep solving")
+        let practice = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Practice mode'")).firstMatch
+        XCTAssertFalse(practice.exists)
+        logicCapture(app, name: "Nonogram-out-of-lives")
         XCTAssertEqual(app.buttons["nonogram.endCard.secondary"].label, "Retry this puzzle")
         primary.tap()
+        XCTAssertTrue(practice.waitForExistence(timeout: 4))
         finish(app)
-        XCTAssertTrue(app.staticTexts["Finished in practice"].waitForExistence(timeout: 5))
+        XCTAssertTrue(primary.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Finished in practice"].firstMatch.exists)
         XCTAssertEqual(primary.label, "Retry this puzzle")
         app.buttons["View board"].tap()
         logicHome(app, game: "Nonogram")

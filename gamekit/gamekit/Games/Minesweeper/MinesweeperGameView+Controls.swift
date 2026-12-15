@@ -2,6 +2,10 @@ import SwiftUI
 import DesignKit
 
 extension MinesweeperGameView {
+    var boardOutcome: PlayOutcome? {
+        viewModel.terminalOutcome.map { $0 == .win ? .cleared : .mineHit }
+    }
+
     var playHeader: some View {
         HStack(spacing: theme.spacing.s) {
             control("chevron.backward", label: "Back") { dismiss() }

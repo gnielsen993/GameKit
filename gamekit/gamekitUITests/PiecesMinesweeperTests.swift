@@ -47,6 +47,31 @@ final class PiecesMinesweeperTests: XCTestCase {
         XCTAssertEqual(app.buttons["Difficulty"].value as? String, "Medium")
     }
 
+    /// Exercise the actual terminal transition. Either outcome is valid on
+    /// a generated board, but the cue must agree with the eventual action.
+    func testPlayedBoardNamesOutcomeBeforeRetryOrNewBoard() {
+        let app = launchMinesweeperFromHome(arguments: [
+            "-designkit.theme.preset", "classicMuted", "-designkit.theme.mode", "dark",
+            "-gamekit.animationsEnabled", "<true/>"
+        ])
+        let hidden = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Unrevealed, row'")).firstMatch
+        let outcome = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["Mine hit", "Cleared"])).firstMatch
+        XCTAssertTrue(hidden.waitForExistence(timeout: 5))
+        for _ in 0..<81 {
+            hidden.tap()
+            if outcome.exists { break }
+        }
+        XCTAssertTrue(outcome.waitForExistence(timeout: 4))
+        let label = outcome.label
+        logicCapture(app, name: "Mines-outcome")
+        let primary = app.buttons["minesweeper.endCard.primary"]
+        XCTAssertTrue(primary.waitForExistence(timeout: 5))
+        XCTAssertEqual(primary.label, label == "Mine hit" ? "Try this board again" : "New board")
+        logicCapture(app, name: "Mines-result")
+        primary.tap()
+        XCTAssertTrue(primary.waitForNonExistence(timeout: 3))
+    }
+
     func testSafeRevealPieceAndReturnHome() {
         let app = launchMinesweeperFromHome()
 

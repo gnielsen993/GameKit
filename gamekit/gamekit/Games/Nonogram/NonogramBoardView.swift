@@ -199,6 +199,8 @@ struct NonogramBoardView: View {
                     }
                 }
                 .frame(width: layout.cellSize, height: layout.colHintRowHeight, alignment: .bottom)
+                .modifier(ClueCompletion(axis: .column, index: col, event: feedback,
+                                         count: completionCount, travel: theme.spacing.xs))
             }
         }
         // Breathing room inside the hint strip so numbers don't kiss
@@ -230,6 +232,8 @@ struct NonogramBoardView: View {
                     height: layout.cellSize,
                     alignment: .trailing
                 )
+                .modifier(ClueCompletion(axis: .row, index: row, event: feedback,
+                                         count: completionCount, travel: theme.spacing.xs))
                 .accessibilityLabel(Self.rowHintAccessibilityLabel(
                     hints,
                     unsatisfiable: unsatisfiableRows.contains(row)
@@ -286,17 +290,6 @@ struct NonogramBoardView: View {
         // player can count cell positions without losing place. Drawn as
         // an overlay on top of the cell grid; doesn't intercept gestures.
         .overlay(superCellRules(cellSize: cellSize).allowsHitTesting(false))
-        .overlay {
-            if let feedback {
-                let x = (CGFloat(feedback.col) + 0.5) * cellSize
-                let y = (CGFloat(feedback.row) + 0.5) * cellSize
-                let left = feedback.rowPath.last.map { CGPoint(x: CGFloat($0) * cellSize, y: y) }
-                let top = feedback.columnPath.last.map { CGPoint(x: x, y: CGFloat($0) * cellSize) }
-                BoardProgressTrace(theme: theme, origin: CGPoint(x: x, y: y),
-                                   ends: [left, top].compactMap { $0 })
-                    .id(completionCount)
-            }
-        }
         // One board-level gesture owns touch targeting and slide-to-fill.
         // A short touch previews the target and commits on lift; a deliberate
         // longer movement becomes an axis-locked smear. Keeping both paths in
