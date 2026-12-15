@@ -18,6 +18,8 @@ struct MathCrosswordGameView: View {
     @State private var showRestartDialog = false
     @State private var showDifficultyDialog = false
     @State private var showReplaceSaveDialog = false
+    @State private var showResult = false
+    private var animateFinish: Bool { settingsStore.animationsEnabled && !reduceMotion }
     @State private var viewedCompletedBoard = false
     @State private var boardFrame: CGRect = .zero
     @State private var bankFrame: CGRect = .zero
@@ -139,7 +141,13 @@ struct MathCrosswordGameView: View {
             viewModel.cancelGeneration()
         }
         .onChange(of: viewModel.state) { _, state in
-            if state != .won { viewedCompletedBoard = false }
+            if state != .won { viewedCompletedBoard = false; showResult = false }
+        }
+        .task(id: viewModel.state == .won && animateFinish) {
+            guard viewModel.state == .won, animateFinish else { return }
+            do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
+            guard !Task.isCancelled, viewModel.state == .won else { return }
+            withAnimation(theme.motion.ease) { showResult = true }
         }
         .task {
             guard !didInjectStats else { return }
@@ -166,7 +174,7 @@ struct MathCrosswordGameView: View {
             }
             .padding(.bottom, theme.spacing.l)
 
-            if viewModel.state == .won && !viewedCompletedBoard {
+            if viewModel.state == .won && !viewedCompletedBoard && (showResult || !animateFinish) {
                 MathCrosswordEndCard(
                     theme: theme,
                     difficulty: viewModel.difficulty,
@@ -267,8 +275,8 @@ struct MathCrosswordGameView: View {
                     puzzle: puzzle,
                     placements: viewModel.placements,
                     landing: viewModel.landing,
-                    landingCount: viewModel.landingCount,
-                    selectedCell: viewModel.selectedCell,
+                    solved: viewModel.state == .won,
+                    selectedCell: isPlaying ? viewModel.selectedCell : nil,
                     hintPlacements: viewModel.activeHint?.placements ?? [:],
                     conflictingCells: viewModel.validation?.conflictingCells ?? [],
                     onSelect: viewModel.select,

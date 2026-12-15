@@ -7,7 +7,10 @@ struct MathCrosswordBoardView: View {
     let puzzle: TallyPuzzle
     let placements: [GridPos: Int]
     var landing: MathCrosswordEquationFeedback? = nil
-    var landingCount = 0
+    var solved = false
+    @Environment(\.settingsStore) private var settings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var motion: Bool { settings.animationsEnabled && !reduceMotion }
     let selectedCell: GridPos?
     let hintPlacements: [GridPos: Int]
     let conflictingCells: Set<GridPos>
@@ -36,14 +39,6 @@ struct MathCrosswordBoardView: View {
                 }
             }
             .frame(width: CGFloat(columns) * cellSide, height: CGFloat(rows) * cellSide)
-            .overlay {
-                if let landing {
-                    BoardProgressTrace(theme: theme, origin: center(landing.target, side: cellSide),
-                        ends: landing.lines.flatMap { [$0.a, $0.r] }.filter { $0 != landing.target }
-                            .map { center($0, side: cellSide) })
-                        .id(landingCount)
-                }
-            }
             .onGeometryChange(for: CGRect.self) { geometry in
                 geometry.frame(in: .named(MathCrosswordCoordinateSpace.name))
             } action: { onFrameChange($0) }
@@ -56,10 +51,6 @@ struct MathCrosswordBoardView: View {
         .accessibilityLabel(Text("Math crossword board"))
     }
 
-    private func center(_ pos: GridPos, side: CGFloat) -> CGPoint {
-        CGPoint(x: (CGFloat(pos.col) + 0.5) * side, y: (CGFloat(pos.row) + 0.5) * side)
-    }
-
     private var cells: [GridPos] {
         Set(puzzle.equations.flatMap { [$0.a, $0.opCell, $0.b, $0.eqCell, $0.r] }).sorted()
     }
@@ -67,15 +58,17 @@ struct MathCrosswordBoardView: View {
     @ViewBuilder
     private func cell(for position: GridPos) -> some View {
         if let symbol = symbol(at: position) {
-            let balanced = landing?.lines.contains { $0.eqCell == position } == true
+            let balanced = (solved && symbol == "=") || landing?.lines.contains { $0.eqCell == position } == true
             Text(symbol)
-                .foregroundStyle(balanced
+                .foregroundStyle(solved ? theme.colors.success : balanced
                     ? theme.colors.accentPrimary : theme.colors.textSecondary)
                 .font(theme.typography.title.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.01)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .underline(balanced)
+                .fontWeight(balanced ? .heavy : .semibold)
+                .scaleEffect(balanced && motion ? 1.16 : 1)
+                .animation(motion ? theme.motion.ease : nil, value: balanced)
                 .accessibilityLabel(Text(balanced ? "Balanced equation" : symbol == "=" ? "equals" : symbol))
         } else {
             numberCell(position)
@@ -95,11 +88,15 @@ struct MathCrosswordBoardView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.01)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .scaleEffect(value == nil && motion ? 0.72 : 1)
+                .opacity(value == nil ? 0 : 1)
+                .animation(motion ? .spring(response: 0.19, dampingFraction: 0.86) : nil, value: value)
                 .background(selected ? theme.colors.accentPrimary : theme.colors.surface)
                 .clipShape(RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous)
-                        .stroke(hinted ? theme.colors.accentPrimary : incorrect ? theme.colors.danger : theme.colors.border, lineWidth: hinted ? 2 : 1)
+                        .stroke(solved ? theme.colors.success : hinted ? theme.colors.accentPrimary : incorrect ? theme.colors.danger : theme.colors.border, lineWidth: solved || hinted ? 2 : 1)
+                        .animation(motion ? theme.motion.ease.delay(Double(position.row + position.col) * 0.018) : nil, value: solved)
                 )
         }
         .modifier(NumberCellStyle(theme: theme, given: given, selected: selected))

@@ -27,7 +27,6 @@ final class MathCrosswordViewModel {
     var placementCount = 0
     private(set) var landing: MathCrosswordEquationFeedback?
     private(set) var progressCount = 0
-    private(set) var landingCount = 0
     var wrongAttemptCount = 0
     private var countsTowardRecords = true
     private var didRecordWin = false
@@ -129,7 +128,6 @@ final class MathCrosswordViewModel {
         )
         self.session = session
         if !session.isComplete {
-            landingCount += 1
             if validation?.conflictingCells.contains(target) == true {
                 wrongAttemptCount += 1
             } else {
