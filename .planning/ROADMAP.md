@@ -821,8 +821,8 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 20.1-02-PLAN.md — Nonogram cell, clue and result feedback
-- [ ] 20.1-03-PLAN.md — Math Crossword cell, equation and result feedback
+- [x] 20.1-02-PLAN.md — Nonogram cell, clue and result feedback
+- [x] 20.1-03-PLAN.md — Math Crossword cell, equation and result feedback
 
 **Wave 3** *(blocked on Wave 2 completion)*
 

@@ -5,15 +5,15 @@ milestone_name: Personal Home
 current_phase: 20.1
 current_phase_name: Pieces in Every Game
 status: executing
-stopped_at: Wave 2 starts with Nonogram and Math Crossword
-last_updated: 2026-12-14T07:02:08.321716+00:00
+stopped_at: Wave 3 logic preflight and device review
+last_updated: 2026-12-15T00:22:40.381129+00:00
 last_activity: 2026-12-14
-last_activity_desc: Minesweeper reveal and result actions verified in simulator
+last_activity_desc: Math Crossword placement and results verified in simulator
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 48
-  completed_plans: 35
+  completed_plans: 37
   percent: 44
 state_head: 833bc039a8c0ca5786f38f68f9bd2fe3de7ffcfa
 ---
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-12-13)
 
 ## Current Position
 
-2026-12-14: 20.1-01 complete on 2.0. Wave 2 starts with Nonogram and Math Crossword. No device approvals yet.
+2026-12-14: 20.1-03 complete on 2.0. Wave 3 logic preflight and device review. No device approvals yet.
 
 2026-12-13: Plan 20-16 fixed G-20-8 on `feat/personal-home`. Gabe confirmed UAT 8. All nine checks and the GSD verification gate passed. Merged into `2.0` at 833bc03. Phase 20.1 starts with Minesweeper, Nonogram and Math Crossword.
 
@@ -70,7 +70,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20.1 — Pieces in Every Game
-Plan: Wave 2 starts with Nonogram and Math Crossword
+Plan: Wave 3 logic preflight and device review
 Status: Executing
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -80,7 +80,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-14 — Minesweeper reveal and result actions verified in simulator
+Last activity: 2026-12-14 — Math Crossword placement and results verified in simulator
 
 ### How to read the zeroed progress block
 
