@@ -1,65 +1,30 @@
-//
-//  NonogramGameView+VideoMode.swift
-//  gamekit
-//
-//  Phase 12 Plan 12-04 — Video Mode layout helpers for NonogramGameView.
-//  Split from NonogramGameView.swift to keep that file under CLAUDE.md §8.5
-//  ≤500-line hard cap. Mirrors MinesweeperGameView+VideoMode +
-//  MergeGameView+VideoMode shape per CONTEXT "Locked Mines pattern" + Plan
-//  12-02 polish.
-//
-//  Owns:
-//    - `existingLayout` — v1.1 ZStack body extracted verbatim. Rendered on
-//      off-path AND Small-zone path (keeps existing layout + repositioned
-//      toolbar). Large-zone path uses `largeZoneLayout` instead.
-//    - `existingToolbarContent` — v1.1 nav-bar items (Back · Restart ·
-//      NonogramToolbarMenu). Applied off-path.
-//    - `smallZoneToolbarContent` — same items, repositioned via
-//      VideoModeSlotRouter.
-//    - `largeZoneLayout` — Large-zone view tree. HeaderBar + ModePill
-//      HIDDEN; their roles migrate into the compact row.
-//    - `compactRowComposed` — VideoCompactControlRow per D-NG-01:
-//        Back | <Size OR Lives>(compact:true; single-slot swap based on gameMode)
-//          | <Spacer> NonogramModePill(compact:true) <Spacer>
-//          | (VideoModeTimerChip(compact:true) · restartWithOverflowMenu)
-//      `onSettings: nil` (D-NG-01 — no gear; Fill/Mark picker covers
-//      settings).
-//    - `restartWithOverflowMenu` — Restart button hosts primary-action Menu
-//      with TWO sections: Change size (NonogramDifficulty.allCases) +
-//      Change mode (NonogramGameMode.allCases — Free / Lives).
-//
-//  D-NG-17 untouched contract: this file does NOT import the inside of
-//  NonogramBoardView and does NOT change its constructor call site. The
-//  slide gesture / super-cell rules / hint geometry / fill+X-mark rendering
-//  stays byte-identical. Plan 12-05 handles the cell-size floor seam inside
-//  BoardView itself.
-//
+// The board and result overlay are shared by ordinary play and large-bottom
+// Video Mode. Other zones move controls around the picture-in-picture window.
 
 import SwiftUI
 import DesignKit
 
 extension NonogramGameView {
 
-    // MARK: - Existing v1.1 layout (off-path + Small-zone)
-
-    /// The current v1.1 Nonogram layout — background + VStack(HeaderBar /
-    /// Board / ModePill) + confetti + end-state overlay. Rendered on off-path
-    /// AND Small-zone path. Large-zone branch uses `largeZoneLayout` instead.
     @ViewBuilder
     var existingLayout: some View {
         ZStack {
             theme.colors.background.ignoresSafeArea()
 
             VStack(spacing: theme.spacing.m) {
-                NonogramHeaderBar(
-                    theme: theme,
-                    sizeLabel: "\(viewModel.difficulty.size) × \(viewModel.difficulty.size)",
-                    timerAnchor: viewModel.timerAnchor,
-                    pausedElapsed: viewModel.pausedElapsed,
-                    livesRemaining: viewModel.gameMode == .lives ? viewModel.livesRemaining : nil,
-                    isPractice: isPractice
-                )
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                if videoModeStore.isEnabled {
+                    NonogramHeaderBar(
+                        theme: theme,
+                        sizeLabel: "\(viewModel.difficulty.size) × \(viewModel.difficulty.size)",
+                        timerAnchor: viewModel.timerAnchor,
+                        pausedElapsed: viewModel.pausedElapsed,
+                        livesRemaining: viewModel.gameMode == .lives ? viewModel.livesRemaining : nil,
+                        isPractice: isPractice
+                    )
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                } else {
+                    playHeader
+                }
 
                 if viewModel.currentPuzzle != nil {
                     nonogramBoard
@@ -71,16 +36,20 @@ extension NonogramGameView {
                     Spacer()
                 }
 
-                NonogramModePill(
-                    theme: theme,
-                    mode: viewModel.interactionMode,
-                    isInteractive: isInteractive,
-                    onSelect: { viewModel.setInteractionMode($0) }
-                )
-                .padding(.top, theme.spacing.s)
-                .playOutcome(PlayOutcome.nonogram(viewModel.state), theme: theme, covered: endCardVisible && !bannerDismissed)
+                if videoModeStore.isEnabled {
+                    NonogramModePill(
+                        theme: theme,
+                        mode: viewModel.interactionMode,
+                        isInteractive: isInteractive,
+                        onSelect: { viewModel.setInteractionMode($0) }
+                    )
+                    .padding(.top, theme.spacing.s)
+                    .playOutcome(PlayOutcome.nonogram(viewModel.state), theme: theme, covered: endCardVisible && !bannerDismissed)
+                } else {
+                    playControls
+                }
             }
-            .padding(.bottom, theme.spacing.l)
+            .padding(.bottom, videoModeStore.isEnabled ? theme.spacing.l : theme.spacing.m)
 
             confettiOverlay
 
@@ -125,7 +94,7 @@ extension NonogramGameView {
     @ViewBuilder
     var restartButton: some View {
         Button {
-            viewModel.restart()
+            requestChange(.restart)
         } label: {
             Image(systemName: "arrow.counterclockwise")
                 .font(.system(size: 18, weight: .semibold))
@@ -140,7 +109,7 @@ extension NonogramGameView {
     // MARK: - Toolbar contents (off-path + Small-zone)
 
     /// v1.1 toolbar shape: Back + Restart at top-leading, NonogramToolbarMenu
-    /// at top-trailing. Applied on the off-path.
+    /// at top-trailing for the large bottom zone.
     @ToolbarContentBuilder
     var existingToolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) { backButton }
@@ -159,8 +128,8 @@ extension NonogramGameView {
                 theme: theme,
                 currentDifficulty: viewModel.difficulty,
                 currentGameMode: viewModel.gameMode,
-                onSelectDifficulty: { viewModel.setDifficulty($0) },
-                onSelectGameMode: { viewModel.setGameMode($0) },
+                onSelectDifficulty: { requestChange(.size($0)) },
+                onSelectGameMode: { requestChange(.mode($0)) },
                 onTalkthrough: settingsStore.assistsEnabled && isInteractive
                     ? { viewModel.requestTalkthrough() }
                     : nil
@@ -189,8 +158,8 @@ extension NonogramGameView {
                 theme: theme,
                 currentDifficulty: viewModel.difficulty,
                 currentGameMode: viewModel.gameMode,
-                onSelectDifficulty: { viewModel.setDifficulty($0) },
-                onSelectGameMode: { viewModel.setGameMode($0) },
+                onSelectDifficulty: { requestChange(.size($0)) },
+                onSelectGameMode: { requestChange(.mode($0)) },
                 onTalkthrough: settingsStore.assistsEnabled && isInteractive
                     ? { viewModel.requestTalkthrough() }
                     : nil
@@ -377,7 +346,7 @@ extension NonogramGameView {
             Section(String(localized: "Change size")) {
                 ForEach(NonogramDifficulty.allCases, id: \.self) { d in
                     Button {
-                        viewModel.setDifficulty(d)
+                        requestChange(.size(d))
                     } label: {
                         if d == viewModel.difficulty {
                             Label(difficultyLabel(d), systemImage: "checkmark")
@@ -390,7 +359,7 @@ extension NonogramGameView {
             Section(String(localized: "Change mode")) {
                 ForEach(NonogramGameMode.allCases, id: \.self) { m in
                     Button {
-                        viewModel.setGameMode(m)
+                        requestChange(.mode(m))
                     } label: {
                         if m == viewModel.gameMode {
                             Label(gameModeLabel(m), systemImage: "checkmark")
@@ -407,7 +376,7 @@ extension NonogramGameView {
                 .background(theme.colors.surface)
                 .clipShape(RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous))
         } primaryAction: {
-            viewModel.restart()
+            requestChange(.restart)
         }
         .accessibilityLabel(Text(String(localized: "Restart game")))
     }

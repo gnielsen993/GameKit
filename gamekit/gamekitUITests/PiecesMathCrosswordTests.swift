@@ -53,6 +53,26 @@ final class PiecesMathCrosswordTests: XCTestCase {
         XCTAssertTrue(app.buttons["Show a Math Crossword hint"].waitForExistence(timeout: 15))
     }
 
+    func testPlayControlsPreserveProgressUntilConfirmed() {
+        let app = openLogicGame("Math Crossword", choices: ["Easy"], args: [
+            "-designkit.theme.preset", "dracula", "-designkit.theme.mode", "dark"
+        ])
+        let cell = app.buttons["math-cell-0-0"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        cell.tap()
+        app.buttons["Place 1"].firstMatch.tap()
+        logicCapture(app, name: "Math-play")
+        app.buttons["Restart puzzle"].tap()
+        app.buttons["Keep playing"].tap()
+        XCTAssertEqual(cell.value as? String, "1")
+        app.buttons["Change difficulty"].tap()
+        app.buttons["Cancel"].tap()
+        XCTAssertEqual(cell.value as? String, "1")
+        app.buttons["Restart puzzle"].tap()
+        app.buttons["Restart"].tap()
+        XCTAssertEqual(cell.value as? String, "empty")
+    }
+
     func testPresetMatrix() {
         logicMatrix(game: "Math Crossword", choices: ["Easy"], control: "Place 3")
     }

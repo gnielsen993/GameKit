@@ -36,15 +36,8 @@ struct MathCrosswordGameView: View {
     private var isPlaying: Bool { viewModel.state == .playing }
 
     var body: some View {
-        Group {
-            if videoModeStore.isEnabled {
-                gameLayout(showCompactControls: true)
-                    .toolbar(.hidden, for: .navigationBar)
-            } else {
-                gameLayout(showCompactControls: false)
-                    .toolbar { toolbarContent }
-            }
-        }
+        gameLayout(showCompactControls: videoModeStore.isEnabled)
+        .toolbar(.hidden, for: .navigationBar)
         .gameAssistInset(theme: theme) {
             hintCard
                 .transition(.opacity.combined(with: .scale(scale: 0.98)))
@@ -54,6 +47,7 @@ struct MathCrosswordGameView: View {
             value: viewModel.isHintCardVisible
         )
         .gameDrawerDialog(
+            usePieces: true,
             isPresented: viewModel.pendingSaveState != nil,
             theme: theme,
             title: "Resume puzzle?",
@@ -69,6 +63,7 @@ struct MathCrosswordGameView: View {
             ]
         )
         .gameDrawerDialog(
+            usePieces: true,
             isPresented: showReplaceSaveDialog,
             theme: theme,
             title: "Replace saved puzzle?",
@@ -83,6 +78,7 @@ struct MathCrosswordGameView: View {
             ]
         )
         .gameDrawerDialog(
+            usePieces: true,
             isPresented: showRestartDialog,
             theme: theme,
             title: "Restart this puzzle?",
@@ -97,6 +93,7 @@ struct MathCrosswordGameView: View {
             ]
         )
         .gameDrawerDialog(
+            usePieces: true,
             isPresented: showDifficultyDialog,
             theme: theme,
             title: "Choose difficulty",
@@ -107,7 +104,9 @@ struct MathCrosswordGameView: View {
                     showDifficultyDialog = false
                     viewModel.setDifficulty(difficulty)
                 }
-            }
+            } + [
+                GameDrawerDialogAction(title: "Cancel", style: .quiet) { showDifficultyDialog = false }
+            ]
         )
         .onChange(of: viewModel.isHintCardVisible) { _, showing in
             if showing { viewModel.pause() }
@@ -166,8 +165,16 @@ struct MathCrosswordGameView: View {
             theme.colors.background.ignoresSafeArea()
             VStack(spacing: theme.spacing.s) {
                 if showCompactControls && controlsAtTop { compactControls }
-                infoRow(compact: videoModeStore.isEnabled)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                if showCompactControls {
+                    infoRow(compact: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                } else {
+                    PlayHeader(theme: theme, timerAnchor: viewModel.timerAnchor,
+                               pausedElapsed: viewModel.pausedElapsed, restartLabel: "Restart puzzle",
+                               restart: { showRestartDialog = true }) {
+                        progress(compact: false)
+                    }
+                }
                 playArea
                 bankAndActions
                     .playOutcome(viewModel.state == .won ? .crossword : nil, theme: theme, covered: resultPresented)
@@ -218,6 +225,15 @@ struct MathCrosswordGameView: View {
         .sensoryFeedback(.success, trigger: settingsStore.hapticsEnabled ? viewModel.winCount : 0)
     }
 
+    private func progress(compact: Bool) -> some View {
+        Text("\(viewModel.filledCount) / \(viewModel.blankCount)")
+            .font(compact ? theme.typography.caption : theme.typography.body)
+            .monospacedDigit()
+            .foregroundStyle(theme.colors.textSecondary)
+            .gameInfoReadout(theme: theme, compact: compact)
+            .accessibilityLabel(Text("\(viewModel.filledCount) of \(viewModel.blankCount) blanks filled"))
+    }
+
     private func infoRow(compact: Bool) -> some View {
         let packTrailing = videoModeStore.isEnabled && videoModeStore.location == .smallTopLeft
         let packLeading = videoModeStore.isEnabled && videoModeStore.location == .smallTopRight
@@ -230,12 +246,7 @@ struct MathCrosswordGameView: View {
                 compact: compact
             )
             if !packTrailing && !packLeading { Spacer() }
-            Text("\(viewModel.filledCount) / \(viewModel.blankCount)")
-                .font(compact ? theme.typography.caption : theme.typography.body)
-                .monospacedDigit()
-                .foregroundStyle(theme.colors.textSecondary)
-                .gameInfoReadout(theme: theme, compact: compact)
-                .accessibilityLabel(Text("\(viewModel.filledCount) of \(viewModel.blankCount) blanks filled"))
+            progress(compact: compact)
             if packLeading { Spacer() }
         }
         .padding(.horizontal, theme.spacing.m)
@@ -351,29 +362,48 @@ struct MathCrosswordGameView: View {
 
             if !videoModeStore.isEnabled {
                 HStack(spacing: theme.spacing.s) {
+                    if settingsStore.assistsEnabled {
+                        PlayButton(theme: theme, symbol: "lightbulb", label: "Show a Math Crossword hint",
+                                   action: viewModel.requestHint)
+                            .accessibilityHint(Text("Assisted wins count, but do not set records"))
+                    }
                     Button(action: viewModel.eraseSelected) {
-                        Label("Erase", systemImage: "delete.left")
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                        actionLabel("Erase", symbol: "delete.left")
                     }
                     .buttonStyle(.piece(theme: theme, shape: .rounded(theme.radii.button)))
                     .disabled(viewModel.selectedCell == nil || !isPlaying)
                     .accessibilityLabel(Text("Erase selected tile"))
 
                     Button(action: viewModel.undo) {
-                        Label("Undo", systemImage: "arrow.uturn.backward")
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                        actionLabel("Undo", symbol: "arrow.uturn.backward")
                     }
                     .buttonStyle(.piece(theme: theme, shape: .rounded(theme.radii.button)))
                     .disabled(viewModel.placementHistory.isEmpty || !isPlaying)
                     .accessibilityLabel(Text("Undo last tile"))
+
+                    PlayButton(theme: theme, symbol: "slider.horizontal.3", label: "Change difficulty") {
+                        showDifficultyDialog = true
+                    }
+                    .accessibilityValue(Text(viewModel.difficulty.displayName))
                 }
                 .font(theme.typography.body.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(theme.colors.textPrimary)
                 .padding(.horizontal, theme.spacing.m)
             }
         }
         .opacity(isPlaying ? 1 : 0.55)
         .allowsHitTesting(isPlaying)
+    }
+
+    private func actionLabel(_ title: LocalizedStringKey, symbol: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Label(title, systemImage: symbol).fixedSize()
+            Text(title)
+        }
+        .padding(.horizontal, theme.spacing.s)
+        .frame(maxWidth: .infinity, minHeight: 44)
     }
 
     private var compactControls: some View {
@@ -411,33 +441,6 @@ struct MathCrosswordGameView: View {
         }
         .buttonStyle(.piece(theme: theme, shape: .rounded(theme.radii.button), size: .compact))
         .accessibilityLabel(Text(label))
-    }
-
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItemGroup(placement: toolbarLeadingPlacement) {
-            Button { dismiss() } label: { Image(systemName: "chevron.left") }
-                .accessibilityLabel(Text("Back"))
-            Button { showRestartDialog = true } label: { Image(systemName: "arrow.counterclockwise") }
-                .accessibilityLabel(Text("Restart puzzle"))
-        }
-        if settingsStore.assistsEnabled && isPlaying {
-            ToolbarItem(placement: toolbarTrailingPlacement) {
-                GameAssistToolbarButton(theme: theme, label: "Show a Math Crossword hint", action: viewModel.requestHint)
-            }
-        }
-        ToolbarItem(placement: toolbarTrailingPlacement) {
-            Menu {
-                if settingsStore.assistsEnabled && isPlaying {
-                    Button("Show a hint", systemImage: "lightbulb") { viewModel.requestHint() }
-                }
-                Divider()
-                Button("Change difficulty", systemImage: "slider.horizontal.3") { showDifficultyDialog = true }
-            } label: {
-                Image(systemName: "ellipsis.circle")
-            }
-            .accessibilityLabel(Text("Game options"))
-        }
     }
 
     @ViewBuilder
@@ -483,17 +486,5 @@ struct MathCrosswordGameView: View {
               !showReplaceSaveDialog,
               viewModel.pendingSaveState == nil else { return }
         viewModel.resume()
-    }
-
-    private var toolbarLeadingPlacement: ToolbarItemPlacement {
-        videoModeStore.isEnabled && videoModeStore.location == .smallTopLeft
-            ? .topBarTrailing
-            : .topBarLeading
-    }
-
-    private var toolbarTrailingPlacement: ToolbarItemPlacement {
-        videoModeStore.isEnabled && videoModeStore.location == .smallTopRight
-            ? .topBarLeading
-            : .topBarTrailing
     }
 }

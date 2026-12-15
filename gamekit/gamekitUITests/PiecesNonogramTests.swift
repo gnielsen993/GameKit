@@ -72,6 +72,26 @@ final class PiecesNonogramTests: XCTestCase {
         app.buttons["nonogram.cell.4.4"].tap()
     }
 
+    func testPlayControlsPreserveProgressUntilConfirmed() {
+        let app = openLogicGame("Nonogram", choices: ["Free", "5×5"], args: [
+            "-designkit.theme.preset", "voltage", "-designkit.theme.mode", "dark"
+        ])
+        let cell = app.buttons["nonogram.cell.0.0"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        cell.tap()
+        logicCapture(app, name: "Nonogram-play")
+        app.buttons["Restart game"].tap()
+        app.buttons["Keep playing"].tap()
+        XCTAssertEqual(cell.label, "Filled square")
+        app.buttons["Game settings"].tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lives'")).firstMatch.tap()
+        app.buttons["Keep playing"].tap()
+        XCTAssertEqual(cell.label, "Filled square")
+        app.buttons["Restart game"].tap()
+        app.buttons["Restart"].tap()
+        XCTAssertNotEqual(cell.label, "Filled square")
+    }
+
     func testPresetMatrix() {
         logicMatrix(game: "Nonogram", choices: ["Free", "5×5"], control: "Toggle mode")
     }
