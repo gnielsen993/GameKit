@@ -155,6 +155,20 @@ final class PiecesMinesweeperTests: XCTestCase {
         app.terminate()
     }
 
+    func testLargeTextAndMutedReveal() {
+        let app = launchMinesweeperFromHome(arguments: [
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+            "-gamekit.animationsEnabled", "<false/>", "-gamekit.hapticsEnabled", "<false/>",
+            "-gamekit.sfxEnabled", "NO"
+        ])
+        XCTAssertTrue(revealFirstSafeCell(in: app).waitForExistence(timeout: 5))
+        logicCapture(app, name: "Minesweeper-accessibility")
+        let toggle = app.buttons["Toggle mode"]
+        XCTAssertTrue(toggle.isHittable && app.windows.firstMatch.frame.contains(toggle.frame))
+        toggle.tap()
+        XCTAssertEqual(toggle.value as? String, "Flag")
+    }
+
     /// Compact Video Mode is the tightest pill placement on an iPhone SE.
     func testCompactModePillFitsInsideSmallPhoneViewport() {
         let app = launchMinesweeperFromHome(arguments: [
@@ -176,6 +190,7 @@ final class PiecesMinesweeperTests: XCTestCase {
             "--returning-launch",
             "--clear-saves",
             "--reset-pins",
+            "-gamekit.debug.didDeployCloudKitSchemaOnce.v1", "YES",
             "-gamekit.cloudSyncEnabled", "NO"
         ] + arguments
         app.launch()

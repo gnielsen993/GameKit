@@ -48,6 +48,7 @@ struct MinesweeperModePill: View {
             shape: .capsule,
             size: compact ? .compact : .regular
         ))
+        .dynamicTypeSize(...(compact ? DynamicTypeSize.xxxLarge : DynamicTypeSize.accessibility1))
         .accessibilityLabel(Text(String(localized: "Toggle mode")))
         .accessibilityValue(Text(mode == .reveal ? String(localized: "Reveal") : String(localized: "Flag")))
         .accessibilityAddTraits(.isButton)
@@ -65,7 +66,7 @@ struct MinesweeperModePill: View {
             Text(label)
                 .font(compact ? theme.typography.body : theme.typography.headline)
                 .lineLimit(1)
-                .minimumScaleFactor(compact ? 0.7 : 1.0)
+                .minimumScaleFactor(0.7)
         }
         .foregroundStyle(isActive
                          ? theme.colors.background

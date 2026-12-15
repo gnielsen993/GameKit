@@ -29,6 +29,7 @@ struct MinesweeperHeaderBar: View {
             Spacer()
             VideoModeTimerChip(theme: theme, timerAnchor: timerAnchor, pausedElapsed: pausedElapsed)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, theme.spacing.m)
         .padding(.vertical, theme.spacing.s)
     }
