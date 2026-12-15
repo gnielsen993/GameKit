@@ -5,10 +5,10 @@ milestone_name: Personal Home
 current_phase: 20.1
 current_phase_name: Pieces in Every Game
 status: executing
-stopped_at: 20.1-04 Task 2, Nonogram entry confirmed, revised motion installed for device review
-last_updated: 2026-12-15T04:21:01.122261+00:00
-last_activity: 2026-12-14
-last_activity_desc: Gabe confirmed Nonogram opens. Revised logic outcomes installed for physical review
+stopped_at: 20.1-04 Task 2, motion accepted for now, screen consistency and logic approval pending
+last_updated: 2026-12-15T18:24:16.467693+00:00
+last_activity: 2026-12-15
+last_activity_desc: Gabe accepted revised motion for now and flagged inconsistent controls and disruptive hints
 progress:
   total_phases: 9
   completed_phases: 4
@@ -28,6 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-13)
 **Current focus:** Phase 20.1 — Pieces in Every Game
 
 ## Current Position
+
+2026-12-15: Gabe reviewed 8c49431. Minesweeper feels native. Review screen consistency before carrying the treatment forward. Hint feedback is recorded under KIND-20 in 20.1-UAT.md. Release HOLD.
 
 2026-12-14: Plans 20.1-01 through 03 complete. Plan 04 preflight passed on 2.0 at 631d1c2. Awaiting Gabe’s iPhone review in 20.1-UAT.md before 20.1-05. Release HOLD.
 
@@ -70,7 +72,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20.1 — Pieces in Every Game
-Plan: 20.1-04 Task 2, Nonogram entry confirmed, revised motion installed for device review
+Plan: 20.1-04 Task 2, motion accepted for now, screen consistency and logic approval pending
 Status: Executing
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -80,7 +82,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-14 — Gabe confirmed Nonogram opens. Revised logic outcomes installed for physical review
+Last activity: 2026-12-15 — Gabe accepted revised motion for now and flagged inconsistent controls and disruptive hints
 
 ### How to read the zeroed progress block
 
@@ -653,8 +655,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-13T22:14:58.684Z
-Stopped at: Phase 20.1 ready for plan 01
-Resume file: .planning/phases/20.1-pieces-in-every-game-inserted/20.1-01-PLAN.md
+Last session: 2026-12-15T18:24:16.467693+00:00
+Stopped at: Phase 20.1 logic group review
+Resume file: .planning/phases/20.1-pieces-in-every-game-inserted/20.1-04-PLAN.md
 
 **Planned Phase:** 20.1 (Pieces in Every Game) — 14 plans — 2026-12-13
