@@ -5,17 +5,17 @@ milestone_name: Personal Home
 current_phase: 20.1
 current_phase_name: Pieces in Every Game
 status: executing
-stopped_at: 20.1-04 Task 2, motion accepted for now, screen consistency and logic approval pending
-last_updated: 2026-12-15T18:24:16.467693+00:00
+stopped_at: 20.1-04 Task 2, 24c229a installed, device launch and logic approval pending
+last_updated: 2026-12-16T05:57:49.609141+00:00
 last_activity: 2026-12-15
-last_activity_desc: Gabe accepted revised motion for now and flagged inconsistent controls and disruptive hints
+last_activity_desc: Integrated logic controls passed simulator checks. iPhone locked after install
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 48
   completed_plans: 37
   percent: 44
-state_head: 8c4943185b0dea6c3703537741f20ee4f8764f22
+state_head: 24c229ab6c92ff2a7e2a2f882262cf25789f4a93
 ---
 
 # Project State
@@ -28,6 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-13)
 **Current focus:** Phase 20.1 — Pieces in Every Game
 
 ## Current Position
+
+2026-12-15 — Resume inline on `2.0` at **20.1-04 Task 2**. Read the “Integrated controls” entry in [20.1-UAT.md](phases/20.1-pieces-in-every-game-inserted/20.1-UAT.md). Build 24c229a is already installed on Gabe’s iPhone 14 Pro. Verify launch once unlocked and get Gabe’s verdict on Nonogram and Math Crossword alongside Minesweeper. Motion is good enough for now. Keep hints in 20.2. Wait for explicit logic approval before the 04 summary and 05 word games. Release HOLD.
 
 2026-12-15: Gabe reviewed 8c49431. Minesweeper feels native. Review screen consistency before carrying the treatment forward. Hint feedback is recorded under KIND-20 in 20.1-UAT.md. Release HOLD.
 
@@ -72,7 +74,7 @@ a portrait window after rotation). Evidence:
 The previous closure audit below did not catch these regressions.
 
 Phase: 20.1 — Pieces in Every Game
-Plan: 20.1-04 Task 2, motion accepted for now, screen consistency and logic approval pending
+Plan: 20.1-04 Task 2, 24c229a installed, device launch and logic approval pending
 Status: Executing
 
 v1.6 closure status, kept as history (its Phase/Plan/Status header lines were
@@ -82,7 +84,7 @@ verified on SE/iPad simulators. Full app unit suite: 514 passed, 1 skipped;
 MathCrosswordCore: 13 passed. Exporter and accessibility follow-ups passed.
 Verified fixes and Math Crossword committed after Gabe's approval. Physical-device checks and release publication remain.
 Evidence: `Docs/audits/v1.6-closure-2026-09-08/README.md`.
-Last activity: 2026-12-15 — Gabe accepted revised motion for now and flagged inconsistent controls and disruptive hints
+Last activity: 2026-12-15 — Integrated logic controls passed simulator checks. iPhone locked after install
 
 ### How to read the zeroed progress block
 
@@ -655,7 +657,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-15T18:24:16.467693+00:00
+Last session: 2026-12-16T05:57:49.609141+00:00
 Stopped at: Phase 20.1 logic group review
 Resume file: .planning/phases/20.1-pieces-in-every-game-inserted/20.1-04-PLAN.md
 
