@@ -5,17 +5,17 @@ import Testing
 @Suite("Five Letter piece feedback")
 struct FiveLetterPieceFeedbackTests {
     @MainActor
-    @Test("typing emits one immediate placement for each accepted key")
-    func typingEmitsImmediatePlacement() {
+    @Test("typing lands immediately while empty input stays still")
+    func typingLandsImmediately() {
         let defaults = isolatedDefaults()
         let viewModel = FiveLetterViewModel(mode: .unlimited, userDefaults: defaults)
 
-        #expect(viewModel.letterPlacementCount == 0)
+        viewModel.input("1")
+        #expect(viewModel.currentGuess.isEmpty)
 
         viewModel.input("C")
 
         #expect(viewModel.currentGuess == "C")
-        #expect(viewModel.letterPlacementCount == 1)
     }
 
     @MainActor
@@ -28,9 +28,9 @@ struct FiveLetterPieceFeedbackTests {
         for letter in guess { viewModel.input(letter) }
         viewModel.submit()
 
-        #expect(viewModel.evaluatedRow?.word == guess)
-        #expect(viewModel.evaluatedRow?.marks == FiveLetterFeedback.evaluate(guess: guess, answer: viewModel.answer))
-        #expect(viewModel.evaluationCount == 1)
+        #expect(viewModel.guesses.last?.word == guess)
+        #expect(viewModel.guesses.last?.marks == FiveLetterFeedback.evaluate(guess: guess, answer: viewModel.answer))
+        #expect(viewModel.evaluatingRow == 0)
     }
 
     @MainActor
@@ -45,7 +45,7 @@ struct FiveLetterPieceFeedbackTests {
         viewModel.input("A")
 
         #expect(viewModel.currentGuess == "A")
-        #expect(viewModel.evaluatedRow == nil)
+        #expect(viewModel.evaluatingRow == nil)
     }
 
     @MainActor
@@ -60,7 +60,13 @@ struct FiveLetterPieceFeedbackTests {
         #expect(viewModel.currentGuess == "GGGGG")
         #expect(viewModel.guesses.isEmpty)
         #expect(viewModel.message == "Not in word list")
-        #expect(viewModel.rejectionCount == 1)
+        #expect(viewModel.rejectedRow == 0)
+
+        viewModel.deleteLast()
+
+        #expect(viewModel.currentGuess == "GGGG")
+        #expect(viewModel.rejectedRow == nil)
+        #expect(viewModel.message == nil)
     }
 
     private func isolatedDefaults() -> UserDefaults {

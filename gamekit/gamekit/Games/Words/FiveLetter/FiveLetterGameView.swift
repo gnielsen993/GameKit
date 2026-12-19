@@ -14,6 +14,7 @@ struct FiveLetterGameView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var didInjectStats = false
     @State private var bannerDismissed = false
+    @State private var endBannerVisible = false
 
     init(initialMode: FiveLetterMode? = nil, entry: SaveEntry = .ask) {
         _viewModel = State(initialValue: FiveLetterViewModel(mode: initialMode, entry: entry))
@@ -33,6 +34,12 @@ struct FiveLetterGameView: View {
         .gameAssistInset(theme: theme) { candidateBanner }
         .onChange(of: viewModel.candidateCount != nil) { _, showing in
             if showing { viewModel.pause() } else { if scenePhase == .active && !(viewModel.candidateCount != nil || viewModel.pendingSaveState != nil) { viewModel.resume() } }
+        }
+        .onChange(of: viewModel.state) { _, state in
+            presentEndBanner(for: state)
+        }
+        .onAppear {
+            presentEndBanner(for: viewModel.state)
         }
         .navigationTitle(String(localized: "Five Letter"))
         .navigationBarTitleDisplayMode(.inline)
@@ -121,7 +128,7 @@ struct FiveLetterGameView: View {
             VStack(spacing: theme.spacing.s) {
                 infoRow(compact: false, pack: infoPack)
                     .padding(.vertical, theme.spacing.xs)
-                FiveLetterBoardView(theme: theme, guesses: viewModel.guesses, currentGuess: viewModel.currentGuess, evaluationCount: viewModel.evaluationCount)
+                FiveLetterBoardView(theme: theme, guesses: viewModel.guesses, currentGuess: viewModel.currentGuess, evaluatingRow: viewModel.evaluatingRow, rejectedRow: viewModel.rejectedRow)
                 messageLine
                 FiveLetterKeyboardView(
                     theme: theme,
@@ -135,7 +142,7 @@ struct FiveLetterGameView: View {
             }
             .padding(.bottom, theme.spacing.l)
 
-            if viewModel.isTerminal && !bannerDismissed {
+            if viewModel.isTerminal && endBannerVisible && !bannerDismissed {
                 endBanner
             }
         }
@@ -153,7 +160,7 @@ struct FiveLetterGameView: View {
             theme.colors.background.ignoresSafeArea()
             VStack(spacing: theme.spacing.s) {
                 infoRow(compact: true)
-                FiveLetterBoardView(theme: theme, guesses: viewModel.guesses, currentGuess: viewModel.currentGuess, evaluationCount: viewModel.evaluationCount)
+                FiveLetterBoardView(theme: theme, guesses: viewModel.guesses, currentGuess: viewModel.currentGuess, evaluatingRow: viewModel.evaluatingRow, rejectedRow: viewModel.rejectedRow)
                 FiveLetterKeyboardView(
                     theme: theme,
                     guesses: viewModel.guesses,
@@ -167,7 +174,7 @@ struct FiveLetterGameView: View {
             }
             .padding(.bottom, theme.spacing.l)
 
-            if viewModel.isTerminal && !bannerDismissed {
+            if viewModel.isTerminal && endBannerVisible && !bannerDismissed {
                 endBanner
             }
         }
@@ -367,5 +374,23 @@ struct FiveLetterGameView: View {
             ? String(localized: "Solved with 1 hint")
             : String(format: String(localized: "Solved with %d hints"), viewModel.assistsUsed)
         return "\(base) · \(disclosure)"
+    }
+
+    private func presentEndBanner(for state: FiveLetterState) {
+        guard state == .won || state == .lost else {
+            endBannerVisible = false
+            return
+        }
+        guard settingsStore.animationsEnabled && !reduceMotion else {
+            endBannerVisible = true
+            return
+        }
+
+        let puzzleId = viewModel.puzzleId
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            guard viewModel.isTerminal, viewModel.puzzleId == puzzleId else { return }
+            endBannerVisible = true
+        }
     }
 }

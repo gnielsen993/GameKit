@@ -5,9 +5,10 @@ struct FiveLetterBoardView: View {
     let theme: Theme
     let guesses: [FiveLetterGuess]
     let currentGuess: String
-    /// Bumped when an accepted guess has marks ready to reveal. It keeps the
-    /// submitted row's left-to-right evaluation separate from typing state.
-    var evaluationCount: Int = 0
+    /// Local presentation state owned by the validator. An accepted row gets
+    /// an ordered reveal; a rejected row remains editable and visibly marked.
+    var evaluatingRow: Int?
+    var rejectedRow: Int?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.settingsStore) private var settingsStore
@@ -26,11 +27,19 @@ struct FiveLetterBoardView: View {
                             theme: theme,
                             content: tileContent(row: row, column: column),
                             column: column,
-                            revealedRows: guesses.count,
-                            evaluationCount: evaluationCount,
-                            isEvaluatingRow: row == guesses.count - 1,
+                            evaluationTrigger: guesses.count,
+                            isEvaluatingRow: row == evaluatingRow,
                             animated: animated
                         )
+                    }
+                }
+                .overlay(alignment: .topTrailing) {
+                    if row == rejectedRow {
+                        Image(systemName: "exclamationmark.circle.fill")
+                            .font(theme.typography.caption.weight(.bold))
+                            .foregroundStyle(theme.colors.danger)
+                            .padding(theme.spacing.xs)
+                            .accessibilityHidden(true)
                     }
                 }
             }
@@ -58,12 +67,15 @@ struct FiveLetterBoardView: View {
         let letter = row == guesses.count && currentLetters.indices.contains(column)
             ? String(currentLetters[column])
             : ""
+        let rejected = row == rejectedRow
         return FiveLetterTileContent(
             letter: letter,
             fill: theme.colors.surface,
-            stroke: letter.isEmpty ? theme.colors.border : theme.colors.accentPrimary,
+            stroke: rejected ? theme.colors.danger : (letter.isEmpty ? theme.colors.border : theme.colors.accentPrimary),
             textColor: theme.colors.textPrimary,
-            accessibility: letter.isEmpty ? "Empty letter" : "Letter \(letter)"
+            accessibility: rejected
+                ? "Rejected, \(letter.isEmpty ? "empty letter" : "letter \(letter)")"
+                : (letter.isEmpty ? "Empty letter" : "Letter \(letter)")
         )
     }
 
@@ -93,8 +105,7 @@ struct FiveLetterTileView: View {
     let theme: Theme
     let content: FiveLetterTileContent
     let column: Int
-    let revealedRows: Int
-    let evaluationCount: Int
+    let evaluationTrigger: Int
     let isEvaluatingRow: Bool
     let animated: Bool
 
@@ -118,7 +129,7 @@ struct FiveLetterTileView: View {
                 animated && isEvaluatingRow
                     ? .easeInOut(duration: theme.motion.normal).delay(Double(column) * 0.06)
                     : nil,
-                value: evaluationCount
+                value: evaluationTrigger
             )
             .keyframeAnimator(initialValue: 1.0, trigger: typePopCount) { view, scale in
                 view.scaleEffect(scale)
