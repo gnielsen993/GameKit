@@ -227,6 +227,8 @@ struct WordGridGameView: View {
             theme: theme,
             board: viewModel.board,
             selectedPath: viewModel.selectedPath,
+            settledPath: viewModel.settledPath,
+            rejectedPath: viewModel.rejectedPath,
             hintPath: viewModel.hintPath,
             onSelect: { viewModel.select($0) }
         )

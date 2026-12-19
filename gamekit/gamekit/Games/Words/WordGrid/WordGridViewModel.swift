@@ -7,6 +7,11 @@ final class WordGridViewModel {
     private(set) var mode: WordGridMode
     private(set) var board: [[Character]]
     private(set) var selectedPath: [WordGridPosition] = []
+    /// Presentation-only paths. They never participate in validation, score,
+    /// persistence, or gesture sampling; they make the outcome of the last
+    /// stroke legible until the player starts another one.
+    private(set) var settledPath: [WordGridPosition] = []
+    private(set) var rejectedPath: [WordGridPosition] = []
     private(set) var foundWords: [String] = []
     private(set) var score = 0
     private(set) var state: WordGridState = .playing
@@ -61,14 +66,21 @@ final class WordGridViewModel {
             return
         }
         if WordGridEngine.canAppend(position, to: selectedPath) {
+            if selectedPath.isEmpty {
+                settledPath = []
+                rejectedPath = []
+                message = nil
+            }
             selectedPath.append(position)
             selectionCount += 1
-            message = nil
         }
     }
 
     func clearSelection() {
         selectedPath.removeAll()
+        settledPath.removeAll()
+        rejectedPath.removeAll()
+        message = nil
     }
 
     // MARK: - Hint
@@ -143,18 +155,19 @@ final class WordGridViewModel {
     func submitSelection() {
         let word = WordLexicon.normalize(currentWord)
         guard state == .playing, !word.isEmpty else { return }
+        let submittedPath = selectedPath
         defer { selectedPath.removeAll() }
 
         guard word.count >= 3 else {
-            reject(String(localized: "Too short"))
+            reject(String(localized: "Too short"), path: submittedPath)
             return
         }
         guard !foundWords.contains(word) else {
-            reject(String(localized: "Already found"))
+            reject(String(localized: "Already found"), path: submittedPath)
             return
         }
         guard WordLexicon.isValidGridWord(word) else {
-            reject(String(localized: "Not in word list"))
+            reject(String(localized: "Not in word list"), path: submittedPath)
             return
         }
 
@@ -167,6 +180,8 @@ final class WordGridViewModel {
             isHintCardVisible = false
         }
         submitCount += 1
+        settledPath = submittedPath
+        rejectedPath = []
         message = String(localized: "+\(scoreDelta)")
         saveCurrentState()
     }
@@ -179,6 +194,9 @@ final class WordGridViewModel {
         hintPath = []
         hintWord = nil
         isHintCardVisible = false
+        selectedPath = []
+        settledPath = []
+        rejectedPath = []
         finishCount += 1
         try? gameStats?.record(
             gameKind: .wordGrid,
@@ -211,6 +229,8 @@ final class WordGridViewModel {
     private func resetBoard() {
         board = WordGridEngine.makeBoard()
         selectedPath = []
+        settledPath = []
+        rejectedPath = []
         foundWords = []
         score = 0
         revealedWords = []
@@ -244,6 +264,8 @@ final class WordGridViewModel {
         score = saved.score
         remainingSeconds = saved.remainingSeconds
         selectedPath = []
+        settledPath = []
+        rejectedPath = []
         state = .playing
         pendingSaveState = nil
         startTimerIfNeeded()
@@ -274,8 +296,10 @@ final class WordGridViewModel {
         }
     }
 
-    private func reject(_ text: String) {
+    private func reject(_ text: String, path: [WordGridPosition]) {
         message = text
+        rejectedPath = path
+        settledPath = []
         invalidCount += 1
     }
 
