@@ -82,6 +82,44 @@ struct WordGridPieceFeedbackTests {
     }
 
     @MainActor
+    @Test("empty and single-cell submissions do not manufacture accepted progress")
+    func incompleteSubmissionsDoNotManufactureProgress() {
+        let viewModel = fixtureViewModel()
+
+        viewModel.submitSelection()
+        #expect(viewModel.submitCount == 0)
+        #expect(viewModel.settledPath.isEmpty)
+        #expect(viewModel.rejectedPath.isEmpty)
+
+        let single = WordGridPosition(row: 0, column: 0)
+        viewModel.select(single)
+        viewModel.submitSelection()
+
+        #expect(viewModel.submitCount == 0)
+        #expect(viewModel.settledPath.isEmpty)
+        #expect(viewModel.rejectedPath == [single])
+        #expect(viewModel.message == "Too short")
+    }
+
+    @MainActor
+    @Test("settled feedback expires without waiting for another stroke")
+    func feedbackExpires() async throws {
+        let viewModel = fixtureViewModel()
+        [
+            WordGridPosition(row: 0, column: 0),
+            WordGridPosition(row: 0, column: 1),
+            WordGridPosition(row: 0, column: 2)
+        ].forEach(viewModel.select)
+        viewModel.submitSelection()
+
+        try await Task.sleep(for: .milliseconds(900))
+
+        #expect(viewModel.settledPath.isEmpty)
+        #expect(viewModel.rejectedPath.isEmpty)
+        #expect(viewModel.message == nil)
+    }
+
+    @MainActor
     private func fixtureViewModel() -> WordGridViewModel {
         let suiteName = "WordGridPieceFeedbackTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!

@@ -22,6 +22,7 @@ final class WordGridViewModel {
     private let userDefaults: UserDefaults
     private var timer: Timer?
     private var sceneIsActive = true
+    private var feedbackClearTask: Task<Void, Never>?
 
     var submitCount = 0
     var selectionCount = 0
@@ -42,6 +43,7 @@ final class WordGridViewModel {
     deinit {
         MainActor.assumeIsolated {
             timer?.invalidate()
+            feedbackClearTask?.cancel()
         }
     }
 
@@ -67,9 +69,7 @@ final class WordGridViewModel {
         }
         if WordGridEngine.canAppend(position, to: selectedPath) {
             if selectedPath.isEmpty {
-                settledPath = []
-                rejectedPath = []
-                message = nil
+                clearPathFeedback()
             }
             selectedPath.append(position)
             selectionCount += 1
@@ -78,9 +78,7 @@ final class WordGridViewModel {
 
     func clearSelection() {
         selectedPath.removeAll()
-        settledPath.removeAll()
-        rejectedPath.removeAll()
-        message = nil
+        clearPathFeedback()
     }
 
     // MARK: - Hint
@@ -183,6 +181,7 @@ final class WordGridViewModel {
         settledPath = submittedPath
         rejectedPath = []
         message = String(localized: "+\(scoreDelta)")
+        schedulePathFeedbackClear()
         saveCurrentState()
     }
 
@@ -195,8 +194,7 @@ final class WordGridViewModel {
         hintWord = nil
         isHintCardVisible = false
         selectedPath = []
-        settledPath = []
-        rejectedPath = []
+        clearPathFeedback()
         finishCount += 1
         try? gameStats?.record(
             gameKind: .wordGrid,
@@ -229,8 +227,7 @@ final class WordGridViewModel {
     private func resetBoard() {
         board = WordGridEngine.makeBoard()
         selectedPath = []
-        settledPath = []
-        rejectedPath = []
+        clearPathFeedback()
         foundWords = []
         score = 0
         revealedWords = []
@@ -264,8 +261,7 @@ final class WordGridViewModel {
         score = saved.score
         remainingSeconds = saved.remainingSeconds
         selectedPath = []
-        settledPath = []
-        rejectedPath = []
+        clearPathFeedback()
         state = .playing
         pendingSaveState = nil
         startTimerIfNeeded()
@@ -301,6 +297,24 @@ final class WordGridViewModel {
         rejectedPath = path
         settledPath = []
         invalidCount += 1
+        schedulePathFeedbackClear()
+    }
+
+    private func schedulePathFeedbackClear() {
+        feedbackClearTask?.cancel()
+        feedbackClearTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(750))
+            guard !Task.isCancelled else { return }
+            self?.clearPathFeedback()
+        }
+    }
+
+    private func clearPathFeedback() {
+        feedbackClearTask?.cancel()
+        feedbackClearTask = nil
+        settledPath = []
+        rejectedPath = []
+        message = nil
     }
 
     private func startTimerIfNeeded() {
