@@ -46,11 +46,12 @@ struct FiveLetterKeyboardView: View {
                 .foregroundStyle(theme.colors.textPrimary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 42)
-                .background(keyFill(letter))
-                .clipShape(RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous))
-                .chipShadow()
         }
-        .buttonStyle(.pressable)
+        .buttonStyle(.piece(
+            theme: theme,
+            role: .filled(keyFill(letter)),
+            shape: .rounded(theme.radii.button)
+        ))
         .accessibilityLabel(Text("Letter \(String(letter))"))
     }
 
@@ -64,11 +65,8 @@ struct FiveLetterKeyboardView: View {
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
                 .frame(height: 42)
-                .background(theme.colors.surface)
-                .clipShape(RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous))
-                .chipShadow()
         }
-        .buttonStyle(.pressable)
+        .buttonStyle(.piece(theme: theme, shape: .rounded(theme.radii.button)))
     }
 
     @ViewBuilder
@@ -79,11 +77,8 @@ struct FiveLetterKeyboardView: View {
                 .foregroundStyle(theme.colors.textPrimary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 42)
-                .background(theme.colors.surface)
-                .clipShape(RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous))
-                .chipShadow()
         }
-        .buttonStyle(.pressable)
+        .buttonStyle(.piece(theme: theme, shape: .rounded(theme.radii.button)))
         .accessibilityLabel(Text("Delete"))
     }
 

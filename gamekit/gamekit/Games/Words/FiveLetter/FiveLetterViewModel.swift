@@ -21,6 +21,10 @@ final class FiveLetterViewModel {
     var submitCount = 0
     var invalidCount = 0
     var winCount = 0
+    private(set) var letterPlacementCount = 0
+    private(set) var evaluationCount = 0
+    private(set) var rejectionCount = 0
+    private(set) var evaluatedRow: FiveLetterGuess?
 
     init(mode: FiveLetterMode? = nil, userDefaults: UserDefaults = .standard, entry: SaveEntry = .ask) {
         let selectedMode = mode ?? Self.lastMode(userDefaults: userDefaults)
@@ -53,6 +57,9 @@ final class FiveLetterViewModel {
         guard upper.count == 1, let scalar = upper.unicodeScalars.first,
               CharacterSet.uppercaseLetters.contains(scalar) else { return }
         currentGuess.append(upper)
+        letterPlacementCount += 1
+        evaluatedRow = nil
+        message = nil
     }
 
     func deleteLast() {
@@ -66,11 +73,15 @@ final class FiveLetterViewModel {
         guard normalized.count == 5, WordLexicon.isAllowedFiveLetterGuess(normalized) else {
             message = String(localized: "Not in word list")
             invalidCount += 1
+            rejectionCount += 1
+            evaluatedRow = nil
             return
         }
         if let violation = strictModeViolation(for: normalized) {
             message = violation
             invalidCount += 1
+            rejectionCount += 1
+            evaluatedRow = nil
             return
         }
 
@@ -81,6 +92,8 @@ final class FiveLetterViewModel {
         guesses.append(guess)
         currentGuess = ""
         submitCount += 1
+        evaluationCount += 1
+        evaluatedRow = guess
         // The count described the board before this guess; drop it rather
         // than leave a number that is now wrong.
         candidateCount = nil
@@ -122,6 +135,7 @@ final class FiveLetterViewModel {
         currentGuess = ""
         state = .playing
         message = nil
+        evaluatedRow = nil
         assistsUsed = 0
         candidateCount = nil
         suggestedGuess = nil
@@ -141,6 +155,7 @@ final class FiveLetterViewModel {
         currentGuess = ""
         state = .playing
         message = nil
+        evaluatedRow = nil
         assistsUsed = 0
         candidateCount = nil
         suggestedGuess = nil
@@ -224,6 +239,7 @@ final class FiveLetterViewModel {
         guesses = saved.guesses
         currentGuess = ""
         state = .playing
+        evaluatedRow = nil
         assistsUsed = saved.assistsUsed ?? 0
         pausedElapsed = saved.elapsedSeconds
         timerAnchor = .now

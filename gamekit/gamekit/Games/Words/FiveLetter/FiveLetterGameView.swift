@@ -121,7 +121,7 @@ struct FiveLetterGameView: View {
             VStack(spacing: theme.spacing.s) {
                 infoRow(compact: false, pack: infoPack)
                     .padding(.vertical, theme.spacing.xs)
-                FiveLetterBoardView(theme: theme, guesses: viewModel.guesses, currentGuess: viewModel.currentGuess, invalidCount: viewModel.invalidCount)
+                FiveLetterBoardView(theme: theme, guesses: viewModel.guesses, currentGuess: viewModel.currentGuess, evaluationCount: viewModel.evaluationCount)
                 messageLine
                 FiveLetterKeyboardView(
                     theme: theme,
@@ -153,7 +153,7 @@ struct FiveLetterGameView: View {
             theme.colors.background.ignoresSafeArea()
             VStack(spacing: theme.spacing.s) {
                 infoRow(compact: true)
-                FiveLetterBoardView(theme: theme, guesses: viewModel.guesses, currentGuess: viewModel.currentGuess, invalidCount: viewModel.invalidCount)
+                FiveLetterBoardView(theme: theme, guesses: viewModel.guesses, currentGuess: viewModel.currentGuess, evaluationCount: viewModel.evaluationCount)
                 FiveLetterKeyboardView(
                     theme: theme,
                     guesses: viewModel.guesses,

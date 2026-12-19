@@ -5,16 +5,16 @@ struct FiveLetterBoardView: View {
     let theme: Theme
     let guesses: [FiveLetterGuess]
     let currentGuess: String
-    /// VM counter bumped on each rejected guess — drives the current-row
-    /// shake (DESIGN.md §10.2 wrong-move vocabulary). Callers that predate
-    /// the shake can omit it; 0 never triggers.
-    var invalidCount: Int = 0
+    /// Bumped when an accepted guess has marks ready to reveal. It keeps the
+    /// submitted row's left-to-right evaluation separate from typing state.
+    var evaluationCount: Int = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.settingsStore) private var settingsStore
 
-    /// DESIGN.md §10.2 gate — reveal stagger, typing pop, and shake all
-    /// hard-cut to instant when off.
+    /// DESIGN.md §10.2 gate — reveal stagger and typing pop hard-cut to
+    /// instant when off. Rejections retain their reason in the message line;
+    /// a row never shakes because it remains editable.
     private var animated: Bool { settingsStore.animationsEnabled && !reduceMotion }
 
     var body: some View {
@@ -27,24 +27,11 @@ struct FiveLetterBoardView: View {
                             content: tileContent(row: row, column: column),
                             column: column,
                             revealedRows: guesses.count,
+                            evaluationCount: evaluationCount,
+                            isEvaluatingRow: row == guesses.count - 1,
                             animated: animated
                         )
                     }
-                }
-                // The animator is attached to every row with a shared trigger
-                // (stable view identity — a row-dependent trigger or branch
-                // would fire spurious shakes / break the reveal animation);
-                // the offset is applied only to the current row.
-                .keyframeAnimator(
-                    initialValue: 0.0,
-                    trigger: invalidCount
-                ) { content, value in
-                    content.offset(x: (animated && row == guesses.count) ? value : 0)
-                } keyframes: { _ in
-                    LinearKeyframe(8.0, duration: 0.1)
-                    LinearKeyframe(-8.0, duration: 0.1)
-                    LinearKeyframe(4.0, duration: 0.1)
-                    LinearKeyframe(0.0, duration: 0.1)
                 }
             }
         }
@@ -107,6 +94,8 @@ struct FiveLetterTileView: View {
     let content: FiveLetterTileContent
     let column: Int
     let revealedRows: Int
+    let evaluationCount: Int
+    let isEvaluatingRow: Bool
     let animated: Bool
 
     @State private var typePopCount = 0
@@ -126,10 +115,10 @@ struct FiveLetterTileView: View {
             )
             .chipShadow()
             .animation(
-                animated
+                animated && isEvaluatingRow
                     ? .easeInOut(duration: theme.motion.normal).delay(Double(column) * 0.06)
                     : nil,
-                value: revealedRows
+                value: evaluationCount
             )
             .keyframeAnimator(initialValue: 1.0, trigger: typePopCount) { view, scale in
                 view.scaleEffect(scale)
