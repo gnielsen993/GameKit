@@ -32,6 +32,12 @@ final class FiveLetterViewModel {
         let selection = Self.selectAnswer(mode: selectedMode)
         self.answer = selection.answer
         self.puzzleId = selection.puzzleId
+        #if DEBUG
+        if selectedMode == .unlimited && ProcessInfo.processInfo.arguments.contains("--word-game-fixture") {
+            answer = "CRANE"
+            puzzleId = "five-letter-test"
+        }
+        #endif
         if !loadCompletedDailyIfNeeded() {
             loadPendingSave()
         }

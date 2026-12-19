@@ -28,6 +28,7 @@ struct FiveLetterKeyboardView: View {
                 }
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, theme.spacing.m)
         .sensoryFeedback(
             .selection,
@@ -37,6 +38,7 @@ struct FiveLetterKeyboardView: View {
 
     @ViewBuilder
     private func letterButton(_ letter: Character) -> some View {
+        let mark = bestMark(letter)
         Button {
             onLetter(letter)
             keyPressCount += 1
@@ -44,21 +46,28 @@ struct FiveLetterKeyboardView: View {
             Text(String(letter))
                 .font(theme.typography.body.weight(.semibold))
                 .foregroundStyle(theme.colors.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity)
                 .frame(height: 42)
         }
         .buttonStyle(.piece(
             theme: theme,
-            role: .filled(keyFill(letter)),
+            role: .filled(keyFill(mark)),
             shape: .rounded(theme.radii.button)
         ))
         .accessibilityLabel(Text("Letter \(String(letter))"))
+        .accessibilityValue(Text(mark?.rawValue ?? ""))
     }
 
     @ViewBuilder
     private func actionButton(title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(String(localized: "\(title)"))
+            ViewThatFits(in: .horizontal) {
+                Text(title).fixedSize()
+                Image(systemName: "return")
+            }
+                .accessibilityLabel(Text(title))
                 .font(theme.typography.caption.weight(.semibold))
                 .foregroundStyle(theme.colors.textPrimary)
                 .lineLimit(1)
@@ -82,17 +91,21 @@ struct FiveLetterKeyboardView: View {
         .accessibilityLabel(Text("Delete"))
     }
 
-    private func keyFill(_ letter: Character) -> Color {
+    private func bestMark(_ letter: Character) -> FiveLetterMark? {
         var best: FiveLetterMark?
         for guess in guesses {
             let letters = Array(guess.word)
             for index in letters.indices where letters[index] == letter {
                 let mark = guess.marks[index]
-                if mark == .correct { return theme.colors.success.opacity(0.7) }
+                if mark == .correct { return .correct }
                 if mark == .present { best = .present }
                 if best == nil { best = mark }
             }
         }
+        return best
+    }
+
+    private func keyFill(_ best: FiveLetterMark?) -> Color {
         switch best {
         case .present: return theme.colors.warning.opacity(0.7)
         case .absent: return theme.colors.textTertiary.opacity(0.35)

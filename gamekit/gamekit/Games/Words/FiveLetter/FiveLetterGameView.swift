@@ -13,6 +13,7 @@ struct FiveLetterGameView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var didInjectStats = false
+    @State private var showModes = false
     @State private var bannerDismissed = false
     @State private var endBannerVisible = false
 
@@ -32,19 +33,34 @@ struct FiveLetterGameView: View {
             }
         }
         .gameAssistInset(theme: theme) { candidateBanner }
-        .onChange(of: viewModel.candidateCount != nil) { _, showing in
-            if showing { viewModel.pause() } else { if scenePhase == .active && !(viewModel.candidateCount != nil || viewModel.pendingSaveState != nil) { viewModel.resume() } }
+        .onChange(of: paused) { _, paused in
+            if paused { viewModel.pause() } else { viewModel.resume() }
         }
-        .onChange(of: viewModel.state) { _, state in
-            presentEndBanner(for: state)
-        }
-        .onAppear {
-            presentEndBanner(for: viewModel.state)
+        .task(id: viewModel.state) {
+            guard viewModel.isTerminal else {
+                bannerDismissed = false
+                endBannerVisible = false
+                return
+            }
+            if settingsStore.animationsEnabled && !reduceMotion && viewModel.evaluatingRow != nil {
+                do { try await Task.sleep(for: .milliseconds(550)) } catch { return }
+            }
+            endBannerVisible = true
         }
         .navigationTitle(String(localized: "Five Letter"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
+        .disabled(showModes)
         .gameDrawerDialog(
+            usePieces: true,
+            isPresented: showModes,
+            theme: theme,
+            title: String(localized: "Game settings"),
+            systemImage: "slider.horizontal.3",
+            actions: modeActions
+        )
+        .gameDrawerDialog(
+            usePieces: true,
             isPresented: viewModel.pendingSaveState != nil,
             theme: theme,
             title: String(localized: "Resume puzzle?"),
@@ -60,17 +76,7 @@ struct FiveLetterGameView: View {
             ]
         )
         .onChange(of: scenePhase) { _, phase in
-            switch phase {
-            case .background:
-                viewModel.saveCurrentState()
-                viewModel.pause()
-            case .active:
-                if scenePhase == .active && !(viewModel.candidateCount != nil || viewModel.pendingSaveState != nil) { viewModel.resume() }
-            case .inactive:
-                viewModel.pause()
-            @unknown default:
-                break
-            }
+            if phase == .background { viewModel.saveCurrentState() }
         }
         .task {
             guard !didInjectStats else { return }
@@ -161,6 +167,7 @@ struct FiveLetterGameView: View {
             VStack(spacing: theme.spacing.s) {
                 infoRow(compact: true)
                 FiveLetterBoardView(theme: theme, guesses: viewModel.guesses, currentGuess: viewModel.currentGuess, evaluatingRow: viewModel.evaluatingRow, rejectedRow: viewModel.rejectedRow)
+                if viewModel.message != nil { messageLine }
                 FiveLetterKeyboardView(
                     theme: theme,
                     guesses: viewModel.guesses,
@@ -200,13 +207,18 @@ struct FiveLetterGameView: View {
             if pack == .leading { Spacer() }
         }
         .padding(.horizontal, theme.spacing.m)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var messageLine: some View {
         Text(viewModel.message ?? viewModel.statusText)
             .font(theme.typography.caption)
             .foregroundStyle(viewModel.message == nil ? theme.colors.textSecondary : theme.colors.accentPrimary)
-            .frame(height: theme.spacing.l)
+            .multilineTextAlignment(.center)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minHeight: theme.spacing.l)
+            .padding(.horizontal, theme.spacing.m)
     }
 
     private var compactControlRow: some View {
@@ -259,24 +271,7 @@ struct FiveLetterGameView: View {
             }
         }
         ToolbarItem(placement: menuAtTrailing ? .topBarTrailing : .topBarLeading) {
-            Menu {
-                if settingsStore.assistsEnabled && !viewModel.isTerminal {
-                    Section {
-                        Button {
-                            viewModel.requestCandidateCount()
-                        } label: {
-                            Label(String(localized: "Suggest a useful guess"), systemImage: "lightbulb")
-                        }
-                    }
-                }
-                ForEach(FiveLetterMode.allCases, id: \.self) { mode in
-                    Button(mode.displayName) { viewModel.setMode(mode) }
-                }
-                Divider()
-                Button(viewModel.strictModeEnabled ? "Strict mode: On" : "Strict mode: Off") {
-                    viewModel.toggleStrictMode()
-                }
-            } label: {
+            Button { showModes = true } label: {
                 Image(systemName: "ellipsis.circle")
             }
             .accessibilityLabel(Text("Mode"))
@@ -333,42 +328,49 @@ struct FiveLetterGameView: View {
         }
     }
 
+    private var modeActions: [GameDrawerDialogAction] {
+        var actions = FiveLetterMode.allCases.map { mode in
+            let selected = mode == viewModel.mode
+            return GameDrawerDialogAction(title: mode.displayName, style: selected ? .primary : .secondary,
+                                          isSelected: selected) {
+                showModes = false
+                guard !selected else { return }
+                bannerDismissed = false
+                viewModel.setMode(mode)
+            }
+        }
+        let strict = viewModel.strictModeEnabled ? String(localized: "Strict mode: On") : String(localized: "Strict mode: Off")
+        actions.append(GameDrawerDialogAction(title: strict) {
+            showModes = false
+            viewModel.toggleStrictMode()
+        })
+        actions.append(GameDrawerDialogAction(title: String(localized: "Cancel"), style: .quiet) {
+            showModes = false
+        })
+        return actions
+    }
+
     private var endBanner: some View {
-        VideoModeBanner(
+        PieceResultCard(
             theme: theme,
-            content: VideoModeBannerContent(
-                outcome: viewModel.state == .won ? .win : .loss,
-                title: viewModel.state == .won ? String(localized: "Solved") : String(localized: "Answer: \(viewModel.answer)"),
-                subtitle: viewModel.state == .won
-                    ? fiveLetterWinSubtitle
-                    : nil,
-                primaryButtonLabel: viewModel.mode == .daily ? String(localized: "Play unlimited") : String(localized: "Next puzzle"),
-                accessibilityLabel: viewModel.state == .won ? "Solved" : "Answer \(viewModel.answer)",
-                onPrimary: {
-                    bannerDismissed = false
-                    if viewModel.mode == .daily {
-                        viewModel.setMode(.unlimited)
-                    } else {
-                        viewModel.restart()
-                    }
-                },
-                secondaryButtonLabel: String(localized: "View board"),
-                secondaryAction: { bannerDismissed = true },
-                tertiaryButtonLabel: String(localized: "Change mode"),
-                tertiaryAction: {
-                    viewModel.setMode(viewModel.mode == .daily ? .unlimited : .daily)
-                    bannerDismissed = false
-                }
-            ),
-            location: videoModeStore.location,
-            hapticsEnabled: settingsStore.hapticsEnabled,
-            reduceMotion: reduceMotion,
-            animationsEnabled: settingsStore.animationsEnabled
+            identifier: "fiveLetter.endCard",
+            outcome: viewModel.state == .won ? .solved : .missed,
+            elapsed: viewModel.elapsedSeconds,
+            detail: viewModel.state == .won ? fiveLetterWinSubtitle : String(localized: "Answer: \(viewModel.answer)"),
+            primary: viewModel.mode == .daily ? String(localized: "Play unlimited") : String(localized: "Next puzzle"),
+            onPrimary: {
+                bannerDismissed = false
+                if viewModel.mode == .daily { viewModel.setMode(.unlimited) }
+                else { viewModel.restart() }
+            },
+            secondary: String(localized: "Change mode"),
+            onSecondary: { showModes = true },
+            onInspect: { bannerDismissed = true }
         )
     }
 
     private var fiveLetterWinSubtitle: String {
-        let base = String(localized: "\(viewModel.guesses.count) guesses")
+        let base = viewModel.guesses.count == 1 ? String(localized: "1 guess") : String(localized: "\(viewModel.guesses.count) guesses")
         guard viewModel.assistsUsed > 0 else { return base }
         let disclosure = viewModel.assistsUsed == 1
             ? String(localized: "Solved with 1 hint")
@@ -376,21 +378,7 @@ struct FiveLetterGameView: View {
         return "\(base) · \(disclosure)"
     }
 
-    private func presentEndBanner(for state: FiveLetterState) {
-        guard state == .won || state == .lost else {
-            endBannerVisible = false
-            return
-        }
-        guard settingsStore.animationsEnabled && !reduceMotion else {
-            endBannerVisible = true
-            return
-        }
-
-        let puzzleId = viewModel.puzzleId
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(450))
-            guard viewModel.isTerminal, viewModel.puzzleId == puzzleId else { return }
-            endBannerVisible = true
-        }
+    private var paused: Bool {
+        scenePhase != .active || showModes || viewModel.candidateCount != nil || viewModel.pendingSaveState != nil
     }
 }

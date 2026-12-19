@@ -120,6 +120,20 @@ struct WordGridPieceFeedbackTests {
     }
 
     @MainActor
+    @Test("rejected geometry expires while the explanation remains until input")
+    func reasonOutlastsGeometry() async throws {
+        let model = fixtureViewModel()
+        let start = WordGridPosition(row: 0, column: 0)
+        model.select(start)
+        model.submitSelection()
+        try await Task.sleep(for: .milliseconds(950))
+        #expect(model.rejectedPath.isEmpty)
+        #expect(model.message == "Too short")
+        model.select(start)
+        #expect(model.message == nil)
+    }
+
+    @MainActor
     private func fixtureViewModel() -> WordGridViewModel {
         let suiteName = "WordGridPieceFeedbackTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!

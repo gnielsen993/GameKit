@@ -34,6 +34,11 @@ final class WordGridViewModel {
         self.mode = selectedMode
         self.userDefaults = userDefaults
         self.board = WordGridEngine.makeBoard()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--word-game-fixture") {
+            board = ["CATS", "ROPE", "LINT", "MUDS"].map { Array($0) }
+        }
+        #endif
         self.remainingSeconds = selectedMode == .timed ? WordGridEngine.timedDuration : 0
         loadPendingSave()
         consumePendingSave(entry)
@@ -305,16 +310,17 @@ final class WordGridViewModel {
         feedbackClearTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(750))
             guard !Task.isCancelled else { return }
-            self?.clearPathFeedback()
+            // Keep the reason readable until the next stroke, even after the path settles.
+            self?.clearPathFeedback(keepReason: true)
         }
     }
 
-    private func clearPathFeedback() {
+    private func clearPathFeedback(keepReason: Bool = false) {
+        if !keepReason || rejectedPath.isEmpty { message = nil }
         feedbackClearTask?.cancel()
         feedbackClearTask = nil
         settledPath = []
         rejectedPath = []
-        message = nil
     }
 
     private func startTimerIfNeeded() {

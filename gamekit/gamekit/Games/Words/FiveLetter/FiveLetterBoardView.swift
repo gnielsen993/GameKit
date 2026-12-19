@@ -59,6 +59,7 @@ struct FiveLetterBoardView: View {
                 fill: fill(for: mark),
                 stroke: fill(for: mark),
                 textColor: theme.colors.background,
+                mark: mark,
                 accessibility: "\(letters.indices.contains(column) ? String(letters[column]) : "blank"), \(mark.rawValue)"
             )
         }
@@ -93,6 +94,7 @@ struct FiveLetterTileContent {
     let fill: Color
     let stroke: Color
     let textColor: Color
+    var mark: FiveLetterMark? = nil
     let accessibility: String
 }
 
@@ -109,13 +111,16 @@ struct FiveLetterTileView: View {
     let isEvaluatingRow: Bool
     let animated: Bool
 
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
     @State private var typePopCount = 0
 
     var body: some View {
         Text(content.letter)
             .font(theme.typography.title.weight(.bold))
             .foregroundStyle(content.textColor)
-            .minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
             .frame(maxWidth: 54, maxHeight: 54)
             .aspectRatio(1, contentMode: .fit)
             .background(content.fill)
@@ -124,6 +129,15 @@ struct FiveLetterTileView: View {
                 RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous)
                     .stroke(content.stroke, lineWidth: 1)
             )
+            .overlay(alignment: .bottomTrailing) {
+                if differentiate, let mark = content.mark {
+                    Image(systemName: mark == .correct ? "checkmark" : mark == .present ? "arrow.left.arrow.right" : "xmark")
+                        .font(theme.typography.caption.weight(.bold))
+                        .dynamicTypeSize(...DynamicTypeSize.medium)
+                        .foregroundStyle(content.textColor)
+                        .accessibilityHidden(true)
+                }
+            }
             .chipShadow()
             .animation(
                 animated && isEvaluatingRow

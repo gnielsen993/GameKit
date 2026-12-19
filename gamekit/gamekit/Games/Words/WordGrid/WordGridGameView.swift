@@ -36,6 +36,7 @@ struct WordGridGameView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var didInjectStats = false
+    @State private var showModes = false
     @State private var bannerDismissed = false
 
     init(initialMode: WordGridMode? = nil, entry: SaveEntry = .ask) {
@@ -60,7 +61,17 @@ struct WordGridGameView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
+        .disabled(showModes)
         .gameDrawerDialog(
+            usePieces: true,
+            isPresented: showModes,
+            theme: theme,
+            title: String(localized: "Game settings"),
+            systemImage: "slider.horizontal.3",
+            actions: modeActions
+        )
+        .gameDrawerDialog(
+            usePieces: true,
             isPresented: viewModel.pendingSaveState != nil,
             theme: theme,
             title: String(localized: "Resume game?"),
@@ -76,8 +87,13 @@ struct WordGridGameView: View {
             ]
         )
         .onChange(of: scenePhase) { _, phase in
-            viewModel.setSceneActive(phase == .active)
             if phase == .background { viewModel.saveCurrentState() }
+        }
+        .onChange(of: scenePhase == .active && !showModes && viewModel.pendingSaveState == nil, initial: true) { _, active in
+            viewModel.setSceneActive(active)
+        }
+        .onChange(of: viewModel.state) { _, state in
+            if state == .playing { bannerDismissed = false }
         }
         .task {
             guard !didInjectStats else { return }
@@ -186,6 +202,7 @@ struct WordGridGameView: View {
             if pack == .leading { Spacer() }
         }
             .padding(.horizontal, theme.spacing.m)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     @ViewBuilder
@@ -214,6 +231,7 @@ struct WordGridGameView: View {
                     revealedWords: viewModel.revealedWords,
                     layout: .compact
                 )
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(height: theme.spacing.xxl * 3)
                 .padding(.horizontal, theme.spacing.m)
             }
@@ -243,25 +261,40 @@ struct WordGridGameView: View {
                 .spring(response: 0.22, dampingFraction: 0.72),
                 value: viewModel.currentWord
             )
-            .frame(height: theme.spacing.xl)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .frame(minHeight: theme.spacing.xl)
             .frame(maxWidth: .infinity)
     }
 
     private var controlRow: some View {
         HStack(spacing: theme.spacing.s) {
-            DKButton(String(localized: "Clear"), style: .secondary, theme: theme) {
-                viewModel.clearSelection()
-            }
-            DKButton(String(localized: "Submit"), style: .primary, theme: theme) {
-                viewModel.submitSelection()
-            }
-            DKButton(String(localized: "Finish"), style: .secondary, theme: theme) {
-                viewModel.finish()
-            }
+            controlButton(String(localized: "Clear"), identifier: "wordGrid.clear") { viewModel.clearSelection() }
+            controlButton(String(localized: "Submit"), primary: true, identifier: "wordGrid.submit") { viewModel.submitSelection() }
+            controlButton(String(localized: "Finish"), identifier: "wordGrid.finish") { viewModel.finish() }
         }
         .padding(.horizontal, theme.spacing.m)
         .opacity(viewModel.state == .finished ? 0.45 : 1)
         .allowsHitTesting(viewModel.state == .playing)
+    }
+
+    private func controlButton(_ title: String, primary: Bool = false, identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(theme.typography.body.weight(.semibold))
+                .foregroundStyle(primary ? theme.colors.background : theme.colors.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.piece(
+            theme: theme,
+            role: primary ? .filled(theme.colors.accentPrimary) : .neutral,
+            shape: .rounded(theme.radii.button)
+        ))
+        .accessibilityIdentifier(identifier)
     }
 
     private var compactControlRow: some View {
@@ -324,60 +357,56 @@ struct WordGridGameView: View {
             }
         }
         ToolbarItem(placement: menuAtTrailing ? .topBarTrailing : .topBarLeading) {
-            Menu {
-                if settingsStore.assistsEnabled && viewModel.state == .playing {
-                    Section {
-                        Button {
-                            viewModel.requestHint()
-                        } label: {
-                            Label(String(localized: "Reveal a word"), systemImage: "lightbulb")
-                        }
-                    }
-                }
-                ForEach(WordGridMode.allCases, id: \.self) { mode in
-                    Button(mode.displayName) { viewModel.setMode(mode) }
-                }
-            } label: {
+            Button { showModes = true } label: {
                 Image(systemName: "ellipsis.circle")
             }
             .accessibilityLabel(Text("Mode"))
         }
     }
 
+    private var modeActions: [GameDrawerDialogAction] {
+        var actions = WordGridMode.allCases.map { mode in
+            let selected = mode == viewModel.mode
+            return GameDrawerDialogAction(title: mode.displayName, style: selected ? .primary : .secondary,
+                                          isSelected: selected) {
+                showModes = false
+                guard !selected else { return }
+                bannerDismissed = false
+                viewModel.setMode(mode)
+            }
+        }
+        actions.append(GameDrawerDialogAction(title: String(localized: "Cancel"), style: .quiet) {
+            showModes = false
+        })
+        return actions
+    }
+
     private var endBanner: some View {
-        VideoModeBanner(
+        PieceResultCard(
             theme: theme,
-            content: VideoModeBannerContent(
-                outcome: .win,
-                title: String(localized: "Grid complete"),
-                subtitle: wordGridResultSubtitle,
-                primaryButtonLabel: String(localized: "New grid"),
-                accessibilityLabel: "Grid complete. Score \(viewModel.score)",
-                onPrimary: {
-                    bannerDismissed = false
-                    viewModel.restart()
-                },
-                secondaryButtonLabel: String(localized: "View board"),
-                secondaryAction: { bannerDismissed = true },
-                tertiaryButtonLabel: String(localized: "Change mode"),
-                tertiaryAction: {
-                    viewModel.setMode(viewModel.mode == .timed ? .relaxed : .timed)
-                    bannerDismissed = false
-                }
-            ),
-            location: videoModeStore.location,
-            hapticsEnabled: settingsStore.hapticsEnabled,
-            reduceMotion: reduceMotion,
-            animationsEnabled: settingsStore.animationsEnabled
+            identifier: "wordGrid.endCard",
+            outcome: viewModel.mode == .timed && viewModel.remainingSeconds <= 0 ? .timeUp : .gridComplete,
+            elapsed: nil,
+            detail: wordGridResultSubtitle,
+            primary: String(localized: "New grid"),
+            onPrimary: {
+                bannerDismissed = false
+                viewModel.restart()
+            },
+            secondary: String(localized: "Change mode"),
+            onSecondary: { showModes = true },
+            onInspect: { bannerDismissed = true }
         )
     }
 
     private var wordGridResultSubtitle: String {
-        let base = String(localized: "Score \(viewModel.score) · \(viewModel.foundWords.count) words")
+        let count = viewModel.foundWords.count
+        let base = count == 1 ? String(localized: "Score \(viewModel.score) · 1 word")
+            : String(localized: "Score \(viewModel.score) · \(count) words")
         guard viewModel.assistsUsed > 0 else { return base }
         let disclosure = viewModel.assistsUsed == 1
-            ? String(localized: "Solved with 1 hint")
-            : String(format: String(localized: "Solved with %d hints"), viewModel.assistsUsed)
+            ? String(localized: "Used 1 hint")
+            : String(format: String(localized: "Used %d hints"), viewModel.assistsUsed)
         return "\(base) · \(disclosure)"
     }
 
