@@ -14,6 +14,8 @@ struct GameDrawerDialogAction {
 
     let title: String
     var style: Style = .secondary
+    var sectionTitle: String? = nil
+    var isSelected = false
     let perform: () -> Void
 }
 
@@ -54,10 +56,17 @@ struct GameDrawerDialog: View {
 
             VStack(spacing: theme.spacing.s) {
                 ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
+                    if let section = action.sectionTitle {
+                        Text(section)
+                            .font(theme.typography.headline)
+                            .foregroundStyle(theme.colors.textSecondary)
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     if usePieces && action.style != .quiet {
                         PieceCTAButton(action.title, theme: theme,
                                        prominence: action.style == .primary ? .primary : .secondary,
                                        action: action.perform)
+                            .accessibilityAddTraits(action.isSelected ? .isSelected : [])
                     } else {
                         actionButton(action)
                     }

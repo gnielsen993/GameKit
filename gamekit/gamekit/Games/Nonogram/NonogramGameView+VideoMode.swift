@@ -108,7 +108,7 @@ extension NonogramGameView {
 
     // MARK: - Toolbar contents (off-path + Small-zone)
 
-    /// v1.1 toolbar shape: Back + Restart at top-leading, NonogramToolbarMenu
+    /// v1.1 toolbar shape: Back + Restart at top-leading, settings
     /// at top-trailing for the large bottom zone.
     @ToolbarContentBuilder
     var existingToolbarContent: some ToolbarContent {
@@ -124,16 +124,7 @@ extension NonogramGameView {
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            NonogramToolbarMenu(
-                theme: theme,
-                currentDifficulty: viewModel.difficulty,
-                currentGameMode: viewModel.gameMode,
-                onSelectDifficulty: { requestChange(.size($0)) },
-                onSelectGameMode: { requestChange(.mode($0)) },
-                onTalkthrough: settingsStore.assistsEnabled && isInteractive
-                    ? { viewModel.requestTalkthrough() }
-                    : nil
-            )
+            settingsButton
         }
     }
 
@@ -154,16 +145,7 @@ extension NonogramGameView {
             }
         }
         ToolbarItem(placement: Self.toolbarPlacement(for: anchors.settings)) {
-            NonogramToolbarMenu(
-                theme: theme,
-                currentDifficulty: viewModel.difficulty,
-                currentGameMode: viewModel.gameMode,
-                onSelectDifficulty: { requestChange(.size($0)) },
-                onSelectGameMode: { requestChange(.mode($0)) },
-                onTalkthrough: settingsStore.assistsEnabled && isInteractive
-                    ? { viewModel.requestTalkthrough() }
-                    : nil
-            )
+            settingsButton
         }
     }
 
@@ -275,10 +257,7 @@ extension NonogramGameView {
     /// NonogramLivesChip(compact:true). NOT a stacked composite (D-06
     /// stays superseded per CONTEXT line 54-55).
     ///
-    /// `onSettings: nil` (D-NG-01) — no gear; Fill/Mark picker covers
-    /// settings. Change-difficulty + Change-mode menus fold into the
-    /// Restart button's overflow Menu unconditionally per the always-
-    /// collapsed pattern from P11-04 round 1 polish.
+    /// Hold Restart for settings when the compact row has no separate gear.
     @ViewBuilder
     var compactRowComposed: some View {
         VideoCompactControlRow(
@@ -312,7 +291,7 @@ extension NonogramGameView {
             )
             .playOutcome(PlayOutcome.nonogram(viewModel.state), theme: theme, covered: endCardVisible && !bannerDismissed)
         } secondaryInfo: {
-            // Slot 4+5 composite — VideoModeTimerChip + Restart-with-overflow-Menu.
+            // Slot 4+5 composite — VideoModeTimerChip + Restart.
             // TimerChip half gated on videoModeCompactness != .reducedTime
             // (mirror P11-04 D-18 reaction).
             HStack(spacing: theme.spacing.s) {
@@ -332,75 +311,28 @@ extension NonogramGameView {
                         compact: true
                     )
                 }
-                restartWithOverflowMenu
+                compactRestart
             }
         }
     }
 
-    /// Restart button with primary-action Menu folding both Change-size
-    /// (NonogramDifficulty.allCases) AND Change-mode (NonogramGameMode.allCases)
-    /// per D-NG-01. Tap = restart; long-press / chevron = surface both menus.
-    @ViewBuilder
-    var restartWithOverflowMenu: some View {
-        Menu {
-            Section(String(localized: "Change size")) {
-                ForEach(NonogramDifficulty.allCases, id: \.self) { d in
-                    Button {
-                        requestChange(.size(d))
-                    } label: {
-                        if d == viewModel.difficulty {
-                            Label(difficultyLabel(d), systemImage: "checkmark")
-                        } else {
-                            Text(difficultyLabel(d))
-                        }
-                    }
+    private var compactRestart: some View {
+        Image(systemName: "arrow.counterclockwise")
+            .foregroundStyle(theme.colors.textPrimary)
+            .frame(width: theme.spacing.xl, height: theme.spacing.xl)
+            .background(theme.colors.surface)
+            .clipShape(RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous))
+            .contentShape(Rectangle())
+            .gesture(LongPressGesture().exclusively(before: TapGesture()).onEnded { gesture in
+                switch gesture {
+                case .first: showGameSettings = true
+                case .second: requestChange(.restart)
                 }
-            }
-            Section(String(localized: "Change mode")) {
-                ForEach(NonogramGameMode.allCases, id: \.self) { m in
-                    Button {
-                        requestChange(.mode(m))
-                    } label: {
-                        if m == viewModel.gameMode {
-                            Label(gameModeLabel(m), systemImage: "checkmark")
-                        } else {
-                            Text(gameModeLabel(m))
-                        }
-                    }
-                }
-            }
-        } label: {
-            Image(systemName: "arrow.counterclockwise")
-                .foregroundStyle(theme.colors.textPrimary)
-                .frame(width: theme.spacing.xl, height: theme.spacing.xl)
-                .background(theme.colors.surface)
-                .clipShape(RoundedRectangle(cornerRadius: theme.radii.button, style: .continuous))
-        } primaryAction: {
-            requestChange(.restart)
-        }
-        .accessibilityLabel(Text(String(localized: "Restart game")))
-    }
-
-    /// Difficulty display name. Strings already in `Resources/Localizable.xcstrings`
-    /// (consumed by NonogramGameView.difficultyDisplayName + NonogramToolbarMenu);
-    /// duplicated here because those helpers are `private` to their host.
-    private func difficultyLabel(_ d: NonogramDifficulty) -> String {
-        switch d {
-        case .tiny:   return String(localized: "Tiny  -  5 × 5")
-        case .small:  return String(localized: "Small  -  10 × 10")
-        case .medium: return String(localized: "Medium  -  15 × 15")
-        case .large:  return String(localized: "Large  -  20 × 20")
-        }
-    }
-
-    /// Game-mode display name. Matches the strings NonogramToolbarMenu uses
-    /// (`"Free"` + `"Lives  -  3 strikes"` already in xcstrings) — no new
-    /// localization keys introduced by this plan.
-    private func gameModeLabel(_ m: NonogramGameMode) -> String {
-        switch m {
-        case .free:   return String(localized: "Free")
-        case .lives:  return String(localized: "Lives  -  3 strikes")
-        }
+            })
+            .accessibilityLabel(Text("Restart game"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { requestChange(.restart) }
+            .accessibilityAction(named: Text("Game settings")) { showGameSettings = true }
     }
 }
 

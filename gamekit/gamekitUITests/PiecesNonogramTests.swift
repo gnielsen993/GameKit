@@ -84,6 +84,16 @@ final class PiecesNonogramTests: XCTestCase {
         app.buttons["Keep playing"].tap()
         XCTAssertEqual(cell.label, "Filled square")
         app.buttons["Game settings"].tap()
+        XCTAssertTrue(app.staticTexts["Mode"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Size"].exists)
+        XCTAssertTrue(app.buttons["Free"].isSelected)
+        app.buttons["Cancel"].tap()
+        XCTAssertEqual(cell.label, "Filled square")
+        app.buttons["Game settings"].tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Small'")).firstMatch.tap()
+        app.buttons["Keep playing"].tap()
+        XCTAssertEqual(cell.label, "Filled square")
+        app.buttons["Game settings"].tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lives'")).firstMatch.tap()
         app.buttons["Keep playing"].tap()
         XCTAssertEqual(cell.label, "Filled square")
@@ -93,6 +103,27 @@ final class PiecesNonogramTests: XCTestCase {
     }
 
     func testPresetMatrix() {
-        logicMatrix(game: "Nonogram", choices: ["Free", "5×5"], control: "Toggle mode")
+        logicMatrix(game: "Nonogram", choices: ["Free", "5×5"], control: "Toggle mode") { app, preset, variant in
+            let compact = variant.contains("largeTop")
+            let restart = app.buttons["Restart game"]
+            if compact {
+                app.buttons["nonogram.cell.0.0"].tap()
+                restart.press(forDuration: 0.8)
+            } else {
+                app.buttons["Game settings"].tap()
+            }
+            XCTAssertTrue(app.staticTexts["Mode"].waitForExistence(timeout: 4))
+            self.logicCapture(app, name: "Nonogram-settings-" + preset)
+            let cancel = app.buttons["Cancel"]
+            if !cancel.isHittable { app.swipeUp() }
+            cancel.tap()
+            XCTAssertTrue(app.buttons["Toggle mode"].waitForExistence(timeout: 3))
+            if compact {
+                restart.tap()
+                XCTAssertTrue(app.staticTexts["Restart this puzzle?"].waitForExistence(timeout: 3))
+                app.buttons["Keep playing"].tap()
+                XCTAssertEqual(app.buttons["nonogram.cell.0.0"].label, "Filled square")
+            }
+        }
     }
 }

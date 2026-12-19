@@ -52,7 +52,8 @@ extension XCTestCase {
         add(image)
     }
 
-    func logicMatrix(game: String, choices: [String], control: String) {
+    func logicMatrix(game: String, choices: [String], control: String,
+                     inspect: ((XCUIApplication, String, [String]) -> Void)? = nil) {
         let presets = [("classicMuted", "light"), ("voltage", "dark"), ("dracula", "dark"), ("lavender", "light")]
         let variants = [[], ["-gamekit.videoModeEnabled", "YES", "-gamekit.videoModeLocation", "largeTop"],
                         ["-gamekit.videoModeEnabled", "YES", "-gamekit.videoModeLocation", "smallBottomRight"],
@@ -67,6 +68,7 @@ extension XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 5), preset)
             logicCapture(app, name: game + "-" + preset)
             XCTAssertTrue(button.isHittable && app.windows.firstMatch.frame.contains(button.frame), preset)
+            inspect?(app, preset, variant)
             app.terminate()
         }
     }

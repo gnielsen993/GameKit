@@ -14,6 +14,7 @@ struct NonogramGameView: View {
     @Environment(\.settingsStore) var settingsStore
     @Environment(\.dismiss) var dismiss
     @State private var didInjectStats = false
+    @State var showGameSettings = false
     @State var showDifficultyPicker = false               // internal so banner extension can write
     @State var bannerDismissed = false                    // P13 "View board" toggle
 
@@ -44,7 +45,7 @@ struct NonogramGameView: View {
     var theme: Theme { themeManager.theme(using: colorScheme) }
 
     private var playPaused: Bool {
-        viewModel.isTalkthroughCardVisible || viewModel.pendingSaveState != nil || pendingChange != nil
+        showGameSettings || viewModel.isTalkthroughCardVisible || viewModel.pendingSaveState != nil || pendingChange != nil
     }
 
     var isInteractive: Bool {
@@ -85,6 +86,7 @@ struct NonogramGameView: View {
                     .toolbar { smallZoneToolbarContent }
             }
         }
+        .disabled(showGameSettings || pendingChange != nil)
         .overlay {
             if viewModel.isGeneratingPuzzle && viewModel.currentPuzzle == nil {
                 puzzleGeneratingOverlay
@@ -97,6 +99,14 @@ struct NonogramGameView: View {
         .animation(
             settingsStore.animationsEnabled && !reduceMotion ? theme.motion.ease : nil,
             value: viewModel.isTalkthroughCardVisible
+        )
+        .gameDrawerDialog(
+            usePieces: true,
+            isPresented: showGameSettings,
+            theme: theme,
+            title: String(localized: "Game settings"),
+            systemImage: "slider.horizontal.3",
+            actions: settingsActions
         )
         .gameDrawerDialog(
             usePieces: true,
@@ -215,7 +225,7 @@ struct NonogramGameView: View {
         .transition(.opacity)
     }
 
-    private func difficultyDisplayName(_ d: NonogramDifficulty) -> String {
+    func difficultyDisplayName(_ d: NonogramDifficulty) -> String {
         switch d {
         case .tiny:   return String(localized: "Tiny  -  5 × 5")
         case .small:  return String(localized: "Small  -  10 × 10")

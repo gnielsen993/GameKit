@@ -69,14 +69,9 @@ extension NonogramGameView {
             }
             .playOutcome(PlayOutcome.nonogram(viewModel.state), theme: theme, covered: endCardVisible && !bannerDismissed)
             Spacer(minLength: 0)
-            NonogramToolbarMenu(
-                theme: theme,
-                currentDifficulty: viewModel.difficulty,
-                currentGameMode: viewModel.gameMode,
-                onSelectDifficulty: { requestChange(.size($0)) },
-                onSelectGameMode: { requestChange(.mode($0)) }
-            )
-            .buttonStyle(.piece(theme: theme, shape: .circle))
+            PlayButton(theme: theme, symbol: "slider.horizontal.3", label: "Game settings") {
+                showGameSettings = true
+            }
         }
         .padding(.horizontal, theme.spacing.m)
     }
