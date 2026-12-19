@@ -5,17 +5,17 @@ milestone_name: Personal Home
 current_phase: 20.1
 current_phase_name: Pieces in Every Game
 status: executing
-stopped_at: 20.1-05 Task 1, Five Letter
-last_updated: 2026-12-19T05:46:59.017945+00:00
+stopped_at: 20.1-06 Task 2, word games awaiting hardware review
+last_updated: 2026-12-19T06:38:52.940645+00:00
 last_activity: 2026-12-18
-last_activity_desc: Logic group approved for word games
+last_activity_desc: Word game automated checks passed, physical iPhone unavailable
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 48
-  completed_plans: 38
+  completed_plans: 39
   percent: 44
-state_head: f09eb4692dbce0e9feb427033193c56a9626bbf2
+state_head: ea0abfc7213797290a50a631ae093626e01c656c
 ---
 
 # Project State
@@ -28,6 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-13)
 **Current focus:** Phase 20.1 — Pieces in Every Game
 
 ## Current Position
+
+2026-12-18 — **20.1-06 Task 2**. Five Letter and Word Grid through ea0abfc passed simulator checks. The iPhone was unavailable. TestFlight build 1 predates both games and the Nonogram fix. See [word review](phases/20.1-pieces-in-every-game-inserted/20.1-UAT.md). Wait for Gabe’s explicit word approval before 06 summary and cards. Release HOLD.
 
 2026-12-18 — Gabe approved the logic group. Start 20.1-05 with Five Letter, then Word Grid. Internal build 1 predates the Nonogram dialog fix. Release HOLD.
 

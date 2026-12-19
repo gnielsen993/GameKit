@@ -830,7 +830,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 20.1-05-PLAN.md — Five Letter and Word Grid interaction language
+- [x] 20.1-05-PLAN.md — Five Letter and Word Grid interaction language
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
