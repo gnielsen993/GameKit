@@ -5,17 +5,17 @@ milestone_name: Personal Home
 current_phase: 20.1
 current_phase_name: Pieces in Every Game
 status: executing
-stopped_at: 20.1-04 Task 2, 24c229a installed, device launch and logic approval pending
-last_updated: 2026-12-16T05:57:49.609141+00:00
-last_activity: 2026-12-15
-last_activity_desc: Integrated logic controls passed simulator checks. iPhone locked after install
+stopped_at: 20.1-05 Task 1, Five Letter
+last_updated: 2026-12-19T05:46:59.017945+00:00
+last_activity: 2026-12-18
+last_activity_desc: Logic group approved for word games
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 48
-  completed_plans: 37
+  completed_plans: 38
   percent: 44
-state_head: 24c229ab6c92ff2a7e2a2f882262cf25789f4a93
+state_head: f09eb4692dbce0e9feb427033193c56a9626bbf2
 ---
 
 # Project State
@@ -28,6 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-13)
 **Current focus:** Phase 20.1 — Pieces in Every Game
 
 ## Current Position
+
+2026-12-18 — Gabe approved the logic group. Start 20.1-05 with Five Letter, then Word Grid. Internal build 1 predates the Nonogram dialog fix. Release HOLD.
 
 2026-12-15 — Resume inline on `2.0` at **20.1-04 Task 2**. Read the “Integrated controls” entry in [20.1-UAT.md](phases/20.1-pieces-in-every-game-inserted/20.1-UAT.md). Build 24c229a is already installed on Gabe’s iPhone 14 Pro. Verify launch once unlocked and get Gabe’s verdict on Nonogram and Math Crossword alongside Minesweeper. Motion is good enough for now. Keep hints in 20.2. Wait for explicit logic approval before the 04 summary and 05 word games. Release HOLD.
 

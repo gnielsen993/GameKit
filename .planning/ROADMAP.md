@@ -826,7 +826,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 20.1-04-PLAN.md — Logic-group automation and blocking device review
+- [x] 20.1-04-PLAN.md — Logic-group automation and blocking device review
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
